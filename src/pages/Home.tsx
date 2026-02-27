@@ -2,11 +2,24 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import { DotLottie } from '@lottiefiles/dotlottie-web';
+import { useEffect, useRef } from 'react';
 import clinlixLogo from '@/assets/clinlix-logo.png';
 
 const Home = () => {
   const navigate = useNavigate();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    const dotLottie = new DotLottie({
+      canvas: canvasRef.current,
+      src: '/animations/Home_1.lottie',
+      autoplay: true,
+      loop: true,
+    });
+    return () => dotLottie.destroy();
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-between bg-background px-6 py-12">
@@ -28,7 +41,7 @@ const Home = () => {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
       >
-        <DotLottieReact src="/animations/Home_1.lottie" autoplay loop className="w-full h-full" />
+        <canvas ref={canvasRef} className="w-full h-full" style={{ maxHeight: 300 }} />
       </motion.div>
 
       {/* Text + CTA */}
