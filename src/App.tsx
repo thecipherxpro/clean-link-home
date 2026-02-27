@@ -66,6 +66,15 @@ const App = () => (
               <Route path="/provider/wallet" element={<ProviderWallet />} />
               <Route path="/provider/profile" element={<ProviderProfile />} />
 
+              {/* Admin routes */}
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboard />} />
+                <Route path="users" element={<AdminUsers />} />
+                <Route path="pricing" element={<AdminPricing />} />
+                <Route path="bookings" element={<AdminBookings />} />
+                <Route path="analytics" element={<AdminAnalytics />} />
+              </Route>
+
               <Route path="*" element={<NotFound />} />
             </Routes>
           </AuthProvider>
