@@ -36,12 +36,12 @@ const Home = () => {
 
       {/* Illustration */}
       <motion.div
-        className="w-full max-w-xs mx-auto my-8"
+        className="w-full max-w-sm mx-auto my-4 flex items-center justify-center"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
       >
-        <canvas ref={canvasRef} className="w-full h-full" style={{ maxHeight: 300 }} />
+        <canvas ref={canvasRef} width={400} height={400} className="w-full h-auto max-h-[45vh]" />
       </motion.div>
 
       {/* Text + CTA */}
