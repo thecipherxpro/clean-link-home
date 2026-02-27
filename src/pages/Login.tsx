@@ -5,8 +5,9 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { FloatingInput } from '@/components/ui/FloatingInput';
 import { Button } from '@/components/ui/button';
 import LanguageToggle from '@/components/LanguageToggle';
-import { Sparkles, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import clinlixLogo from '@/assets/clinlix-logo.png';
 
 const Login = () => {
   const [email, setEmail] = useState('');
