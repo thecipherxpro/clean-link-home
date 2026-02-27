@@ -23,7 +23,7 @@ const Login = () => {
     setLoading(true);
     try {
       await signIn(email, password);
-      navigate('/');
+      navigate('/redirect');
     } catch (err: any) {
       toast({
         variant: 'destructive',
