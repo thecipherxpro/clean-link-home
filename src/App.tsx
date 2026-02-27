@@ -27,6 +27,14 @@ import ProviderBookings from "./pages/provider/ProviderBookings";
 import ProviderWallet from "./pages/provider/ProviderWallet";
 import ProviderProfile from "./pages/provider/ProviderProfile";
 
+// Admin
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminPricing from "./pages/admin/AdminPricing";
+import AdminBookings from "./pages/admin/AdminBookings";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
+
 const queryClient = new QueryClient();
 
 const App = () => (
