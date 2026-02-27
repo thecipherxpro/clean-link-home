@@ -34,7 +34,10 @@ export function AdminSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>
-            {!collapsed && <span className="text-lg font-bold text-primary">Clinlix</span>}
+            <div className="flex items-center gap-2">
+              <img src={clinlixLogo} alt="Clinlix" className="h-7 w-7 object-contain" />
+              {!collapsed && <span className="text-lg font-bold text-primary">Clinlix</span>}
+            </div>
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
