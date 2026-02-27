@@ -5,7 +5,8 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { FloatingInput } from '@/components/ui/FloatingInput';
 import { Button } from '@/components/ui/button';
 import LanguageToggle from '@/components/LanguageToggle';
-import { Sparkles, Loader2, Home, Wrench, ArrowLeft, Check } from 'lucide-react';
+import { Loader2, Home, Wrench, ArrowLeft, Check } from 'lucide-react';
+import clinlixLogo from '@/assets/clinlix-logo.png';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
