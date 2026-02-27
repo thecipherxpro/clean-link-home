@@ -27,6 +27,14 @@ import ProviderBookings from "./pages/provider/ProviderBookings";
 import ProviderWallet from "./pages/provider/ProviderWallet";
 import ProviderProfile from "./pages/provider/ProviderProfile";
 
+// Admin
+import AdminLayout from "./pages/admin/AdminLayout";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminPricing from "./pages/admin/AdminPricing";
+import AdminBookings from "./pages/admin/AdminBookings";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -57,6 +65,15 @@ const App = () => (
               <Route path="/provider/bookings" element={<ProviderBookings />} />
               <Route path="/provider/wallet" element={<ProviderWallet />} />
               <Route path="/provider/profile" element={<ProviderProfile />} />
+
+              {/* Admin routes */}
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminDashboard />} />
+                <Route path="users" element={<AdminUsers />} />
+                <Route path="pricing" element={<AdminPricing />} />
+                <Route path="bookings" element={<AdminBookings />} />
+                <Route path="analytics" element={<AdminAnalytics />} />
+              </Route>
 
               <Route path="*" element={<NotFound />} />
             </Routes>
