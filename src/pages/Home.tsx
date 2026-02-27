@@ -41,7 +41,7 @@ const Home = () => {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
       >
-        <DotLottieReact src="/animations/Home_1.lottie" autoplay loop className="w-full h-full" />
+        <canvas ref={canvasRef} className="w-full h-full" style={{ maxHeight: 300 }} />
       </motion.div>
 
       {/* Text + CTA */}
