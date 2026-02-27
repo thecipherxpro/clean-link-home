@@ -5,8 +5,9 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { FloatingInput } from '@/components/ui/FloatingInput';
 import { Button } from '@/components/ui/button';
 import LanguageToggle from '@/components/LanguageToggle';
-import { Sparkles, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import clinlixLogo from '@/assets/clinlix-logo.png';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -39,9 +40,7 @@ const Login = () => {
       {/* Header */}
       <div className="flex items-center justify-between px-6 pt-12 pb-4">
         <div className="flex items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary">
-            <Sparkles className="h-5 w-5 text-primary-foreground" />
-          </div>
+          <img src={clinlixLogo} alt="Clinlix" className="h-10 w-10 rounded-xl object-contain" />
           <span className="text-2xl font-extrabold tracking-tight text-foreground">Clinlix</span>
         </div>
         <LanguageToggle />
