@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
-import { DotLottiePlayer } from '@dotlottie/react-player';
+import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import clinlixLogo from '@/assets/clinlix-logo.png';
 
 const Home = () => {
@@ -28,7 +28,7 @@ const Home = () => {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
       >
-        <DotLottiePlayer src="/animations/Home_1.lottie" autoplay loop className="w-full h-full" />
+        <DotLottieReact src="/animations/Home_1.lottie" autoplay loop className="w-full h-full" />
       </motion.div>
 
       {/* Text + CTA */}
