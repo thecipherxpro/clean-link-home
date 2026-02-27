@@ -32,7 +32,10 @@ const CustomerProfile = () => {
         </div>
 
         <div className="space-y-2">
-          <button className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left hover:bg-accent">
+          <button
+            onClick={() => navigate('/customer/settings')}
+            className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left hover:bg-accent"
+          >
             <Settings className="h-5 w-5 text-muted-foreground" />
             <span className="font-medium text-foreground">{t('settings')}</span>
           </button>

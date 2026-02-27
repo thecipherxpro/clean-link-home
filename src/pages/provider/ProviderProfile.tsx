@@ -5,10 +5,12 @@ import LanguageToggle from '@/components/LanguageToggle';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Settings, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const ProviderProfile = () => {
   const { profile, signOut } = useAuth();
   const { t } = useLanguage();
+  const navigate = useNavigate();
 
   const initials = `${(profile?.first_name?.[0] || '').toUpperCase()}${(profile?.last_name?.[0] || '').toUpperCase()}`;
 
@@ -30,7 +32,10 @@ const ProviderProfile = () => {
         </div>
 
         <div className="space-y-2">
-          <button className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left hover:bg-accent">
+          <button
+            onClick={() => navigate('/provider/settings')}
+            className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left hover:bg-accent"
+          >
             <Settings className="h-5 w-5 text-muted-foreground" />
             <span className="font-medium text-foreground">{t('settings')}</span>
           </button>
