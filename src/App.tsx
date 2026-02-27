@@ -53,8 +53,8 @@ const App = () => (
         <BrowserRouter>
           <AuthProvider>
             <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/login" element={<Login />} />
+              <Route path="/" element={<Home />} />
+              <Route path="/redirect" element={<Index />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/onboarding" element={<Onboarding />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
