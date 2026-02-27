@@ -5,11 +5,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
 
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Onboarding from "./pages/Onboarding";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 
 // Customer
@@ -19,6 +22,7 @@ import CustomerBookings from "./pages/customer/CustomerBookings";
 import CustomerChat from "./pages/customer/CustomerChat";
 import CustomerProfile from "./pages/customer/CustomerProfile";
 import CustomerAddresses from "./pages/customer/CustomerAddresses";
+import CustomerSettings from "./pages/customer/CustomerSettings";
 
 // Provider
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
@@ -26,6 +30,8 @@ import ProviderJobs from "./pages/provider/ProviderJobs";
 import ProviderBookings from "./pages/provider/ProviderBookings";
 import ProviderWallet from "./pages/provider/ProviderWallet";
 import ProviderProfile from "./pages/provider/ProviderProfile";
+import ProviderSettings from "./pages/provider/ProviderSettings";
+import ProviderPublicProfile from "./pages/provider/ProviderPublicProfile";
 
 // Admin
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -50,24 +56,31 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/onboarding" element={<Onboarding />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+
+              {/* Provider public profile (accessible by customers) */}
+              <Route path="/provider-profile/:userId" element={<ProviderPublicProfile />} />
 
               {/* Customer routes */}
-              <Route path="/customer" element={<CustomerHome />} />
-              <Route path="/customer/book" element={<CustomerBook />} />
-              <Route path="/customer/bookings" element={<CustomerBookings />} />
-              <Route path="/customer/chat" element={<CustomerChat />} />
-              <Route path="/customer/profile" element={<CustomerProfile />} />
-              <Route path="/customer/addresses" element={<CustomerAddresses />} />
+              <Route path="/customer" element={<ProtectedRoute allowedRoles={['customer']}><CustomerHome /></ProtectedRoute>} />
+              <Route path="/customer/book" element={<ProtectedRoute allowedRoles={['customer']}><CustomerBook /></ProtectedRoute>} />
+              <Route path="/customer/bookings" element={<ProtectedRoute allowedRoles={['customer']}><CustomerBookings /></ProtectedRoute>} />
+              <Route path="/customer/chat" element={<ProtectedRoute allowedRoles={['customer']}><CustomerChat /></ProtectedRoute>} />
+              <Route path="/customer/profile" element={<ProtectedRoute allowedRoles={['customer']}><CustomerProfile /></ProtectedRoute>} />
+              <Route path="/customer/addresses" element={<ProtectedRoute allowedRoles={['customer']}><CustomerAddresses /></ProtectedRoute>} />
+              <Route path="/customer/settings" element={<ProtectedRoute allowedRoles={['customer']}><CustomerSettings /></ProtectedRoute>} />
 
               {/* Provider routes */}
-              <Route path="/provider" element={<ProviderDashboard />} />
-              <Route path="/provider/jobs" element={<ProviderJobs />} />
-              <Route path="/provider/bookings" element={<ProviderBookings />} />
-              <Route path="/provider/wallet" element={<ProviderWallet />} />
-              <Route path="/provider/profile" element={<ProviderProfile />} />
+              <Route path="/provider" element={<ProtectedRoute allowedRoles={['provider']}><ProviderDashboard /></ProtectedRoute>} />
+              <Route path="/provider/jobs" element={<ProtectedRoute allowedRoles={['provider']}><ProviderJobs /></ProtectedRoute>} />
+              <Route path="/provider/bookings" element={<ProtectedRoute allowedRoles={['provider']}><ProviderBookings /></ProtectedRoute>} />
+              <Route path="/provider/wallet" element={<ProtectedRoute allowedRoles={['provider']}><ProviderWallet /></ProtectedRoute>} />
+              <Route path="/provider/profile" element={<ProtectedRoute allowedRoles={['provider']}><ProviderProfile /></ProtectedRoute>} />
+              <Route path="/provider/settings" element={<ProtectedRoute allowedRoles={['provider']}><ProviderSettings /></ProtectedRoute>} />
 
               {/* Admin routes */}
-              <Route path="/admin" element={<AdminLayout />}>
+              <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminLayout /></ProtectedRoute>}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="users" element={<AdminUsers />} />
                 <Route path="pricing" element={<AdminPricing />} />
