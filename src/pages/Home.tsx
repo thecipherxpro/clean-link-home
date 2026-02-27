@@ -2,7 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
-import { DotLottieReact } from '@lottiefiles/dotlottie-react';
+import { DotLottie } from '@lottiefiles/dotlottie-web';
+import { useEffect, useRef } from 'react';
 import clinlixLogo from '@/assets/clinlix-logo.png';
 
 const Home = () => {
