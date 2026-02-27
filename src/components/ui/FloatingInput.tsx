@@ -7,7 +7,7 @@ interface FloatingInputProps extends React.InputHTMLAttributes<HTMLInputElement>
 }
 
 const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputProps>(
-  ({ label, error, className, value, onFocus, onBlur, ...props }, ref) => {
+  ({ label, error, className, value, onFocus, onBlur, type, ...props }, ref) => {
     const [focused, setFocused] = useState(false);
     const hasValue = value !== undefined && value !== '';
     const isActive = focused || hasValue;
@@ -17,6 +17,7 @@ const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputProps>(
         <input
           ref={ref}
           value={value}
+          type={type}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -26,9 +27,13 @@ const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputProps>(
             onBlur?.(e);
           }}
           className={cn(
-            'peer w-full rounded-xl border bg-card px-4 pt-6 pb-2 text-base text-foreground outline-none transition-all duration-200',
-            'focus:border-primary focus:ring-2 focus:ring-primary/20',
-            error ? 'border-destructive' : 'border-input',
+            'peer w-full bg-transparent px-4 pt-5 pb-2 text-base text-foreground outline-none transition-all duration-200',
+            'border-2 rounded-lg',
+            focused
+              ? 'border-primary'
+              : error
+                ? 'border-destructive'
+                : 'border-input',
             className
           )}
           placeholder=" "
@@ -36,10 +41,17 @@ const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputProps>(
         />
         <label
           className={cn(
-            'pointer-events-none absolute left-4 transition-all duration-200 ease-out',
+            'pointer-events-none absolute left-3 transition-all duration-200 ease-out',
             isActive
-              ? 'top-2 text-xs font-medium text-primary'
-              : 'top-1/2 -translate-y-1/2 text-sm text-muted-foreground'
+              ? '-top-2.5 bg-background px-1 text-xs font-medium'
+              : 'top-1/2 -translate-y-1/2 px-1 text-sm',
+            isActive
+              ? focused
+                ? 'text-primary'
+                : error
+                  ? 'text-destructive'
+                  : 'text-muted-foreground'
+              : 'text-muted-foreground'
           )}
         >
           {label}
