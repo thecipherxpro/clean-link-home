@@ -1,19 +1,177 @@
+import { useState, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import BottomNav from '@/components/BottomNav';
-import { Briefcase } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2, Send } from 'lucide-react';
+import type { Tables } from '@/integrations/supabase/types';
+
+type Booking = Tables<'bookings'>;
+
+interface JobWithDetails extends Booking {
+  addresses?: { label: string; street: string; city: string; property_type: string; num_bedrooms: number; has_pets: boolean } | null;
+  packages?: { name_en: string; name_pt: string; base_time_minutes: number } | null;
+}
 
 const ProviderJobs = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const [jobs, setJobs] = useState<JobWithDetails[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedJob, setSelectedJob] = useState<JobWithDetails | null>(null);
+  const [applyDialogOpen, setApplyDialogOpen] = useState(false);
+  const [message, setMessage] = useState('');
+  const [applying, setApplying] = useState(false);
+  const [appliedIds, setAppliedIds] = useState<Set<string>>(new Set());
+
+  const fetchJobs = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from('bookings')
+      .select('*, addresses(label, street, city, property_type, num_bedrooms, has_pets), packages(name_en, name_pt, base_time_minutes)')
+      .eq('status', 'posted')
+      .order('created_at', { ascending: false });
+
+    setJobs((data as JobWithDetails[]) || []);
+
+    // Check which ones this provider already applied to
+    const { data: myApps } = await supabase
+      .from('job_applications')
+      .select('booking_id')
+      .eq('provider_id', user.id);
+    setAppliedIds(new Set((myApps || []).map(a => a.booking_id)));
+
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchJobs(); }, [user]);
+
+  const handleApply = async () => {
+    if (!user || !selectedJob) return;
+    setApplying(true);
+
+    const { error } = await supabase.from('job_applications').insert({
+      booking_id: selectedJob.id,
+      provider_id: user.id,
+      message: message.trim() || null,
+    });
+
+    setApplying(false);
+    if (error) {
+      toast({ title: t('error'), description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: t('application_sent') });
+      setApplyDialogOpen(false);
+      setMessage('');
+      fetchJobs();
+    }
+  };
+
+  const formatTime = (mins: number) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h > 0 ? `${h}${t('hours')}${m > 0 ? ` ${m}${t('minutes')}` : ''}` : `${m}${t('minutes')}`;
+  };
+
+  const getBedroomLabel = (num: number) => {
+    if (num === 0) return t('bachelor');
+    return `${num} ${t('beds')}`;
+  };
 
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="px-5 pt-12">
         <h1 className="mb-6 text-2xl font-bold text-foreground">{t('job_market')}</h1>
-        <div className="rounded-2xl border border-border bg-card p-8 text-center">
-          <Briefcase className="mx-auto mb-2 h-10 w-10 text-muted-foreground/40" />
-          <p className="text-sm text-muted-foreground">{t('no_jobs')}</p>
-        </div>
+
+        {loading ? (
+          <div className="space-y-3">
+            {[1,2,3].map(i => <div key={i} className="h-32 rounded-2xl bg-muted animate-pulse" />)}
+          </div>
+        ) : jobs.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
+            <Briefcase className="mx-auto mb-2 h-10 w-10 text-muted-foreground/40" />
+            <p className="text-sm text-muted-foreground">{t('no_jobs')}</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {jobs.map(job => {
+              const pkgName = job.packages ? (language === 'pt' ? job.packages.name_pt : job.packages.name_en) : '';
+              const applied = appliedIds.has(job.id);
+              return (
+                <div key={job.id} className="rounded-2xl border border-border bg-card p-4">
+                  <div className="flex items-start justify-between mb-2">
+                    <div>
+                      <p className="font-semibold text-foreground">{pkgName}</p>
+                      {job.addresses && (
+                        <p className="text-sm text-muted-foreground flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5" /> {job.addresses.city}
+                        </p>
+                      )}
+                    </div>
+                    <p className="text-lg font-bold text-primary">€{Number(job.total_price).toFixed(2)}</p>
+                  </div>
+
+                  {job.addresses && (
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
+                      {job.addresses.property_type === 'house' ? <Home className="h-3.5 w-3.5" /> : <Building2 className="h-3.5 w-3.5" />}
+                      <span>{t(job.addresses.property_type as any)}</span>
+                      <span>·</span>
+                      <span>{getBedroomLabel(job.addresses.num_bedrooms)}</span>
+                      {job.addresses.has_pets && <PawPrint className="h-3.5 w-3.5 text-warning" />}
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
+                    <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {job.scheduled_date}</span>
+                    <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {job.scheduled_time}</span>
+                    <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {formatTime(job.total_time_minutes)}</span>
+                  </div>
+
+                  {applied ? (
+                    <Badge variant="secondary" className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">{t('status_applied')}</Badge>
+                  ) : (
+                    <Button size="sm" className="gap-1 rounded-lg" onClick={() => { setSelectedJob(job); setMessage(''); setApplyDialogOpen(true); }}>
+                      <Send className="h-3.5 w-3.5" /> {t('apply_for_job')}
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
+
+      {/* Apply Dialog */}
+      <Dialog open={applyDialogOpen} onOpenChange={setApplyDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('apply_for_job')}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-muted-foreground">{t('application_message')} ({t('optional')})</p>
+            <Textarea
+              value={message}
+              onChange={e => setMessage(e.target.value)}
+              placeholder={t('message_placeholder')}
+              maxLength={500}
+              rows={4}
+              className="rounded-xl"
+            />
+            <Button onClick={handleApply} disabled={applying} className="w-full rounded-xl gap-2">
+              <Send className="h-4 w-4" />
+              {applying ? t('loading') : t('apply_for_job')}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <BottomNav />
     </div>
   );

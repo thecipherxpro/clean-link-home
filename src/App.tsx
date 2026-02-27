@@ -18,6 +18,7 @@ import CustomerBook from "./pages/customer/CustomerBook";
 import CustomerBookings from "./pages/customer/CustomerBookings";
 import CustomerChat from "./pages/customer/CustomerChat";
 import CustomerProfile from "./pages/customer/CustomerProfile";
+import CustomerAddresses from "./pages/customer/CustomerAddresses";
 
 // Provider
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
@@ -48,6 +49,7 @@ const App = () => (
               <Route path="/customer/bookings" element={<CustomerBookings />} />
               <Route path="/customer/chat" element={<CustomerChat />} />
               <Route path="/customer/profile" element={<CustomerProfile />} />
+              <Route path="/customer/addresses" element={<CustomerAddresses />} />
 
               {/* Provider routes */}
               <Route path="/provider" element={<ProviderDashboard />} />
