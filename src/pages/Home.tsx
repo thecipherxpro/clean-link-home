@@ -8,61 +8,81 @@ const CleaningIllustration = () => (
   <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
     {/* Background circle */}
     <motion.circle
-      cx="200" cy="200" r="160"
+      cx="200" cy="200" r="170"
       fill="hsl(213 60% 95%)"
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
     />
-    {/* Sparkle dots */}
-    {[
-      { cx: 90, cy: 80, delay: 0.8 },
-      { cx: 320, cy: 100, delay: 1.0 },
-      { cx: 70, cy: 280, delay: 1.2 },
-      { cx: 340, cy: 260, delay: 0.9 },
-      { cx: 160, cy: 60, delay: 1.1 },
-      { cx: 280, cy: 340, delay: 1.3 },
-    ].map((dot, i) => (
-      <motion.circle
-        key={i}
-        cx={dot.cx} cy={dot.cy} r="5"
-        fill="hsl(213 94% 48%)"
-        initial={{ opacity: 0, scale: 0 }}
-        animate={{ opacity: [0, 1, 0.6, 1], scale: [0, 1.2, 0.8, 1] }}
-        transition={{ delay: dot.delay, duration: 1.5, repeat: Infinity, repeatDelay: 2 }}
-      />
-    ))}
-    {/* House shape */}
-    <motion.path
-      d="M200 100 L290 170 L290 300 L110 300 L110 170 Z"
+
+    {/* House body */}
+    <motion.rect
+      x="120" y="180" width="160" height="130"
       fill="hsl(0 0% 100%)"
       stroke="hsl(213 94% 48%)"
       strokeWidth="3"
-      initial={{ pathLength: 0, opacity: 0 }}
-      animate={{ pathLength: 1, opacity: 1 }}
-      transition={{ delay: 0.3, duration: 1 }}
+      initial={{ scaleY: 0 }}
+      animate={{ scaleY: 1 }}
+      transition={{ delay: 0.3, duration: 0.6 }}
+      style={{ transformOrigin: '200px 310px' }}
     />
+
+    {/* Roof */}
+    <motion.path
+      d="M100 185 L200 105 L300 185 Z"
+      fill="hsl(213 94% 48%)"
+      initial={{ opacity: 0, y: -30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.6, duration: 0.5, type: 'spring' }}
+    />
+
+    {/* Chimney */}
+    <motion.rect
+      x="245" y="115" width="25" height="50"
+      fill="hsl(213 80% 40%)"
+      rx="2"
+      initial={{ scaleY: 0 }}
+      animate={{ scaleY: 1 }}
+      transition={{ delay: 0.8, duration: 0.4 }}
+      style={{ transformOrigin: '257px 165px' }}
+    />
+
+    {/* Loading fill - rising from bottom of house */}
+    <defs>
+      <clipPath id="house-clip">
+        <rect x="120" y="180" width="160" height="130" />
+      </clipPath>
+    </defs>
+    <motion.rect
+      x="120" y="310" width="160" height="130"
+      fill="hsl(213 94% 48% / 0.12)"
+      clipPath="url(#house-clip)"
+      initial={{ y: 310 }}
+      animate={{ y: 180 }}
+      transition={{ delay: 1.0, duration: 2.0, ease: 'easeInOut', repeat: Infinity, repeatType: 'loop', repeatDelay: 1.5 }}
+    />
+
     {/* Door */}
     <motion.rect
-      x="175" y="230" width="50" height="70"
+      x="180" y="245" width="40" height="65"
       rx="4"
       fill="hsl(213 94% 48%)"
       initial={{ scaleY: 0 }}
       animate={{ scaleY: 1 }}
-      transition={{ delay: 0.8, duration: 0.5 }}
-      style={{ transformOrigin: '200px 300px' }}
+      transition={{ delay: 0.9, duration: 0.4 }}
+      style={{ transformOrigin: '200px 310px' }}
     />
-    {/* Door knob */}
     <motion.circle
-      cx="215" cy="268" r="4"
+      cx="212" cy="280" r="3.5"
       fill="hsl(0 0% 100%)"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: 1.3 }}
     />
+
     {/* Window left */}
     <motion.rect
-      x="130" y="190" width="35" height="30"
+      x="135" y="210" width="32" height="28"
       rx="3"
       fill="hsl(213 60% 95%)"
       stroke="hsl(213 94% 48%)"
@@ -71,9 +91,14 @@ const CleaningIllustration = () => (
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 1.0 }}
     />
+    <motion.line x1="151" y1="210" x2="151" y2="238" stroke="hsl(213 94% 48%)" strokeWidth="1.5"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} />
+    <motion.line x1="135" y1="224" x2="167" y2="224" stroke="hsl(213 94% 48%)" strokeWidth="1.5"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} />
+
     {/* Window right */}
     <motion.rect
-      x="235" y="190" width="35" height="30"
+      x="233" y="210" width="32" height="28"
       rx="3"
       fill="hsl(213 60% 95%)"
       stroke="hsl(213 94% 48%)"
@@ -82,40 +107,64 @@ const CleaningIllustration = () => (
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 1.1 }}
     />
-    {/* Broom */}
-    <motion.g
-      initial={{ x: 30, opacity: 0, rotate: -15 }}
-      animate={{ x: 0, opacity: 1, rotate: 0 }}
-      transition={{ delay: 1.4, duration: 0.6, type: 'spring' }}
-    >
-      <line x1="310" y1="140" x2="330" y2="290" stroke="hsl(38 92% 50%)" strokeWidth="4" strokeLinecap="round" />
-      <path d="M320 280 L340 310 L320 320 L330 310 L310 320 L320 310 L300 310 Z" fill="hsl(213 94% 48%)" />
-    </motion.g>
-    {/* Bubbles */}
+    <motion.line x1="249" y1="210" x2="249" y2="238" stroke="hsl(213 94% 48%)" strokeWidth="1.5"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3 }} />
+    <motion.line x1="233" y1="224" x2="265" y2="224" stroke="hsl(213 94% 48%)" strokeWidth="1.5"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3 }} />
+
+    {/* Spark stars */}
     {[
-      { cx: 100, cy: 160, r: 12, delay: 1.6 },
-      { cx: 120, cy: 130, r: 8, delay: 1.8 },
-      { cx: 85, cy: 140, r: 6, delay: 2.0 },
-    ].map((b, i) => (
-      <motion.circle
-        key={`bubble-${i}`}
-        cx={b.cx} cy={b.cy} r={b.r}
-        fill="none"
+      { x: 85, y: 120, size: 14, delay: 1.2 },
+      { x: 320, y: 130, size: 12, delay: 1.5 },
+      { x: 110, y: 280, size: 10, delay: 1.8 },
+      { x: 310, y: 260, size: 16, delay: 1.0 },
+      { x: 170, y: 80, size: 11, delay: 2.0 },
+      { x: 260, y: 90, size: 9, delay: 1.7 },
+      { x: 75, y: 200, size: 8, delay: 2.2 },
+      { x: 335, y: 190, size: 13, delay: 1.3 },
+    ].map((spark, i) => (
+      <motion.g key={i} style={{ transformOrigin: `${spark.x}px ${spark.y}px` }}>
+        {/* 4-point star spark */}
+        <motion.path
+          d={`M${spark.x} ${spark.y - spark.size} 
+              Q${spark.x + 2} ${spark.y - 2} ${spark.x + spark.size} ${spark.y} 
+              Q${spark.x + 2} ${spark.y + 2} ${spark.x} ${spark.y + spark.size} 
+              Q${spark.x - 2} ${spark.y + 2} ${spark.x - spark.size} ${spark.y} 
+              Q${spark.x - 2} ${spark.y - 2} ${spark.x} ${spark.y - spark.size}Z`}
+          fill="hsl(213 94% 48%)"
+          initial={{ opacity: 0, scale: 0, rotate: 0 }}
+          animate={{ opacity: [0, 1, 0.5, 1, 0], scale: [0, 1.2, 0.9, 1, 0], rotate: [0, 90, 180] }}
+          transition={{ delay: spark.delay, duration: 2.5, repeat: Infinity, repeatDelay: 2 }}
+        />
+      </motion.g>
+    ))}
+
+    {/* Shine lines from chimney */}
+    {[
+      { x1: 250, y1: 108, x2: 240, y2: 85, delay: 1.4 },
+      { x1: 258, y1: 108, x2: 258, y2: 80, delay: 1.6 },
+      { x1: 266, y1: 108, x2: 276, y2: 85, delay: 1.8 },
+    ].map((line, i) => (
+      <motion.line
+        key={`shine-${i}`}
+        x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2}
         stroke="hsl(213 94% 48%)"
-        strokeWidth="1.5"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: [0, 0.7, 0], y: [20, -30] }}
-        transition={{ delay: b.delay, duration: 2.5, repeat: Infinity, repeatDelay: 1.5 }}
+        strokeWidth="2"
+        strokeLinecap="round"
+        initial={{ opacity: 0, pathLength: 0 }}
+        animate={{ opacity: [0, 0.8, 0], pathLength: [0, 1, 0] }}
+        transition={{ delay: line.delay, duration: 2, repeat: Infinity, repeatDelay: 2.5 }}
       />
     ))}
+
     {/* Checkmark badge */}
     <motion.g
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
       transition={{ delay: 1.5, type: 'spring', stiffness: 200 }}
     >
-      <circle cx="300" cy="160" r="22" fill="hsl(152 69% 40%)" />
-      <path d="M290 160 L297 167 L312 152" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <circle cx="305" cy="170" r="22" fill="hsl(152 69% 40%)" />
+      <path d="M295 170 L302 177 L317 162" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </motion.g>
   </svg>
 );
