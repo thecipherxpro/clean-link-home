@@ -28,7 +28,7 @@ const Home = () => {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
       >
-        <CleaningIllustration />
+        <DotLottiePlayer src="/animations/Home_1.lottie" autoplay loop className="w-full h-full" />
       </motion.div>
 
       {/* Text + CTA */}
