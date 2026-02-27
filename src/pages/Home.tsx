@@ -8,6 +8,18 @@ import clinlixLogo from '@/assets/clinlix-logo.png';
 
 const Home = () => {
   const navigate = useNavigate();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    const dotLottie = new DotLottie({
+      canvas: canvasRef.current,
+      src: '/animations/Home_1.lottie',
+      autoplay: true,
+      loop: true,
+    });
+    return () => dotLottie.destroy();
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-between bg-background px-6 py-12">
