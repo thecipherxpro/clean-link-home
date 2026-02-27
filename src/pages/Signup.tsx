@@ -63,9 +63,7 @@ const Signup = () => {
       <div className="flex min-h-screen flex-col bg-background">
         <div className="flex items-center justify-between px-6 pt-12 pb-4">
           <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary">
-              <Sparkles className="h-5 w-5 text-primary-foreground" />
-            </div>
+            <img src={clinlixLogo} alt="Clinlix" className="h-10 w-10 rounded-xl object-contain" />
             <span className="text-2xl font-extrabold tracking-tight text-foreground">Clinlix</span>
           </div>
           <LanguageToggle />
