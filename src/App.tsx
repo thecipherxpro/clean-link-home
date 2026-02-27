@@ -49,6 +49,7 @@ const App = () => (
               <Route path="/customer/bookings" element={<CustomerBookings />} />
               <Route path="/customer/chat" element={<CustomerChat />} />
               <Route path="/customer/profile" element={<CustomerProfile />} />
+              <Route path="/customer/addresses" element={<CustomerAddresses />} />
 
               {/* Provider routes */}
               <Route path="/provider" element={<ProviderDashboard />} />
