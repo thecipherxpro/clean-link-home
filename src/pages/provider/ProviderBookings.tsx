@@ -69,8 +69,10 @@ const ProviderBookings = () => {
     fetch();
   }, [user]);
 
+  const isActiveStatus = (s: string) => ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'].includes(s);
+
   const filtered = bookings.filter(b => {
-    if (tab === 'active') return ['accepted', 'in_progress'].includes(b.status);
+    if (tab === 'active') return isActiveStatus(b.status);
     if (tab === 'completed') return ['completed', 'cancelled'].includes(b.status);
     return true;
   });
