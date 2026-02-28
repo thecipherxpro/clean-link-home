@@ -32,6 +32,8 @@ const statusConfig: Record<string, { color: string; dot: string }> = {
 
 type TabFilter = 'upcoming' | 'past' | 'all';
 
+const tabOrder: TabFilter[] = ['upcoming', 'past', 'all'];
+
 const CustomerBookings = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
@@ -41,6 +43,17 @@ const CustomerBookings = () => {
   const [tab, setTab] = useState<TabFilter>('upcoming');
   const [selectedBooking, setSelectedBooking] = useState<BookingWithRelations | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  const swipeHandlers = useSwipeNavigation({
+    onSwipeLeft: () => {
+      const idx = tabOrder.indexOf(tab);
+      if (idx < tabOrder.length - 1) setTab(tabOrder[idx + 1]);
+    },
+    onSwipeRight: () => {
+      const idx = tabOrder.indexOf(tab);
+      if (idx > 0) setTab(tabOrder[idx - 1]);
+    },
+  });
 
   useEffect(() => {
     if (!user) return;
