@@ -55,7 +55,7 @@ const ProviderBookings = () => {
     const fetch = async () => {
       const { data } = await supabase
         .from('bookings')
-        .select('*, addresses(label, street, city), packages(name_en, name_pt)')
+        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt)')
         .eq('provider_id', user.id)
         .order('scheduled_date', { ascending: false });
       setBookings((data as BookingWithRelations[]) || []);

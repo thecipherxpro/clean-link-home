@@ -53,7 +53,7 @@ const ProviderJobs = () => {
     if (!user) return;
     const { data } = await supabase
       .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, property_type, num_bedrooms, has_pets, instructions), packages(name_en, name_pt, base_time_minutes)')
+      .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes)')
       .eq('status', 'posted')
       .order('created_at', { ascending: false });
 
