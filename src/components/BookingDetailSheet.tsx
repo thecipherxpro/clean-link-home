@@ -373,10 +373,10 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
               <DetailRow
                 icon={Calendar}
                 label={language === 'pt' ? 'Data' : 'Date'}
-                value={format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy', { locale: language === 'pt' ? ptLocale : undefined })}
+                value={format(parseISO(currentBooking.scheduled_date), 'EEEE, MMM d, yyyy', { locale: language === 'pt' ? ptLocale : undefined })}
               />
-              <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={booking.scheduled_time} />
-              <DetailRow icon={Timer} label={language === 'pt' ? 'Duração' : 'Duration'} value={formatDuration(booking.total_time_minutes)} />
+              <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={currentBooking.scheduled_time} />
+              <DetailRow icon={Timer} label={language === 'pt' ? 'Duração' : 'Duration'} value={formatDuration(currentBooking.total_time_minutes)} />
 
               {extras.length > 0 && (
                 <div>
