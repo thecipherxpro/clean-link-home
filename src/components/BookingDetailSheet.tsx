@@ -1,3 +1,5 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   MobileSheet,
   MobileSheetContent,
@@ -6,9 +8,14 @@ import {
   MobileSheetBody,
 } from '@/components/ui/mobile-sheet';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { Calendar, Clock, MapPin, Package, FileText, Hash, Timer } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { Calendar, Clock, MapPin, Package, FileText, Hash, Timer, User, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 
@@ -33,8 +40,26 @@ interface BookingData {
   notes: string | null;
   extras: any;
   created_at: string;
+  customer_id?: string;
   addresses: BookingAddress | null;
   packages: BookingPackage | null;
+}
+
+interface Applicant {
+  id: string;
+  provider_id: string;
+  message: string | null;
+  status: string;
+  created_at: string;
+  profile?: {
+    first_name: string;
+    last_name: string;
+    avatar_url: string | null;
+    bio: string | null;
+    years_experience: number | null;
+    transport: string | null;
+    ok_with_pets: boolean;
+  };
 }
 
 interface BookingDetailSheetProps {
@@ -54,6 +79,50 @@ const statusConfig: Record<string, { color: string; label_en: string; label_pt: 
 
 const BookingDetailSheet = ({ booking, open, onOpenChange }: BookingDetailSheetProps) => {
   const { language } = useLanguage();
+  const { user, role } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [applicants, setApplicants] = useState<Applicant[]>([]);
+  const [loadingApplicants, setLoadingApplicants] = useState(false);
+  const [accepting, setAccepting] = useState<string | null>(null);
+
+  const isCustomerOwner = role === 'customer' && booking?.customer_id === user?.id;
+  const showApplicants = isCustomerOwner && booking && ['posted', 'applied'].includes(booking.status);
+
+  useEffect(() => {
+    if (!open || !booking || !showApplicants) {
+      setApplicants([]);
+      return;
+    }
+
+    const fetchApplicants = async () => {
+      setLoadingApplicants(true);
+      const { data } = await supabase
+        .from('job_applications')
+        .select('*')
+        .eq('booking_id', booking.id)
+        .order('created_at', { ascending: true });
+
+      if (data && data.length > 0) {
+        const providerIds = data.map(a => a.provider_id);
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('user_id, first_name, last_name, avatar_url, bio, years_experience, transport, ok_with_pets')
+          .in('user_id', providerIds);
+
+        const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
+        const enriched = data.map(a => ({
+          ...a,
+          profile: profileMap.get(a.provider_id) || undefined,
+        }));
+        setApplicants(enriched);
+      } else {
+        setApplicants([]);
+      }
+      setLoadingApplicants(false);
+    };
+    fetchApplicants();
+  }, [open, booking?.id, showApplicants]);
 
   if (!booking) return null;
 
@@ -63,6 +132,39 @@ const BookingDetailSheet = ({ booking, open, onOpenChange }: BookingDetailSheetP
     : '';
   const addr = booking.addresses;
   const extras = Array.isArray(booking.extras) ? booking.extras : [];
+
+  const handleAccept = async (applicationId: string, providerId: string) => {
+    setAccepting(applicationId);
+
+    // Accept this application
+    const { error: appErr } = await supabase
+      .from('job_applications')
+      .update({ status: 'accepted' })
+      .eq('id', applicationId);
+
+    if (appErr) {
+      toast({ title: language === 'pt' ? 'Erro' : 'Error', description: appErr.message, variant: 'destructive' });
+      setAccepting(null);
+      return;
+    }
+
+    // Reject others
+    await supabase
+      .from('job_applications')
+      .update({ status: 'rejected' })
+      .eq('booking_id', booking.id)
+      .neq('id', applicationId);
+
+    // Update booking
+    await supabase
+      .from('bookings')
+      .update({ provider_id: providerId, status: 'accepted' })
+      .eq('id', booking.id);
+
+    toast({ title: language === 'pt' ? 'Prestador aceite!' : 'Provider accepted!' });
+    setAccepting(null);
+    onOpenChange(false);
+  };
 
   return (
     <MobileSheet open={open} onOpenChange={onOpenChange}>
@@ -90,7 +192,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange }: BookingDetailSheetP
           </div>
 
           {/* Details grid */}
-          <div className="space-y-4 pb-6">
+          <div className="space-y-4 pb-4">
             {pkgName && (
               <DetailRow icon={Package} label={language === 'pt' ? 'Pacote' : 'Package'} value={pkgName} />
             )}
@@ -135,6 +237,84 @@ const BookingDetailSheet = ({ booking, open, onOpenChange }: BookingDetailSheetP
               <>
                 <Separator className="my-2" />
                 <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={booking.notes} />
+              </>
+            )}
+
+            {/* Applicants section for customer */}
+            {showApplicants && (
+              <>
+                <Separator className="my-2" />
+                <div>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                    {language === 'pt' ? 'Candidatos' : 'Applicants'}
+                  </p>
+                  {loadingApplicants ? (
+                    <div className="flex justify-center py-4">
+                      <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : applicants.length === 0 ? (
+                    <div className="rounded-xl bg-muted p-4 text-center">
+                      <User className="h-6 w-6 mx-auto mb-1 text-muted-foreground/40" />
+                      <p className="text-xs text-muted-foreground">
+                        {language === 'pt' ? 'Aguardando candidatos...' : 'Waiting for applicants...'}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {applicants.map(app => {
+                        const p = app.profile;
+                        const initials = p ? `${p.first_name[0] || ''}${p.last_name[0] || ''}`.toUpperCase() : '?';
+                        return (
+                          <div key={app.id} className="rounded-xl border border-border bg-card p-3">
+                            <div className="flex items-center gap-3 mb-2">
+                              <Avatar className="h-10 w-10">
+                                <AvatarImage src={p?.avatar_url || ''} />
+                                <AvatarFallback className="bg-primary/10 text-primary text-sm font-bold">{initials}</AvatarFallback>
+                              </Avatar>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-semibold text-foreground truncate">
+                                  {p ? `${p.first_name} ${p.last_name}` : 'Provider'}
+                                </p>
+                                <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                                  {p?.years_experience != null && <span>{p.years_experience}+ {language === 'pt' ? 'anos' : 'yrs'}</span>}
+                                  {p?.transport && <span>· {p.transport}</span>}
+                                  {p?.ok_with_pets && <span>· 🐾</span>}
+                                </div>
+                              </div>
+                            </div>
+                            {app.message && (
+                              <p className="text-xs text-muted-foreground mb-2 line-clamp-2">"{app.message}"</p>
+                            )}
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="flex-1 rounded-lg gap-1"
+                                onClick={() => navigate(`/provider-profile/${app.provider_id}`)}
+                              >
+                                <User className="h-3.5 w-3.5" />
+                                {language === 'pt' ? 'Ver Perfil' : 'View Profile'}
+                              </Button>
+                              <Button
+                                size="sm"
+                                className="flex-1 rounded-lg gap-1"
+                                disabled={accepting !== null}
+                                onClick={() => handleAccept(app.id, app.provider_id)}
+                              >
+                                {accepting === app.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <CheckCircle className="h-3.5 w-3.5" />
+                                )}
+                                {language === 'pt' ? 'Aceitar' : 'Accept'}
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </>
             )}
 

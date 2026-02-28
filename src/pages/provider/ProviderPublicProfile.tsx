@@ -3,8 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, MapPin, Star } from 'lucide-react';
+import { ArrowLeft, MapPin, Car, Bus, Bike, Footprints, PawPrint, Briefcase } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 interface ProviderProfile {
   first_name: string;
@@ -13,10 +13,17 @@ interface ProviderProfile {
   avatar_url: string | null;
   country: string | null;
   phone: string | null;
+  transport: string | null;
+  ok_with_pets: boolean;
+  years_experience: number | null;
 }
 
+const transportIcons: Record<string, React.ElementType> = {
+  car: Car, bus: Bus, bicycle: Bike, walk: Footprints,
+};
+
 const ProviderPublicProfile = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { userId } = useParams();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<ProviderProfile | null>(null);
@@ -27,10 +34,10 @@ const ProviderPublicProfile = () => {
       if (!userId) return;
       const { data } = await supabase
         .from('profiles')
-        .select('first_name, last_name, bio, avatar_url, country, phone')
+        .select('first_name, last_name, bio, avatar_url, country, phone, transport, ok_with_pets, years_experience')
         .eq('user_id', userId)
         .single();
-      setProfile(data);
+      setProfile(data as ProviderProfile | null);
       setLoading(false);
     };
     load();
@@ -53,6 +60,13 @@ const ProviderPublicProfile = () => {
   }
 
   const initials = `${(profile.first_name[0] || '').toUpperCase()}${(profile.last_name[0] || '').toUpperCase()}`;
+  const TransportIcon = profile.transport ? transportIcons[profile.transport] || Car : null;
+
+  const transportLabel = profile.transport
+    ? language === 'pt'
+      ? profile.transport === 'car' ? 'Carro' : profile.transport === 'bus' ? 'Autocarro' : profile.transport === 'bicycle' ? 'Bicicleta' : 'A pé'
+      : profile.transport === 'car' ? 'Car' : profile.transport === 'bus' ? 'Bus' : profile.transport === 'bicycle' ? 'Bicycle' : 'Walk'
+    : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -76,22 +90,45 @@ const ProviderPublicProfile = () => {
           </p>
         </div>
 
+        {/* Quick stats */}
+        <div className="grid grid-cols-3 gap-2 mb-4">
+          {profile.years_experience != null && (
+            <div className="rounded-2xl border border-border bg-card p-3 text-center">
+              <Briefcase className="h-5 w-5 mx-auto mb-1 text-primary" />
+              <p className="text-lg font-bold text-foreground">{profile.years_experience}+</p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                {language === 'pt' ? 'Anos exp.' : 'Yrs exp.'}
+              </p>
+            </div>
+          )}
+          {TransportIcon && (
+            <div className="rounded-2xl border border-border bg-card p-3 text-center">
+              <TransportIcon className="h-5 w-5 mx-auto mb-1 text-primary" />
+              <p className="text-sm font-bold text-foreground">{transportLabel}</p>
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                {language === 'pt' ? 'Transporte' : 'Transport'}
+              </p>
+            </div>
+          )}
+          <div className="rounded-2xl border border-border bg-card p-3 text-center">
+            <PawPrint className="h-5 w-5 mx-auto mb-1 text-primary" />
+            <p className="text-sm font-bold text-foreground">
+              {profile.ok_with_pets ? (language === 'pt' ? 'Sim' : 'Yes') : (language === 'pt' ? 'Não' : 'No')}
+            </p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              {language === 'pt' ? 'Animais' : 'Pets OK'}
+            </p>
+          </div>
+        </div>
+
         {profile.bio && (
           <div className="rounded-2xl border border-border bg-card p-4 mb-4">
-            <h3 className="text-sm font-semibold text-muted-foreground mb-2 uppercase tracking-wide">About</h3>
+            <h3 className="text-sm font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
+              {language === 'pt' ? 'Sobre' : 'About'}
+            </h3>
             <p className="text-foreground">{profile.bio}</p>
           </div>
         )}
-
-        <div className="rounded-2xl border border-border bg-card p-4">
-          <h3 className="text-sm font-semibold text-muted-foreground mb-2 uppercase tracking-wide">Details</h3>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">{t('phone')}</span>
-              <span className="text-foreground">{profile.phone || '—'}</span>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
