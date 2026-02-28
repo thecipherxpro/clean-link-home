@@ -146,17 +146,14 @@ const CustomerBook = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <div className="px-5 pt-12">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-4">
-          <button onClick={() => step > 0 ? setStep(s => s - 1) : navigate(-1)} className="flex h-9 w-9 items-center justify-center rounded-xl bg-card border border-border">
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <div>
-            <h1 className="text-xl font-bold text-foreground">{t('cleaning_package')}</h1>
-            <p className="text-xs text-muted-foreground">{t('step')} {step + 1} {t('of')} {STEPS.length}</p>
-          </div>
-        </div>
+      <PortalHeader
+        title={t('cleaning_package')}
+        showBack
+        onBack={step > 0 ? () => setStep(s => s - 1) : undefined}
+      />
+      <div className="px-5 pt-2">
+        {/* Step indicator */}
+        <p className="text-xs text-muted-foreground mb-2">{t('step')} {step + 1} {t('of')} {STEPS.length}</p>
 
         {/* Progress */}
         <div className="mb-6 flex gap-1.5">
