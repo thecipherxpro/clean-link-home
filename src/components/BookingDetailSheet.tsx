@@ -476,25 +476,48 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                           <Button
                             size="sm"
                             variant="outline"
-                            className="flex-1 rounded-lg gap-1"
+                            className="rounded-lg gap-1"
                             onClick={() => navigate(`/provider-profile/${app.provider_id}`)}
                           >
                             <User className="h-3.5 w-3.5" />
-                            {language === 'pt' ? 'Ver Perfil' : 'View Profile'}
+                            {language === 'pt' ? 'Perfil' : 'Profile'}
                           </Button>
-                          <Button
-                            size="sm"
-                            className="flex-1 rounded-lg gap-1"
-                            disabled={accepting !== null}
-                            onClick={() => handleAccept(app.id, app.provider_id)}
-                          >
-                            {accepting === app.id ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <CheckCircle className="h-3.5 w-3.5" />
-                            )}
-                            {language === 'pt' ? 'Aceitar' : 'Accept'}
-                          </Button>
+                          {app.status === 'pending' && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="rounded-lg gap-1 text-destructive border-destructive/30 hover:bg-destructive/10"
+                                disabled={rejecting !== null || accepting !== null}
+                                onClick={() => handleReject(app.id)}
+                              >
+                                {rejecting === app.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <XCircle className="h-3.5 w-3.5" />
+                                )}
+                                {language === 'pt' ? 'Rejeitar' : 'Reject'}
+                              </Button>
+                              <Button
+                                size="sm"
+                                className="flex-1 rounded-lg gap-1"
+                                disabled={accepting !== null || rejecting !== null}
+                                onClick={() => handleAccept(app.id, app.provider_id)}
+                              >
+                                {accepting === app.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <CheckCircle className="h-3.5 w-3.5" />
+                                )}
+                                {language === 'pt' ? 'Aceitar' : 'Accept'}
+                              </Button>
+                            </>
+                          )}
+                          {app.status === 'rejected' && (
+                            <Badge variant="secondary" className="bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
+                              {language === 'pt' ? 'Rejeitado' : 'Rejected'}
+                            </Badge>
+                          )}
                         </div>
                       </div>
                     );
