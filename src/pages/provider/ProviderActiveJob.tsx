@@ -290,6 +290,35 @@ const ProviderActiveJob = () => {
   const timeParts = buildTimeBreakdown();
   const callNumber = getCallNumber();
 
+  const taskList = useMemo(() => {
+    if (!booking) return [];
+    const tasks: { id: string; label: string }[] = [];
+    const pt = language === 'pt';
+
+    // Base tasks for all properties
+    tasks.push({ id: 'dust', label: pt ? 'Limpar superfícies' : 'Dust all surfaces' });
+    tasks.push({ id: 'vacuum', label: pt ? 'Aspirar todos os pisos' : 'Vacuum all floors' });
+    tasks.push({ id: 'kitchen', label: pt ? 'Limpar cozinha' : 'Clean kitchen' });
+    tasks.push({ id: 'living', label: pt ? 'Limpar sala' : 'Clean living room' });
+    tasks.push({ id: 'bathroom', label: pt ? 'Limpar casa de banho' : 'Clean bathroom' });
+
+    // Per-bedroom tasks
+    const numBedrooms = booking.addresses?.num_bedrooms || 0;
+    for (let i = 1; i <= numBedrooms; i++) {
+      tasks.push({ id: `bedroom-${i}`, label: pt ? `Limpar Quarto ${i}` : `Clean Bedroom ${i}` });
+    }
+
+    // Extra service tasks
+    extras.forEach((extra: any, idx: number) => {
+      const name = typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || 'Extra';
+      tasks.push({ id: `extra-${idx}`, label: name });
+    });
+
+    return tasks;
+  }, [booking, extras, language]);
+
+  const checkedCount = taskList.filter(t => checkedTasks[t.id]).length;
+
   return (
     <div className="min-h-screen bg-background pb-8">
       <PortalHeader title={language === 'pt' ? 'Trabalho Ativo' : 'Active Job'} showBack />
