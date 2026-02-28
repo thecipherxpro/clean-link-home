@@ -254,6 +254,7 @@ const CustomerBookings = () => {
         booking={selectedBooking}
         open={sheetOpen}
         onOpenChange={setSheetOpen}
+        onBookingUpdated={fetchBookings}
       />
       <BottomNav />
     </div>
