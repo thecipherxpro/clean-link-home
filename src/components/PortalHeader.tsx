@@ -42,7 +42,7 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
   const addressesPath = role === 'customer' ? '/customer/addresses' : null;
 
   const menuItems = [
-    ...(role !== 'admin' ? [{ icon: User, label: t('profile'), path: profilePath }] : []),
+    { icon: User, label: t('profile'), path: profilePath },
     ...(role !== 'admin' ? [{ icon: Settings, label: t('settings'), path: settingsPath }] : []),
     ...(addressesPath ? [{ icon: MapPin, label: t('my_addresses'), path: addressesPath }] : []),
   ];
