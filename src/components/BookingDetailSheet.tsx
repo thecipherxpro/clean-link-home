@@ -215,6 +215,22 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
             </p>
           </div>
 
+          {/* Customer Profile for Provider */}
+          {isProvider && customerProfile && (
+            <div className="mb-5">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                {language === 'pt' ? 'Cliente' : 'Customer'}
+              </p>
+              <UserProfileCard
+                firstName={customerProfile.first_name}
+                lastName={customerProfile.last_name}
+                avatarUrl={customerProfile.avatar_url}
+                phone={customerProfile.phone}
+                isRevealed={isAcceptedOrPast}
+              />
+            </div>
+          )}
+
           {/* Details grid */}
           <div className="space-y-4 pb-4">
             {pkgName && (
