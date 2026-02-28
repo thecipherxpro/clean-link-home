@@ -203,14 +203,14 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     fetchApplicants();
   }, [open, booking?.id, booking?.customer_id, showApplicants, isProvider]);
 
-  if (!booking) return null;
+  if (!currentBooking) return null;
 
-  const cfg = statusConfig[booking.status] || statusConfig.posted;
-  const pkgName = booking.packages
-    ? language === 'pt' ? booking.packages.name_pt : booking.packages.name_en
+  const cfg = statusConfig[currentBooking.status] || statusConfig.posted;
+  const pkgName = currentBooking.packages
+    ? language === 'pt' ? currentBooking.packages.name_pt : currentBooking.packages.name_en
     : '';
-  const addr = booking.addresses;
-  const extras = Array.isArray(booking.extras) ? booking.extras : [];
+  const addr = currentBooking.addresses;
+  const extras = Array.isArray(currentBooking.extras) ? currentBooking.extras : [];
 
   const formatDuration = (mins: number) => {
     const h = Math.floor(mins / 60);
