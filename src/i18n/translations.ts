@@ -196,6 +196,25 @@ export const translations = {
     onboarding_provider_2: 'Build your reputation',
     onboarding_provider_3: 'Track your earnings',
     get_started: 'Get Started',
+
+    // Personal Details & Onboarding
+    personal_details: 'Personal Details',
+    personal_details_desc: 'Tell us a bit about yourself',
+    gender: 'Gender',
+    male: 'Male',
+    female: 'Female',
+    other: 'Other',
+    home_address: 'Home Address',
+    your_address: 'Your Address',
+    address_onboarding_desc: 'Add your primary address to get started',
+    select: 'Select',
+    pet_type: 'Pet Type',
+    dog: 'Dog',
+    cat: 'Cat',
+    bird: 'Bird',
+    pet_caged: 'Caged',
+    pet_free: 'Free',
+    caged_or_free: 'Pet containment',
   },
   pt: {
     // Common
