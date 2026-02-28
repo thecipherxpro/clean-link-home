@@ -78,7 +78,7 @@ const ProviderBookings = () => {
   });
 
   const tabs: { key: TabFilter; label: string; count: number }[] = [
-    { key: 'active', label: language === 'pt' ? 'Ativos' : 'Active', count: bookings.filter(b => ['accepted', 'in_progress'].includes(b.status)).length },
+    { key: 'active', label: language === 'pt' ? 'Ativos' : 'Active', count: bookings.filter(b => isActiveStatus(b.status)).length },
     { key: 'completed', label: language === 'pt' ? 'Concluídos' : 'Completed', count: bookings.filter(b => ['completed', 'cancelled'].includes(b.status)).length },
     { key: 'all', label: language === 'pt' ? 'Todos' : 'All', count: bookings.length },
   ];
