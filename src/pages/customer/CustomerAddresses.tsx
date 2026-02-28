@@ -125,6 +125,8 @@ const CustomerAddresses = () => {
       property_type: form.property_type,
       num_bedrooms: form.num_bedrooms,
       has_pets: form.has_pets,
+      pet_type: form.has_pets ? form.pet_type || null : null,
+      pet_caged: form.has_pets ? form.pet_caged : false,
       instructions: form.instructions.trim() || null,
       is_self: form.is_self,
       contact_name: form.is_self ? null : form.contact_name.trim(),
