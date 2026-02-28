@@ -37,12 +37,12 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
 
   const isHome = location.pathname === '/customer' || location.pathname === '/provider' || location.pathname === '/admin';
 
-  const profilePath = role === 'admin' ? '/admin' : role === 'provider' ? '/provider/profile' : '/customer/profile';
-  const settingsPath = role === 'admin' ? '/admin' : role === 'provider' ? '/provider/settings' : '/customer/settings';
+  const profilePath = role === 'admin' ? '/admin/profile' : role === 'provider' ? '/provider/profile' : '/customer/profile';
+  const settingsPath = role === 'admin' ? '/admin/profile' : role === 'provider' ? '/provider/settings' : '/customer/settings';
   const addressesPath = role === 'customer' ? '/customer/addresses' : null;
 
   const menuItems = [
-    ...(role !== 'admin' ? [{ icon: User, label: t('profile'), path: profilePath }] : []),
+    { icon: User, label: t('profile'), path: profilePath },
     ...(role !== 'admin' ? [{ icon: Settings, label: t('settings'), path: settingsPath }] : []),
     ...(addressesPath ? [{ icon: MapPin, label: t('my_addresses'), path: addressesPath }] : []),
   ];

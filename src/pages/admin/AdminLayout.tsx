@@ -9,6 +9,7 @@ const titleMap: Record<string, string> = {
   '/admin/pricing': 'pricing',
   '/admin/bookings': 'bookings',
   '/admin/analytics': 'analytics',
+  '/admin/profile': 'profile',
 };
 
 const AdminLayout = () => {

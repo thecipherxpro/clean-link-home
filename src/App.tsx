@@ -44,6 +44,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminPricing from "./pages/admin/AdminPricing";
 import AdminBookings from "./pages/admin/AdminBookings";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminProfile from "./pages/admin/AdminProfile";
 
 const queryClient = new QueryClient();
 
@@ -94,6 +95,7 @@ const App = () => (
                 <Route path="pricing" element={<AdminPricing />} />
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="analytics" element={<AdminAnalytics />} />
+                <Route path="profile" element={<AdminProfile />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />
