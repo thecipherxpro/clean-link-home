@@ -3,8 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import UserAvatar from '@/components/UserAvatar';
-import { ArrowLeft, MapPin, Car, Bus, Bike, Footprints, PawPrint, Briefcase, FileText } from 'lucide-react';
+import { ArrowLeft, MapPin, Car, Bus, Bike, Footprints, PawPrint, Briefcase, FileText, Phone, User, Globe } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 
 interface ProviderProfileData {
   first_name: string;
@@ -16,6 +18,8 @@ interface ProviderProfileData {
   transport: string | null;
   ok_with_pets: boolean;
   years_experience: number | null;
+  gender: string | null;
+  language: string | null;
 }
 
 const transportIcons: Record<string, React.ElementType> = {
@@ -23,7 +27,7 @@ const transportIcons: Record<string, React.ElementType> = {
 };
 
 const ProviderPublicProfile = () => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const { userId } = useParams();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<ProviderProfileData | null>(null);
@@ -34,7 +38,7 @@ const ProviderPublicProfile = () => {
       if (!userId) return;
       const { data } = await supabase
         .from('profiles')
-        .select('first_name, last_name, bio, avatar_url, country, phone, transport, ok_with_pets, years_experience')
+        .select('first_name, last_name, bio, avatar_url, country, phone, transport, ok_with_pets, years_experience, gender, language')
         .eq('user_id', userId)
         .single();
       setProfile(data as ProviderProfileData | null);
@@ -50,6 +54,16 @@ const ProviderPublicProfile = () => {
       : profile.transport === 'car' ? 'Car' : profile.transport === 'bus' ? 'Bus' : profile.transport === 'bicycle' ? 'Bicycle' : 'Walk'
     : null;
 
+  const genderLabel = profile?.gender
+    ? language === 'pt'
+      ? profile.gender === 'male' ? 'Masculino' : profile.gender === 'female' ? 'Feminino' : 'Outro'
+      : profile.gender === 'male' ? 'Male' : profile.gender === 'female' ? 'Female' : 'Other'
+    : null;
+
+  const langLabel = profile?.language
+    ? profile.language === 'pt' ? 'Português' : 'English'
+    : null;
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
@@ -61,10 +75,20 @@ const ProviderPublicProfile = () => {
             <Skeleton className="h-5 w-32" />
           </div>
         </header>
-        <div className="px-5 pt-4 flex flex-col items-center gap-3">
-          <Skeleton className="h-24 w-24 rounded-full" />
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-4 w-24" />
+        <div className="relative">
+          <div className="h-32 bg-gradient-to-b from-primary/20 to-background" />
+          <div className="px-5 -mt-12 flex flex-col items-center gap-3">
+            <Skeleton className="h-24 w-24 rounded-full border-4 border-background" />
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        </div>
+        <div className="px-5 pt-6 space-y-3">
+          <div className="grid grid-cols-3 gap-2">
+            {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 rounded-2xl" />)}
+          </div>
+          <Skeleton className="h-28 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
         </div>
       </div>
     );
@@ -75,10 +99,10 @@ const ProviderPublicProfile = () => {
       <div className="min-h-screen bg-background">
         <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
           <div className="flex items-center gap-3 px-5 py-3">
-            <button onClick={() => navigate(-1)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
+            <button onClick={() => navigate(-1)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card transition-colors hover:bg-accent">
               <ArrowLeft className="h-4 w-4 text-foreground" />
             </button>
-            <h1 className="text-lg font-bold text-foreground">{t('view_profile')}</h1>
+            <h1 className="text-lg font-bold text-foreground">{language === 'pt' ? 'Perfil do Prestador' : 'Provider Profile'}</h1>
           </div>
         </header>
         <div className="px-5 pt-8 text-center">
@@ -88,37 +112,50 @@ const ProviderPublicProfile = () => {
     );
   }
 
+  const detailRows = [
+    profile.phone ? { icon: Phone, label: language === 'pt' ? 'Telefone' : 'Phone', value: profile.phone } : null,
+    genderLabel ? { icon: User, label: language === 'pt' ? 'Género' : 'Gender', value: genderLabel } : null,
+    langLabel ? { icon: Globe, label: language === 'pt' ? 'Idioma' : 'Language', value: langLabel } : null,
+  ].filter(Boolean) as { icon: React.ElementType; label: string; value: string }[];
+
   return (
     <div className="min-h-screen bg-background pb-12">
-      {/* Header */}
+      {/* Sticky header */}
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
         <div className="flex items-center gap-3 px-5 py-3">
           <button onClick={() => navigate(-1)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card transition-colors hover:bg-accent">
             <ArrowLeft className="h-4 w-4 text-foreground" />
           </button>
-          <h1 className="text-lg font-bold text-foreground">{t('view_profile')}</h1>
+          <h1 className="text-lg font-bold text-foreground">{language === 'pt' ? 'Perfil do Prestador' : 'Provider Profile'}</h1>
         </div>
       </header>
 
-      <div className="px-5 pt-2">
-        {/* Avatar & name */}
-        <div className="flex flex-col items-center mb-6">
-          <UserAvatar
-            firstName={profile.first_name}
-            lastName={profile.last_name}
-            avatarUrl={profile.avatar_url}
-            size="lg"
-            className="mb-3"
-          />
-          <h2 className="text-xl font-bold text-foreground">{profile.first_name} {profile.last_name}</h2>
+      {/* Hero gradient + avatar */}
+      <div className="relative">
+        <div className="h-32 bg-gradient-to-b from-primary/20 to-background" />
+        <div className="px-5 -mt-12 flex flex-col items-center">
+          <div className="rounded-full border-4 border-background">
+            <UserAvatar
+              firstName={profile.first_name}
+              lastName={profile.last_name}
+              avatarUrl={profile.avatar_url}
+              size="lg"
+            />
+          </div>
+          <h2 className="mt-3 text-xl font-bold text-foreground">{profile.first_name} {profile.last_name}</h2>
           <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
             <MapPin className="h-3.5 w-3.5" />
             {profile.country === 'PT' ? '🇵🇹 Portugal' : profile.country === 'CA' ? '🇨🇦 Canada' : '—'}
           </p>
+          <Badge variant="secondary" className="mt-2 text-[10px] uppercase tracking-wider">
+            {language === 'pt' ? 'Prestador' : 'Provider'}
+          </Badge>
         </div>
+      </div>
 
+      <div className="px-5 pt-5 space-y-4">
         {/* Quick stats */}
-        <div className="grid grid-cols-3 gap-2 mb-5">
+        <div className="grid grid-cols-3 gap-2">
           {profile.years_experience != null && (
             <div className="rounded-2xl border border-border bg-card p-3 text-center">
               <Briefcase className="h-5 w-5 mx-auto mb-1 text-primary" />
@@ -158,6 +195,28 @@ const ProviderPublicProfile = () => {
               </h3>
             </div>
             <p className="text-sm text-foreground leading-relaxed">{profile.bio}</p>
+          </div>
+        )}
+
+        {/* Details */}
+        {detailRows.length > 0 && (
+          <div className="rounded-2xl border border-border bg-card overflow-hidden">
+            <div className="flex items-center gap-2 px-4 pt-4 pb-2">
+              <User className="h-4 w-4 text-muted-foreground" />
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                {language === 'pt' ? 'Detalhes' : 'Details'}
+              </h3>
+            </div>
+            {detailRows.map((row, i) => (
+              <div key={row.label}>
+                {i > 0 && <Separator className="mx-4" />}
+                <div className="flex items-center gap-3 px-4 py-3">
+                  <row.icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">{row.label}</span>
+                  <span className="ml-auto text-sm font-medium text-foreground">{row.value}</span>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
