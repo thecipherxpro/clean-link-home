@@ -27,6 +27,8 @@ export type Database = {
           is_self: boolean
           label: string
           num_bedrooms: number
+          pet_caged: boolean | null
+          pet_type: string | null
           postal_code: string
           property_type: Database["public"]["Enums"]["property_type"]
           state_province: string | null
@@ -46,6 +48,8 @@ export type Database = {
           is_self?: boolean
           label?: string
           num_bedrooms?: number
+          pet_caged?: boolean | null
+          pet_type?: string | null
           postal_code: string
           property_type?: Database["public"]["Enums"]["property_type"]
           state_province?: string | null
@@ -65,6 +69,8 @@ export type Database = {
           is_self?: boolean
           label?: string
           num_bedrooms?: number
+          pet_caged?: boolean | null
+          pet_type?: string | null
           postal_code?: string
           property_type?: Database["public"]["Enums"]["property_type"]
           state_province?: string | null
@@ -298,6 +304,7 @@ export type Database = {
           country: Database["public"]["Enums"]["country_code"] | null
           created_at: string
           first_name: string
+          gender: Database["public"]["Enums"]["gender_type"] | null
           id: string
           language: string
           last_name: string
@@ -312,6 +319,7 @@ export type Database = {
           country?: Database["public"]["Enums"]["country_code"] | null
           created_at?: string
           first_name?: string
+          gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           language?: string
           last_name?: string
@@ -326,6 +334,7 @@ export type Database = {
           country?: Database["public"]["Enums"]["country_code"] | null
           created_at?: string
           first_name?: string
+          gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           language?: string
           last_name?: string
@@ -450,6 +459,7 @@ export type Database = {
         | "completed"
         | "cancelled"
       country_code: "PT" | "CA"
+      gender_type: "male" | "female" | "other"
       package_type: "bachelor" | "1bed" | "2bed" | "3bed" | "4bed"
       property_type: "apartment" | "house"
       transaction_type: "earning" | "withdrawal" | "refund"
@@ -591,6 +601,7 @@ export const Constants = {
         "cancelled",
       ],
       country_code: ["PT", "CA"],
+      gender_type: ["male", "female", "other"],
       package_type: ["bachelor", "1bed", "2bed", "3bed", "4bed"],
       property_type: ["apartment", "house"],
       transaction_type: ["earning", "withdrawal", "refund"],

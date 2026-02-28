@@ -36,6 +36,8 @@ const emptyForm = {
   property_type: 'apartment' as 'apartment' | 'house',
   num_bedrooms: 1,
   has_pets: false,
+  pet_type: '',
+  pet_caged: false,
   instructions: '',
   is_self: true,
   contact_name: '',
@@ -90,6 +92,8 @@ const CustomerAddresses = () => {
       property_type: addr.property_type as 'apartment' | 'house',
       num_bedrooms: addr.num_bedrooms,
       has_pets: addr.has_pets,
+      pet_type: (addr as any).pet_type || '',
+      pet_caged: (addr as any).pet_caged || false,
       instructions: addr.instructions || '',
       is_self: addr.is_self,
       contact_name: addr.contact_name || '',
@@ -121,6 +125,8 @@ const CustomerAddresses = () => {
       property_type: form.property_type,
       num_bedrooms: form.num_bedrooms,
       has_pets: form.has_pets,
+      pet_type: form.has_pets ? form.pet_type || null : null,
+      pet_caged: form.has_pets ? form.pet_caged : false,
       instructions: form.instructions.trim() || null,
       is_self: form.is_self,
       contact_name: form.is_self ? null : form.contact_name.trim(),
@@ -321,6 +327,31 @@ const CustomerAddresses = () => {
                 </div>
                 <Switch checked={form.has_pets} onCheckedChange={v => setForm(f => ({ ...f, has_pets: v }))} />
               </div>
+
+              {form.has_pets && (
+                <div className="mt-3 rounded-xl bg-accent/50 p-3 space-y-3">
+                  <div className="space-y-1.5">
+                    <Label>{t('pet_type')}</Label>
+                    <Select value={form.pet_type} onValueChange={v => setForm(f => ({ ...f, pet_type: v }))}>
+                      <SelectTrigger><SelectValue placeholder={t('select')} /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="dog">{t('dog')}</SelectItem>
+                        <SelectItem value="cat">{t('cat')}</SelectItem>
+                        <SelectItem value="bird">{t('bird')}</SelectItem>
+                        <SelectItem value="other">{t('other')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label className="cursor-pointer">{t('caged_or_free')}</Label>
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className={!form.pet_caged ? 'text-primary font-medium' : ''}>{t('pet_free')}</span>
+                      <Switch checked={form.pet_caged} onCheckedChange={v => setForm(f => ({ ...f, pet_caged: v }))} />
+                      <span className={form.pet_caged ? 'text-primary font-medium' : ''}>{t('pet_caged')}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* For someone else */}

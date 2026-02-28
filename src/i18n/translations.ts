@@ -196,6 +196,25 @@ export const translations = {
     onboarding_provider_2: 'Build your reputation',
     onboarding_provider_3: 'Track your earnings',
     get_started: 'Get Started',
+
+    // Personal Details & Onboarding
+    personal_details: 'Personal Details',
+    personal_details_desc: 'Tell us a bit about yourself',
+    gender: 'Gender',
+    male: 'Male',
+    female: 'Female',
+    other: 'Other',
+    home_address: 'Home Address',
+    your_address: 'Your Address',
+    address_onboarding_desc: 'Add your primary address to get started',
+    select: 'Select',
+    pet_type: 'Pet Type',
+    dog: 'Dog',
+    cat: 'Cat',
+    bird: 'Bird',
+    pet_caged: 'Caged',
+    pet_free: 'Free',
+    caged_or_free: 'Pet containment',
   },
   pt: {
     // Common
@@ -394,6 +413,25 @@ export const translations = {
     onboarding_provider_2: 'Construa a sua reputação',
     onboarding_provider_3: 'Acompanhe os seus ganhos',
     get_started: 'Começar',
+
+    // Personal Details & Onboarding
+    personal_details: 'Dados Pessoais',
+    personal_details_desc: 'Conte-nos um pouco sobre si',
+    gender: 'Género',
+    male: 'Masculino',
+    female: 'Feminino',
+    other: 'Outro',
+    home_address: 'Endereço de Casa',
+    your_address: 'O Seu Endereço',
+    address_onboarding_desc: 'Adicione o seu endereço principal para começar',
+    select: 'Selecionar',
+    pet_type: 'Tipo de Animal',
+    dog: 'Cão',
+    cat: 'Gato',
+    bird: 'Pássaro',
+    pet_caged: 'Preso',
+    pet_free: 'Livre',
+    caged_or_free: 'Contenção do animal',
   },
 } as const;
 
