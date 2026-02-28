@@ -12,6 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { CalendarIcon, MapPin, Package, Sparkles, Clock, Check, ChevronRight, ArrowLeft } from 'lucide-react';
