@@ -180,7 +180,7 @@ const CustomerBookings = () => {
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                        <Package className="h-5 w-5 text-primary" />
+                        <img src={bookingIcon} alt="Booking" className="h-6 w-6" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-foreground truncate">{pkgName || 'Booking'}</p>
