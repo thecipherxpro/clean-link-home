@@ -391,7 +391,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                 </div>
               )}
 
-              {booking.notes && <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={booking.notes} />}
+              {currentBooking.notes && <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={currentBooking.notes} />}
             </div>
           </SectionBlock>
 
