@@ -433,6 +433,7 @@ export const translations = {
     pet_free: 'Livre',
     caged_or_free: 'Contenção do animal',
   },
+} as const;
 
 export type Language = keyof typeof translations;
 export type TranslationKey = keyof typeof translations.en;
