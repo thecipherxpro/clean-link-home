@@ -56,6 +56,15 @@ const CustomerBook = () => {
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [selectedTime, setSelectedTime] = useState<string>('');
   const [notes, setNotes] = useState('');
+
+  const swipeHandlers = useSwipeNavigation({
+    onSwipeLeft: () => {
+      if (step < STEPS.length - 1 && canNext()) setStep(s => s + 1);
+    },
+    onSwipeRight: () => {
+      if (step > 0) setStep(s => s - 1);
+    },
+  });
   const [posting, setPosting] = useState(false);
 
   useEffect(() => {
