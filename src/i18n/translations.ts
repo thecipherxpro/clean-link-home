@@ -413,8 +413,26 @@ export const translations = {
     onboarding_provider_2: 'Construa a sua reputação',
     onboarding_provider_3: 'Acompanhe os seus ganhos',
     get_started: 'Começar',
+
+    // Personal Details & Onboarding
+    personal_details: 'Dados Pessoais',
+    personal_details_desc: 'Conte-nos um pouco sobre si',
+    gender: 'Género',
+    male: 'Masculino',
+    female: 'Feminino',
+    other: 'Outro',
+    home_address: 'Endereço de Casa',
+    your_address: 'O Seu Endereço',
+    address_onboarding_desc: 'Adicione o seu endereço principal para começar',
+    select: 'Selecionar',
+    pet_type: 'Tipo de Animal',
+    dog: 'Cão',
+    cat: 'Gato',
+    bird: 'Pássaro',
+    pet_caged: 'Preso',
+    pet_free: 'Livre',
+    caged_or_free: 'Contenção do animal',
   },
-} as const;
 
 export type Language = keyof typeof translations;
 export type TranslationKey = keyof typeof translations.en;
