@@ -239,13 +239,13 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     await supabase
       .from('job_applications')
       .update({ status: 'rejected' })
-      .eq('booking_id', booking.id)
+      .eq('booking_id', currentBooking.id)
       .neq('id', applicationId);
 
     await supabase
       .from('bookings')
       .update({ provider_id: providerId, status: 'accepted' })
-      .eq('id', booking.id);
+      .eq('id', currentBooking.id);
 
     toast({ title: language === 'pt' ? 'Prestador aceite!' : 'Provider accepted!' });
     setAccepting(null);
