@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Calendar, MapPin, Clock, Sparkles, Package, ChevronRight } from 'lucide-react';
 import { format, parseISO, isAfter, isBefore } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Booking = Tables<'bookings'>;
@@ -31,6 +32,8 @@ const statusConfig: Record<string, { color: string; dot: string }> = {
 
 type TabFilter = 'upcoming' | 'past' | 'all';
 
+const tabOrder: TabFilter[] = ['upcoming', 'past', 'all'];
+
 const CustomerBookings = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
@@ -40,6 +43,17 @@ const CustomerBookings = () => {
   const [tab, setTab] = useState<TabFilter>('upcoming');
   const [selectedBooking, setSelectedBooking] = useState<BookingWithRelations | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  const swipeHandlers = useSwipeNavigation({
+    onSwipeLeft: () => {
+      const idx = tabOrder.indexOf(tab);
+      if (idx < tabOrder.length - 1) setTab(tabOrder[idx + 1]);
+    },
+    onSwipeRight: () => {
+      const idx = tabOrder.indexOf(tab);
+      if (idx > 0) setTab(tabOrder[idx - 1]);
+    },
+  });
 
   useEffect(() => {
     if (!user) return;
@@ -97,7 +111,7 @@ const CustomerBookings = () => {
     <div className="min-h-screen bg-background pb-24">
       <PortalHeader title={t('bookings')} />
 
-      <div className="px-4 pt-3">
+      <div className="px-4 pt-3" {...swipeHandlers}>
         {/* Segmented tabs */}
         <div className="flex rounded-2xl bg-muted p-1 gap-1 mb-5">
           {tabs.map(tb => (

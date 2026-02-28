@@ -10,10 +10,17 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import {
+  MobileSheet,
+  MobileSheetContent,
+  MobileSheetHeader,
+  MobileSheetTitle,
+  MobileSheetBody,
+  MobileSheetFooter,
+} from '@/components/ui/mobile-sheet';
+import { MobileAlertSheet } from '@/components/ui/mobile-alert-sheet';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, MapPin, Home, Building2, PawPrint, Pencil, Trash2, ArrowLeft, User } from 'lucide-react';
+import { Plus, MapPin, Home, Building2, PawPrint, Pencil, Trash2, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -57,6 +64,7 @@ const CustomerAddresses = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState({ ...emptyForm });
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Address | null>(null);
 
   const fetchAddresses = async () => {
     if (!user) return;
@@ -200,21 +208,7 @@ const CustomerAddresses = () => {
                   </div>
                   <div className="flex gap-1">
                     <button onClick={() => openEdit(addr)} className="p-2 rounded-lg hover:bg-accent"><Pencil className="h-4 w-4 text-muted-foreground" /></button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <button className="p-2 rounded-lg hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive" /></button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>{t('delete')} "{addr.label}"?</AlertDialogTitle>
-                          <AlertDialogDescription>{t('delete_address_confirm')}</AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDelete(addr.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">{t('delete')}</AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                    <button onClick={() => setDeleteTarget(addr)} className="p-2 rounded-lg hover:bg-destructive/10"><Trash2 className="h-4 w-4 text-destructive" /></button>
                   </div>
                 </div>
               </div>
@@ -230,164 +224,180 @@ const CustomerAddresses = () => {
         )}
       </div>
 
-      {/* Address Form Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{editingId ? t('edit_address') : t('add_address')}</DialogTitle>
-          </DialogHeader>
+      {/* Delete Confirmation - MobileAlertSheet */}
+      <MobileAlertSheet
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
+        title={`${t('delete')} "${deleteTarget?.label}"?`}
+        description={t('delete_address_confirm')}
+        cancelLabel={t('cancel')}
+        actionLabel={t('delete')}
+        onAction={() => { if (deleteTarget) handleDelete(deleteTarget.id); }}
+        destructive
+      />
 
-          <div className="space-y-4 py-2">
-            {/* Label */}
-            <div className="space-y-1.5">
-              <Label>{t('address_label')}</Label>
-              <Input placeholder={t('label_placeholder')} value={form.label} onChange={e => setForm(f => ({ ...f, label: e.target.value }))} maxLength={50} />
-            </div>
+      {/* Address Form - MobileSheet */}
+      <MobileSheet open={dialogOpen} onOpenChange={setDialogOpen}>
+        <MobileSheetContent>
+          <MobileSheetHeader>
+            <MobileSheetTitle>{editingId ? t('edit_address') : t('add_address')}</MobileSheetTitle>
+          </MobileSheetHeader>
 
-            {/* Country */}
-            <div className="space-y-1.5">
-              <Label>{t('country')}</Label>
-              <Select value={form.country} onValueChange={(v: 'PT' | 'CA') => setForm(f => ({ ...f, country: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="PT">🇵🇹 {t('portugal')}</SelectItem>
-                  <SelectItem value="CA">🇨🇦 {t('canada')}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Street */}
-            <div className="space-y-1.5">
-              <Label>{t('street')}</Label>
-              <Input value={form.street} onChange={e => setForm(f => ({ ...f, street: e.target.value }))} maxLength={200} />
-            </div>
-
-            {/* City + Postal Code */}
-            <div className="grid grid-cols-2 gap-3">
+          <MobileSheetBody>
+            <div className="space-y-4 py-2">
+              {/* Label */}
               <div className="space-y-1.5">
-                <Label>{t('city')}</Label>
-                <Input value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} maxLength={100} />
+                <Label>{t('address_label')}</Label>
+                <Input placeholder={t('label_placeholder')} value={form.label} onChange={e => setForm(f => ({ ...f, label: e.target.value }))} maxLength={50} />
               </div>
-              <div className="space-y-1.5">
-                <Label>{t('postal_code')}</Label>
-                <Input
-                  value={form.postal_code}
-                  onChange={e => setForm(f => ({ ...f, postal_code: e.target.value }))}
-                  placeholder={form.country === 'PT' ? '1000-001' : 'A1A 1A1'}
-                  maxLength={10}
-                />
-              </div>
-            </div>
 
-            {/* State/Province (Canada only) */}
-            {form.country === 'CA' && (
+              {/* Country */}
               <div className="space-y-1.5">
-                <Label>{t('state_province')}</Label>
-                <Input value={form.state_province} onChange={e => setForm(f => ({ ...f, state_province: e.target.value }))} maxLength={50} />
+                <Label>{t('country')}</Label>
+                <Select value={form.country} onValueChange={(v: 'PT' | 'CA') => setForm(f => ({ ...f, country: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="PT">🇵🇹 {t('portugal')}</SelectItem>
+                    <SelectItem value="CA">🇨🇦 {t('canada')}</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-            )}
 
-            {/* Property Details Section */}
-            <div className="border-t border-border pt-4">
-              <h3 className="text-sm font-semibold text-foreground mb-3">{t('property_details')}</h3>
-              
+              {/* Street */}
+              <div className="space-y-1.5">
+                <Label>{t('street')}</Label>
+                <Input value={form.street} onChange={e => setForm(f => ({ ...f, street: e.target.value }))} maxLength={200} />
+              </div>
+
+              {/* City + Postal Code */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>{t('property_type')}</Label>
-                  <Select value={form.property_type} onValueChange={(v: 'apartment' | 'house') => setForm(f => ({ ...f, property_type: v }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="apartment">{t('apartment')}</SelectItem>
-                      <SelectItem value="house">{t('house')}</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label>{t('city')}</Label>
+                  <Input value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} maxLength={100} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>{t('num_bedrooms')}</Label>
-                  <Select value={String(form.num_bedrooms)} onValueChange={v => setForm(f => ({ ...f, num_bedrooms: Number(v) }))}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {bedroomOptions.map(o => (
-                        <SelectItem key={o.value} value={String(o.value)}>{t(o.labelKey)}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Label>{t('postal_code')}</Label>
+                  <Input
+                    value={form.postal_code}
+                    onChange={e => setForm(f => ({ ...f, postal_code: e.target.value }))}
+                    placeholder={form.country === 'PT' ? '1000-001' : 'A1A 1A1'}
+                    maxLength={10}
+                  />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between mt-3 rounded-xl border border-border p-3">
-                <div className="flex items-center gap-2">
-                  <PawPrint className="h-4 w-4 text-muted-foreground" />
-                  <Label className="cursor-pointer">{t('has_pets')}</Label>
+              {/* State/Province (Canada only) */}
+              {form.country === 'CA' && (
+                <div className="space-y-1.5">
+                  <Label>{t('state_province')}</Label>
+                  <Input value={form.state_province} onChange={e => setForm(f => ({ ...f, state_province: e.target.value }))} maxLength={50} />
                 </div>
-                <Switch checked={form.has_pets} onCheckedChange={v => setForm(f => ({ ...f, has_pets: v }))} />
-              </div>
+              )}
 
-              {form.has_pets && (
-                <div className="mt-3 rounded-xl bg-accent/50 p-3 space-y-3">
+              {/* Property Details Section */}
+              <div className="border-t border-border pt-4">
+                <h3 className="text-sm font-semibold text-foreground mb-3">{t('property_details')}</h3>
+                
+                <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label>{t('pet_type')}</Label>
-                    <Select value={form.pet_type} onValueChange={v => setForm(f => ({ ...f, pet_type: v }))}>
-                      <SelectTrigger><SelectValue placeholder={t('select')} /></SelectTrigger>
+                    <Label>{t('property_type')}</Label>
+                    <Select value={form.property_type} onValueChange={(v: 'apartment' | 'house') => setForm(f => ({ ...f, property_type: v }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="dog">{t('dog')}</SelectItem>
-                        <SelectItem value="cat">{t('cat')}</SelectItem>
-                        <SelectItem value="bird">{t('bird')}</SelectItem>
-                        <SelectItem value="other">{t('other')}</SelectItem>
+                        <SelectItem value="apartment">{t('apartment')}</SelectItem>
+                        <SelectItem value="house">{t('house')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <Label className="cursor-pointer">{t('caged_or_free')}</Label>
-                    <div className="flex items-center gap-2 text-sm">
-                      <span className={!form.pet_caged ? 'text-primary font-medium' : ''}>{t('pet_free')}</span>
-                      <Switch checked={form.pet_caged} onCheckedChange={v => setForm(f => ({ ...f, pet_caged: v }))} />
-                      <span className={form.pet_caged ? 'text-primary font-medium' : ''}>{t('pet_caged')}</span>
+                  <div className="space-y-1.5">
+                    <Label>{t('num_bedrooms')}</Label>
+                    <Select value={String(form.num_bedrooms)} onValueChange={v => setForm(f => ({ ...f, num_bedrooms: Number(v) }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {bedroomOptions.map(o => (
+                          <SelectItem key={o.value} value={String(o.value)}>{t(o.labelKey)}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between mt-3 rounded-xl border border-border p-3">
+                  <div className="flex items-center gap-2">
+                    <PawPrint className="h-4 w-4 text-muted-foreground" />
+                    <Label className="cursor-pointer">{t('has_pets')}</Label>
+                  </div>
+                  <Switch checked={form.has_pets} onCheckedChange={v => setForm(f => ({ ...f, has_pets: v }))} />
+                </div>
+
+                {form.has_pets && (
+                  <div className="mt-3 rounded-xl bg-accent/50 p-3 space-y-3">
+                    <div className="space-y-1.5">
+                      <Label>{t('pet_type')}</Label>
+                      <Select value={form.pet_type} onValueChange={v => setForm(f => ({ ...f, pet_type: v }))}>
+                        <SelectTrigger><SelectValue placeholder={t('select')} /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="dog">{t('dog')}</SelectItem>
+                          <SelectItem value="cat">{t('cat')}</SelectItem>
+                          <SelectItem value="bird">{t('bird')}</SelectItem>
+                          <SelectItem value="other">{t('other')}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <Label className="cursor-pointer">{t('caged_or_free')}</Label>
+                      <div className="flex items-center gap-2 text-sm">
+                        <span className={!form.pet_caged ? 'text-primary font-medium' : ''}>{t('pet_free')}</span>
+                        <Switch checked={form.pet_caged} onCheckedChange={v => setForm(f => ({ ...f, pet_caged: v }))} />
+                        <span className={form.pet_caged ? 'text-primary font-medium' : ''}>{t('pet_caged')}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
-            </div>
-
-            {/* For someone else */}
-            <div className="border-t border-border pt-4">
-              <div className="flex items-center justify-between rounded-xl border border-border p-3">
-                <Label className="cursor-pointer text-sm">{t('for_someone_else')}</Label>
-                <Switch checked={!form.is_self} onCheckedChange={v => setForm(f => ({ ...f, is_self: !v }))} />
+                )}
               </div>
 
-              {!form.is_self && (
-                <div className="mt-3 space-y-3 rounded-xl bg-accent/50 p-3">
-                  <div className="space-y-1.5">
-                    <Label>{t('contact_name')}</Label>
-                    <Input value={form.contact_name} onChange={e => setForm(f => ({ ...f, contact_name: e.target.value }))} maxLength={100} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>{t('contact_phone')}</Label>
-                    <Input value={form.contact_phone} onChange={e => setForm(f => ({ ...f, contact_phone: e.target.value }))} maxLength={20} />
-                  </div>
+              {/* For someone else */}
+              <div className="border-t border-border pt-4">
+                <div className="flex items-center justify-between rounded-xl border border-border p-3">
+                  <Label className="cursor-pointer text-sm">{t('for_someone_else')}</Label>
+                  <Switch checked={!form.is_self} onCheckedChange={v => setForm(f => ({ ...f, is_self: !v }))} />
                 </div>
-              )}
-            </div>
 
-            {/* Instructions */}
-            <div className="space-y-1.5">
-              <Label>{t('instructions')} ({t('optional')})</Label>
-              <Textarea
-                value={form.instructions}
-                onChange={e => setForm(f => ({ ...f, instructions: e.target.value }))}
-                placeholder={t('notes_placeholder')}
-                maxLength={500}
-                rows={3}
-              />
-            </div>
+                {!form.is_self && (
+                  <div className="mt-3 space-y-3 rounded-xl bg-accent/50 p-3">
+                    <div className="space-y-1.5">
+                      <Label>{t('contact_name')}</Label>
+                      <Input value={form.contact_name} onChange={e => setForm(f => ({ ...f, contact_name: e.target.value }))} maxLength={100} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>{t('contact_phone')}</Label>
+                      <Input value={form.contact_phone} onChange={e => setForm(f => ({ ...f, contact_phone: e.target.value }))} maxLength={20} />
+                    </div>
+                  </div>
+                )}
+              </div>
 
+              {/* Instructions */}
+              <div className="space-y-1.5">
+                <Label>{t('instructions')} ({t('optional')})</Label>
+                <Textarea
+                  value={form.instructions}
+                  onChange={e => setForm(f => ({ ...f, instructions: e.target.value }))}
+                  placeholder={t('notes_placeholder')}
+                  maxLength={500}
+                  rows={3}
+                />
+              </div>
+            </div>
+          </MobileSheetBody>
+
+          <MobileSheetFooter>
             <Button onClick={handleSave} disabled={saving} className="w-full rounded-xl">
               {saving ? t('loading') : t('save')}
             </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </MobileSheetFooter>
+        </MobileSheetContent>
+      </MobileSheet>
 
       <BottomNav />
     </div>

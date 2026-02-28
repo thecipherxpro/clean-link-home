@@ -6,11 +6,12 @@ import UserAvatar from '@/components/UserAvatar';
 import { ArrowLeft, User, Settings, MapPin, LogOut, Globe } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+  MobileSheet,
+  MobileSheetContent,
+  MobileSheetHeader,
+  MobileSheetTitle,
+  MobileSheetBody,
+} from '@/components/ui/mobile-sheet';
 import { Separator } from '@/components/ui/separator';
 
 interface PortalHeaderProps {
@@ -50,7 +51,6 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
     <>
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
         <div className="flex items-center justify-between px-5 py-3">
-          {/* Left: Back button or spacer */}
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {showBack && !isHome ? (
               <button
@@ -63,7 +63,6 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
             <h1 className="truncate text-lg font-bold text-foreground">{title}</h1>
           </div>
 
-          {/* Right: Avatar */}
           <button
             onClick={() => setSheetOpen(true)}
             className="shrink-0 rounded-full ring-2 ring-transparent transition-all hover:ring-primary/30 active:scale-95"
@@ -78,78 +77,79 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
         </div>
       </header>
 
-      {/* Bottom Sheet */}
-      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="bottom" className="rounded-t-3xl px-5 pb-8">
-          <SheetHeader className="pb-2">
-            <SheetTitle className="sr-only">{t('profile')}</SheetTitle>
-          </SheetHeader>
+      <MobileSheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <MobileSheetContent>
+          <MobileSheetHeader>
+            <MobileSheetTitle className="sr-only">{t('profile')}</MobileSheetTitle>
+          </MobileSheetHeader>
 
-          {/* User info */}
-          <div className="flex items-center gap-3 pb-4">
-            <UserAvatar
-              firstName={profile?.first_name}
-              lastName={profile?.last_name}
-              avatarUrl={profile?.avatar_url}
-              size="md"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold text-foreground">
-                {profile?.first_name} {profile?.last_name}
-              </p>
-              <p className="text-xs text-muted-foreground capitalize">{role || ''}</p>
+          <MobileSheetBody>
+            {/* User info */}
+            <div className="flex items-center gap-3 pb-4">
+              <UserAvatar
+                firstName={profile?.first_name}
+                lastName={profile?.last_name}
+                avatarUrl={profile?.avatar_url}
+                size="md"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-semibold text-foreground">
+                  {profile?.first_name} {profile?.last_name}
+                </p>
+                <p className="text-xs text-muted-foreground capitalize">{role || ''}</p>
+              </div>
             </div>
-          </div>
 
-          <Separator />
+            <Separator />
 
-          {/* Menu items */}
-          <nav className="py-2 space-y-0.5">
-            {menuItems.map((item) => (
+            {/* Menu items */}
+            <nav className="py-2 space-y-0.5">
+              {menuItems.map((item) => (
+                <button
+                  key={item.path}
+                  onClick={() => {
+                    setSheetOpen(false);
+                    navigate(item.path);
+                  }}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-accent',
+                    location.pathname === item.path && 'bg-accent'
+                  )}
+                >
+                  <item.icon className="h-5 w-5 text-muted-foreground" />
+                  <span className="font-medium text-foreground">{item.label}</span>
+                </button>
+              ))}
+
+              {/* Language toggle */}
               <button
-                key={item.path}
-                onClick={() => {
-                  setSheetOpen(false);
-                  navigate(item.path);
-                }}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-accent',
-                  location.pathname === item.path && 'bg-accent'
-                )}
+                onClick={() => setLanguage(language === 'en' ? 'pt' : 'en')}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-accent"
               >
-                <item.icon className="h-5 w-5 text-muted-foreground" />
-                <span className="font-medium text-foreground">{item.label}</span>
+                <Globe className="h-5 w-5 text-muted-foreground" />
+                <span className="font-medium text-foreground">
+                  {language === 'en' ? 'Português' : 'English'}
+                </span>
+                <span className="ml-auto text-xs text-muted-foreground uppercase">{language}</span>
               </button>
-            ))}
+            </nav>
 
-            {/* Language toggle */}
+            <Separator />
+
+            {/* Logout */}
             <button
-              onClick={() => setLanguage(language === 'en' ? 'pt' : 'en')}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-accent"
+              onClick={() => {
+                setSheetOpen(false);
+                signOut();
+              }}
+              className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-destructive/10"
             >
-              <Globe className="h-5 w-5 text-muted-foreground" />
-              <span className="font-medium text-foreground">
-                {language === 'en' ? 'Português' : 'English'}
-              </span>
-              <span className="ml-auto text-xs text-muted-foreground uppercase">{language}</span>
+              <LogOut className="h-5 w-5 text-destructive" />
+              <span className="font-medium text-destructive">{t('logout')}</span>
             </button>
-          </nav>
-
-          <Separator />
-
-          {/* Logout */}
-          <button
-            onClick={() => {
-              setSheetOpen(false);
-              signOut();
-            }}
-            className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-destructive/10"
-          >
-            <LogOut className="h-5 w-5 text-destructive" />
-            <span className="font-medium text-destructive">{t('logout')}</span>
-          </button>
-        </SheetContent>
-      </Sheet>
+          </MobileSheetBody>
+        </MobileSheetContent>
+      </MobileSheet>
     </>
   );
 };
