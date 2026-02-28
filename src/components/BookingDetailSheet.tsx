@@ -95,7 +95,25 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const isAcceptedOrPast = booking ? ['accepted', 'in_progress', 'completed'].includes(booking.status) : false;
 
   useEffect(() => {
-    if (!open || !booking || !showApplicants) {
+    if (!open || !booking) {
+      setCustomerProfile(null);
+      return;
+    }
+
+    // Fetch customer profile for provider view
+    if (isProvider && booking.customer_id) {
+      const fetchCustomerProfile = async () => {
+        const { data } = await supabase
+          .from('profiles')
+          .select('first_name, last_name, avatar_url, phone')
+          .eq('user_id', booking.customer_id!)
+          .single();
+        setCustomerProfile(data || null);
+      };
+      fetchCustomerProfile();
+    }
+
+    if (!showApplicants) {
       setApplicants([]);
       return;
     }
