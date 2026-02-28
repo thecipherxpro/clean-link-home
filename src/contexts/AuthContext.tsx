@@ -16,6 +16,9 @@ interface Profile {
   bio: string | null;
   onboarding_completed: boolean;
   gender: 'male' | 'female' | 'other' | null;
+  transport: string | null;
+  ok_with_pets: boolean;
+  years_experience: number | null;
 }
 
 interface AuthContextType {

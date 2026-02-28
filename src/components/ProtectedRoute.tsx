@@ -25,6 +25,7 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   }
 
   if (profile && !profile.onboarding_completed) {
+    if (role === 'provider') return <Navigate to="/provider-onboarding" replace />;
     return <Navigate to="/onboarding" replace />;
   }
 

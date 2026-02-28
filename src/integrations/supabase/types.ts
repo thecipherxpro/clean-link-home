@@ -308,10 +308,13 @@ export type Database = {
           id: string
           language: string
           last_name: string
+          ok_with_pets: boolean | null
           onboarding_completed: boolean
           phone: string | null
+          transport: string | null
           updated_at: string
           user_id: string
+          years_experience: number | null
         }
         Insert: {
           avatar_url?: string | null
@@ -323,10 +326,13 @@ export type Database = {
           id?: string
           language?: string
           last_name?: string
+          ok_with_pets?: boolean | null
           onboarding_completed?: boolean
           phone?: string | null
+          transport?: string | null
           updated_at?: string
           user_id: string
+          years_experience?: number | null
         }
         Update: {
           avatar_url?: string | null
@@ -338,10 +344,13 @@ export type Database = {
           id?: string
           language?: string
           last_name?: string
+          ok_with_pets?: boolean | null
           onboarding_completed?: boolean
           phone?: string | null
+          transport?: string | null
           updated_at?: string
           user_id?: string
+          years_experience?: number | null
         }
         Relationships: []
       }

@@ -15,8 +15,9 @@ import {
   MobileSheetFooter,
 } from '@/components/ui/mobile-sheet';
 import { Textarea } from '@/components/ui/textarea';
+import JobDetailSheet from '@/components/JobDetailSheet';
 import { useToast } from '@/hooks/use-toast';
-import { Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2, Send } from 'lucide-react';
+import { Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2, Send, ChevronRight } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Booking = Tables<'bookings'>;
@@ -34,7 +35,8 @@ const ProviderJobs = () => {
   const [jobs, setJobs] = useState<JobWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedJob, setSelectedJob] = useState<JobWithDetails | null>(null);
-  const [applyDialogOpen, setApplyDialogOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [applySheetOpen, setApplySheetOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [applying, setApplying] = useState(false);
   const [appliedIds, setAppliedIds] = useState<Set<string>>(new Set());
@@ -75,10 +77,22 @@ const ProviderJobs = () => {
       toast({ title: t('error'), description: error.message, variant: 'destructive' });
     } else {
       toast({ title: t('application_sent') });
-      setApplyDialogOpen(false);
+      setApplySheetOpen(false);
+      setDetailOpen(false);
       setMessage('');
       fetchJobs();
     }
+  };
+
+  const openJobDetail = (job: JobWithDetails) => {
+    setSelectedJob(job);
+    setDetailOpen(true);
+  };
+
+  const openApplySheet = () => {
+    setDetailOpen(false);
+    setMessage('');
+    setTimeout(() => setApplySheetOpen(true), 300);
   };
 
   const formatTime = (mins: number) => {
@@ -111,7 +125,11 @@ const ProviderJobs = () => {
               const pkgName = job.packages ? (language === 'pt' ? job.packages.name_pt : job.packages.name_en) : '';
               const applied = appliedIds.has(job.id);
               return (
-                <div key={job.id} className="rounded-2xl border border-border bg-card p-4">
+                <button
+                  key={job.id}
+                  onClick={() => openJobDetail(job)}
+                  className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
+                >
                   <div className="flex items-start justify-between mb-2">
                     <div>
                       <p className="font-semibold text-foreground">{pkgName}</p>
@@ -121,7 +139,10 @@ const ProviderJobs = () => {
                         </p>
                       )}
                     </div>
-                    <p className="text-lg font-bold text-primary">€{Number(job.total_price).toFixed(2)}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-lg font-bold text-primary">€{Number(job.total_price).toFixed(2)}</p>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
+                    </div>
                   </div>
 
                   {job.addresses && (
@@ -130,31 +151,38 @@ const ProviderJobs = () => {
                       <span>{t(job.addresses.property_type as any)}</span>
                       <span>·</span>
                       <span>{getBedroomLabel(job.addresses.num_bedrooms)}</span>
-                      {job.addresses.has_pets && <PawPrint className="h-3.5 w-3.5 text-warning" />}
+                      {job.addresses.has_pets && <PawPrint className="h-3.5 w-3.5 text-amber-500" />}
                     </div>
                   )}
 
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {job.scheduled_date}</span>
                     <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {job.scheduled_time}</span>
-                    <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {formatTime(job.total_time_minutes)}</span>
                   </div>
 
-                  {applied ? (
-                    <Badge variant="secondary" className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">{t('status_applied')}</Badge>
-                  ) : (
-                    <Button size="sm" className="gap-1 rounded-lg" onClick={() => { setSelectedJob(job); setMessage(''); setApplyDialogOpen(true); }}>
-                      <Send className="h-3.5 w-3.5" /> {t('apply_for_job')}
-                    </Button>
+                  {applied && (
+                    <Badge variant="secondary" className="mt-2 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                      {t('status_applied')}
+                    </Badge>
                   )}
-                </div>
+                </button>
               );
             })}
           </div>
         )}
       </div>
 
-      <MobileSheet open={applyDialogOpen} onOpenChange={setApplyDialogOpen}>
+      {/* Job Detail Bottom Sheet */}
+      <JobDetailSheet
+        job={selectedJob}
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        applied={selectedJob ? appliedIds.has(selectedJob.id) : false}
+        onApply={openApplySheet}
+      />
+
+      {/* Apply Message Sheet */}
+      <MobileSheet open={applySheetOpen} onOpenChange={setApplySheetOpen}>
         <MobileSheetContent>
           <MobileSheetHeader>
             <MobileSheetTitle>{t('apply_for_job')}</MobileSheetTitle>
