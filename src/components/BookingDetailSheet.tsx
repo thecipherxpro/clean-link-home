@@ -108,11 +108,46 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [loadingApplicants, setLoadingApplicants] = useState(false);
   const [accepting, setAccepting] = useState<string | null>(null);
   const [customerProfile, setCustomerProfile] = useState<{ first_name: string; last_name: string; avatar_url: string | null; phone: string | null } | null>(null);
+  const [liveBooking, setLiveBooking] = useState(booking);
+  const [extraTimeRequest, setExtraTimeRequest] = useState<any>(null);
+  const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
 
-  const isCustomerOwner = role === 'customer' && booking?.customer_id === user?.id;
+  // Sync liveBooking with prop
+  useEffect(() => { setLiveBooking(booking); }, [booking]);
+
+  const currentBooking = liveBooking || booking;
+
+  const isCustomerOwner = role === 'customer' && currentBooking?.customer_id === user?.id;
   const isProvider = role === 'provider';
-  const showApplicants = isCustomerOwner && booking && ['posted', 'applied'].includes(booking.status);
-  const isAcceptedOrPast = booking ? ['accepted', 'in_progress', 'completed'].includes(booking.status) : false;
+  const showApplicants = isCustomerOwner && currentBooking && ['posted', 'applied'].includes(currentBooking.status);
+  const isAcceptedOrPast = currentBooking ? ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress', 'completed'].includes(currentBooking.status) : false;
+  const showStepper = currentBooking && ['accepted', 'on_the_way', 'arrived', 'job_started', 'completed'].includes(currentBooking.status);
+
+  // Realtime subscription for customer
+  useEffect(() => {
+    if (!open || !currentBooking?.id || !isCustomerOwner) return;
+    const channel = supabase
+      .channel(`booking-detail-${currentBooking.id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${currentBooking.id}` },
+        (payload) => { setLiveBooking(prev => prev ? { ...prev, ...payload.new } as any : prev); })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'extra_time_requests', filter: `booking_id=eq.${currentBooking.id}` },
+        (payload) => {
+          const req = payload.new as any;
+          if (req.status === 'pending') {
+            setExtraTimeRequest(req);
+            setExtraTimeSheetOpen(true);
+          }
+        })
+      .subscribe();
+
+    // Check for existing pending requests
+    supabase.from('extra_time_requests').select('*').eq('booking_id', currentBooking.id).eq('status', 'pending').order('created_at', { ascending: false }).limit(1)
+      .then(({ data }) => {
+        if (data?.[0]) { setExtraTimeRequest(data[0]); }
+      });
+
+    return () => { supabase.removeChannel(channel); };
+  }, [open, currentBooking?.id, isCustomerOwner]);
 
   useEffect(() => {
     if (!open || !booking) {
