@@ -14,7 +14,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import {
   Calendar, Clock, MapPin, Package, FileText, Timer,
   Home, Building2, PawPrint, BedDouble, Send, CheckCircle,
-  Lock, Hash, CalendarClock,
+  Lock, Hash, CalendarClock, Navigation,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
@@ -25,10 +25,17 @@ interface JobAddress {
   street: string;
   city: string;
   postal_code?: string;
+  state_province?: string | null;
+  country?: string | null;
   property_type: string;
   num_bedrooms: number;
   has_pets: boolean;
+  pet_type?: string | null;
+  pet_caged?: boolean | null;
   instructions?: string | null;
+  contact_name?: string | null;
+  contact_phone?: string | null;
+  is_self?: boolean;
 }
 
 interface JobPackage {
@@ -155,7 +162,10 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
             {addr && (
               <Section label={language === 'pt' ? 'Propriedade' : 'Property'}>
                 <div className="space-y-3">
-                  <DetailRow icon={MapPin} label={language === 'pt' ? 'Endereço' : 'Address'} value={`${addr.street}, ${addr.city}${addr.postal_code ? `, ${addr.postal_code}` : ''}`} />
+                  {/* Map */}
+                  <AddressMap street={addr.street} city={addr.city} postalCode={addr.postal_code} />
+
+                  <DetailRow icon={MapPin} label={language === 'pt' ? 'Endereço' : 'Address'} value={`${addr.street}, ${addr.city}${addr.postal_code ? `, ${addr.postal_code}` : ''}${addr.state_province ? `, ${addr.state_province}` : ''}${addr.country ? ` (${addr.country})` : ''}`} />
                   <DetailRow
                     icon={addr.property_type === 'house' ? Home : Building2}
                     label={language === 'pt' ? 'Tipo' : 'Type'}
@@ -174,9 +184,16 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
                         </p>
                         <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
                           {language === 'pt' ? 'Esta casa tem animais de estimação' : 'This home has pets'}
+                          {addr.pet_type && ` — ${addr.pet_type}`}
+                          {addr.pet_caged && (language === 'pt' ? ' (contido)' : ' (caged)')}
                         </p>
                       </div>
                     </div>
+                  )}
+
+                  {/* Contact info for on-site contact */}
+                  {addr.is_self === false && addr.contact_name && (
+                    <DetailRow icon={Navigation} label={language === 'pt' ? 'Contacto no local' : 'On-site Contact'} value={`${addr.contact_name}${addr.contact_phone ? ` · ${addr.contact_phone}` : ''}`} />
                   )}
 
                   {/* Instructions — locked until accepted */}
@@ -276,5 +293,27 @@ const DetailRow = ({ icon: Icon, label, value }: { icon: React.ElementType; labe
     </div>
   </div>
 );
+
+/* ── Address Map (OpenStreetMap via Leaflet CDN) ── */
+const AddressMap = ({ street, city, postalCode }: { street: string; city: string; postalCode?: string }) => {
+  const query = encodeURIComponent(`${street}, ${city}${postalCode ? ` ${postalCode}` : ''}`);
+  const mapSrc = `https://www.google.com/maps?q=${query}&z=15&output=embed`;
+
+  return (
+    <div className="rounded-2xl overflow-hidden border border-border mb-1">
+      <div className="relative w-full h-[180px] bg-muted">
+        <iframe
+          title="Map"
+          width="100%"
+          height="100%"
+          style={{ border: 0 }}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          src={mapSrc}
+        />
+      </div>
+    </div>
+  );
+};
 
 export default JobDetailSheet;

@@ -30,7 +30,7 @@ interface CustomerProfile {
 }
 
 interface JobWithDetails extends Booking {
-  addresses?: { label: string; street: string; city: string; postal_code?: string; property_type: string; num_bedrooms: number; has_pets: boolean; instructions?: string | null } | null;
+  addresses?: { label: string; street: string; city: string; postal_code?: string; state_province?: string | null; country?: string | null; property_type: string; num_bedrooms: number; has_pets: boolean; pet_type?: string | null; pet_caged?: boolean | null; instructions?: string | null; contact_name?: string | null; contact_phone?: string | null; is_self?: boolean } | null;
   packages?: { name_en: string; name_pt: string; base_time_minutes: number } | null;
   customer_profile?: CustomerProfile | null;
 }
@@ -53,7 +53,7 @@ const ProviderJobs = () => {
     if (!user) return;
     const { data } = await supabase
       .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, property_type, num_bedrooms, has_pets, instructions), packages(name_en, name_pt, base_time_minutes)')
+      .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes)')
       .eq('status', 'posted')
       .order('created_at', { ascending: false });
 
