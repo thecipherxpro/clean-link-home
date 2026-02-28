@@ -187,6 +187,7 @@ export const translations = {
     todays_jobs: "Today's Jobs",
     total_balance: 'Total Balance',
     view_profile: 'View Profile',
+    quick_access: 'Quick Access',
 
     // Onboarding
     onboarding_customer_1: 'Book cleaning services easily',
