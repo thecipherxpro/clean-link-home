@@ -1,24 +1,31 @@
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { AdminSidebar } from '@/components/admin/AdminSidebar';
-import { Outlet } from 'react-router-dom';
-import LanguageToggle from '@/components/LanguageToggle';
+import PortalHeader from '@/components/PortalHeader';
+import BottomNav from '@/components/BottomNav';
+import { Outlet, useLocation } from 'react-router-dom';
+import { useLanguage } from '@/i18n/LanguageContext';
+
+const titleMap: Record<string, string> = {
+  '/admin': 'dashboard',
+  '/admin/users': 'users',
+  '/admin/pricing': 'pricing',
+  '/admin/bookings': 'bookings',
+  '/admin/analytics': 'analytics',
+};
 
 const AdminLayout = () => {
+  const location = useLocation();
+  const { t } = useLanguage();
+
+  const titleKey = titleMap[location.pathname] || 'dashboard';
+  const isHome = location.pathname === '/admin';
+
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full">
-        <AdminSidebar />
-        <div className="flex-1 flex flex-col">
-          <header className="h-14 flex items-center justify-between border-b border-border px-4 bg-card/80 backdrop-blur-sm">
-            <SidebarTrigger className="ml-1" />
-            <LanguageToggle />
-          </header>
-          <main className="flex-1 overflow-y-auto p-4 md:p-6">
-            <Outlet />
-          </main>
-        </div>
-      </div>
-    </SidebarProvider>
+    <div className="min-h-screen flex flex-col bg-background">
+      <PortalHeader title={t(titleKey as any)} showBack={!isHome} />
+      <main className="flex-1 overflow-y-auto px-4 py-4 pb-24">
+        <Outlet />
+      </main>
+      <BottomNav />
+    </div>
   );
 };
 
