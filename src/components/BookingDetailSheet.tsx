@@ -268,6 +268,13 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
         </MobileSheetHeader>
 
         <MobileSheetBody>
+          {/* Status Stepper for active bookings */}
+          {showStepper && (
+            <div className="mb-5 rounded-2xl border border-border bg-card p-4">
+              <JobStatusStepper currentStatus={currentBooking.status} />
+            </div>
+          )}
+
           {/* Price highlight */}
           <div className="mb-5 rounded-2xl bg-primary/5 p-4 text-center">
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Total</p>
