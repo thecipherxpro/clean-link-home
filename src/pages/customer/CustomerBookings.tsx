@@ -5,9 +5,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
+import BookingDetailSheet from '@/components/BookingDetailSheet';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Calendar, MapPin, Clock, ChevronRight, Sparkles, Package } from 'lucide-react';
+import { Calendar, MapPin, Clock, Sparkles, Package, ChevronRight } from 'lucide-react';
 import { format, parseISO, isAfter, isBefore } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Tables } from '@/integrations/supabase/types';
@@ -19,13 +20,13 @@ type BookingWithRelations = Booking & {
   packages: { name_en: string; name_pt: string } | null;
 };
 
-const statusConfig: Record<string, { color: string; icon?: string }> = {
-  posted: { color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' },
-  applied: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' },
-  accepted: { color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300' },
-  in_progress: { color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300' },
-  completed: { color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' },
-  cancelled: { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300' },
+const statusConfig: Record<string, { color: string; dot: string }> = {
+  posted: { color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', dot: 'bg-amber-500' },
+  applied: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', dot: 'bg-blue-500' },
+  accepted: { color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300', dot: 'bg-emerald-500' },
+  in_progress: { color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300', dot: 'bg-violet-500' },
+  completed: { color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', dot: 'bg-green-500' },
+  cancelled: { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300', dot: 'bg-red-500' },
 };
 
 type TabFilter = 'upcoming' | 'past' | 'all';
@@ -37,6 +38,8 @@ const CustomerBookings = () => {
   const [bookings, setBookings] = useState<BookingWithRelations[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<TabFilter>('upcoming');
+  const [selectedBooking, setSelectedBooking] = useState<BookingWithRelations | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -62,36 +65,61 @@ const CustomerBookings = () => {
     return true;
   });
 
-  const tabs: { key: TabFilter; label: string }[] = [
-    { key: 'upcoming', label: language === 'pt' ? 'Próximas' : 'Upcoming' },
-    { key: 'past', label: language === 'pt' ? 'Passadas' : 'Past' },
-    { key: 'all', label: language === 'pt' ? 'Todas' : 'All' },
+  const tabs: { key: TabFilter; label: string; count: number }[] = [
+    {
+      key: 'upcoming',
+      label: language === 'pt' ? 'Próximas' : 'Upcoming',
+      count: bookings.filter(b => { const d = parseISO(b.scheduled_date); return isAfter(d, today) || d.getTime() === today.getTime(); }).length,
+    },
+    {
+      key: 'past',
+      label: language === 'pt' ? 'Passadas' : 'Past',
+      count: bookings.filter(b => isBefore(parseISO(b.scheduled_date), today)).length,
+    },
+    {
+      key: 'all',
+      label: language === 'pt' ? 'Todas' : 'All',
+      count: bookings.length,
+    },
   ];
 
   const statusLabel = (status: string) => {
     const key = `status_${status}` as any;
-    return t(key) || status;
+    return t(key) || status.replace('_', ' ');
+  };
+
+  const openDetail = (booking: BookingWithRelations) => {
+    setSelectedBooking(booking);
+    setSheetOpen(true);
   };
 
   return (
     <div className="min-h-screen bg-background pb-24">
       <PortalHeader title={t('bookings')} />
 
-      <div className="px-5 pt-2">
-        {/* Tabs */}
-        <div className="flex gap-2 mb-4">
+      <div className="px-4 pt-3">
+        {/* Segmented tabs */}
+        <div className="flex rounded-2xl bg-muted p-1 gap-1 mb-5">
           {tabs.map(tb => (
             <button
               key={tb.key}
               onClick={() => setTab(tb.key)}
               className={cn(
-                'rounded-full px-4 py-1.5 text-sm font-medium transition-all',
+                'flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition-all',
                 tab === tb.key
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'bg-muted text-muted-foreground hover:bg-accent'
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground'
               )}
             >
               {tb.label}
+              {tb.count > 0 && (
+                <span className={cn(
+                  'ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold',
+                  tab === tb.key ? 'bg-primary text-primary-foreground' : 'bg-muted-foreground/20 text-muted-foreground'
+                )}>
+                  {tb.count}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -99,16 +127,35 @@ const CustomerBookings = () => {
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map(i => (
-              <Skeleton key={i} className="h-32 rounded-2xl" />
+              <div key={i} className="rounded-2xl border border-border bg-card p-4 space-y-3">
+                <div className="flex justify-between">
+                  <Skeleton className="h-5 w-20 rounded-full" />
+                  <Skeleton className="h-6 w-16 rounded-lg" />
+                </div>
+                <Skeleton className="h-4 w-3/4" />
+                <div className="flex gap-4">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-16" />
+                </div>
+              </div>
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-card p-8 text-center">
-            <Calendar className="mx-auto mb-3 h-10 w-10 text-muted-foreground/40" />
-            <p className="text-sm font-medium text-muted-foreground">{t('no_bookings')}</p>
+          <div className="flex flex-col items-center justify-center py-16">
+            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-muted mb-4">
+              <Calendar className="h-9 w-9 text-muted-foreground/50" />
+            </div>
+            <p className="text-base font-semibold text-foreground mb-1">
+              {language === 'pt' ? 'Sem reservas' : 'No bookings yet'}
+            </p>
+            <p className="text-sm text-muted-foreground mb-5 text-center max-w-[240px]">
+              {language === 'pt'
+                ? 'As suas reservas aparecerão aqui'
+                : 'Your bookings will appear here once you schedule a service'}
+            </p>
             <button
               onClick={() => navigate('/customer/book')}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-all active:scale-95"
             >
               <Sparkles className="h-4 w-4" />
               {t('book_now')}
@@ -124,62 +171,75 @@ const CustomerBookings = () => {
               const cfg = statusConfig[booking.status] || statusConfig.posted;
 
               return (
-                <div
+                <button
                   key={booking.id}
-                  className="rounded-2xl border border-border bg-card p-4 transition-all hover:shadow-md active:scale-[0.99]"
+                  onClick={() => openDetail(booking)}
+                  className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98] hover:shadow-md"
                 >
-                  {/* Top row: status + price */}
-                  <div className="flex items-start justify-between mb-3">
-                    <Badge variant="secondary" className={cn('rounded-full text-xs font-semibold px-2.5 py-0.5 border-0', cfg.color)}>
-                      {statusLabel(booking.status)}
-                    </Badge>
-                    <span className="text-lg font-bold text-primary">
-                      €{Number(booking.total_price).toFixed(2)}
-                    </span>
+                  {/* Header: package + chevron */}
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                        <Package className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-foreground truncate">{pkgName || 'Booking'}</p>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dot)} />
+                          <span className="text-[11px] font-medium text-muted-foreground">
+                            {statusLabel(booking.status)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-base font-extrabold text-primary">
+                        €{Number(booking.total_price).toFixed(2)}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
+                    </div>
                   </div>
 
-                  {/* Package */}
-                  {pkgName && (
-                    <div className="flex items-center gap-2 mb-2">
-                      <Package className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm font-medium text-foreground">{pkgName}</span>
-                    </div>
-                  )}
-
-                  {/* Address */}
-                  {addr && (
-                    <div className="flex items-center gap-2 mb-2">
-                      <MapPin className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm text-muted-foreground">{addr.label} — {addr.street}, {addr.city}</span>
-                    </div>
-                  )}
-
-                  {/* Date & Time */}
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm text-muted-foreground">
-                        {format(parseISO(booking.scheduled_date), 'MMM d, yyyy')}
+                  {/* Meta row */}
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <div className="flex items-center gap-1.5 rounded-lg bg-muted px-2.5 py-1">
+                      <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {format(parseISO(booking.scheduled_date), 'MMM d')}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm text-muted-foreground">{booking.scheduled_time}</span>
+                    <div className="flex items-center gap-1.5 rounded-lg bg-muted px-2.5 py-1">
+                      <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                      <span className="text-xs font-medium text-muted-foreground">{booking.scheduled_time}</span>
                     </div>
+                    {addr && (
+                      <div className="flex items-center gap-1.5 rounded-lg bg-muted px-2.5 py-1">
+                        <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                        <span className="text-xs font-medium text-muted-foreground truncate max-w-[120px]">
+                          {addr.city}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Extras count */}
+                  {/* Extras badge */}
                   {Array.isArray(booking.extras) && booking.extras.length > 0 && (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      +{booking.extras.length} {t('extras').toLowerCase()}
+                    <p className="mt-2.5 text-[11px] font-medium text-primary/70">
+                      +{booking.extras.length} {language === 'pt' ? 'extras' : 'extras'}
                     </p>
                   )}
-                </div>
+                </button>
               );
             })}
           </div>
         )}
       </div>
+
+      <BookingDetailSheet
+        booking={selectedBooking}
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+      />
       <BottomNav />
     </div>
   );
