@@ -145,7 +145,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
       setLoadingApplicants(false);
     };
     fetchApplicants();
-  }, [open, booking?.id, showApplicants]);
+  }, [open, booking?.id, booking?.customer_id, showApplicants, isProvider]);
 
   if (!booking) return null;
 
