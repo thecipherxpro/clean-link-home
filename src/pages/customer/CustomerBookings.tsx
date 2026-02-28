@@ -111,7 +111,7 @@ const CustomerBookings = () => {
     <div className="min-h-screen bg-background pb-24">
       <PortalHeader title={t('bookings')} />
 
-      <div className="px-4 pt-3">
+      <div className="px-4 pt-3" {...swipeHandlers}>
         {/* Segmented tabs */}
         <div className="flex rounded-2xl bg-muted p-1 gap-1 mb-5">
           {tabs.map(tb => (

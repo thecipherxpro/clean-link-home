@@ -161,7 +161,7 @@ const CustomerBook = () => {
         showBack
         onBack={step > 0 ? () => setStep(s => s - 1) : undefined}
       />
-      <div className="px-5 pt-2">
+      <div className="px-5 pt-2" {...swipeHandlers}>
         {/* Step indicator */}
         <p className="text-xs text-muted-foreground mb-2">{t('step')} {step + 1} {t('of')} {STEPS.length}</p>
 
