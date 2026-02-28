@@ -165,6 +165,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     toast({ title: language === 'pt' ? 'Prestador aceite!' : 'Provider accepted!' });
     setAccepting(null);
     onOpenChange(false);
+    onBookingUpdated?.();
   };
 
   return (
