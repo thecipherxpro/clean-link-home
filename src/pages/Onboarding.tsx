@@ -31,6 +31,8 @@ const Onboarding = () => {
   const [saving, setSaving] = useState(false);
 
   // Step 1: Personal details
+  const [firstName, setFirstName] = useState(profile?.first_name || '');
+  const [lastName, setLastName] = useState(profile?.last_name || '');
   const [phone, setPhone] = useState(profile?.phone || '');
   const [gender, setGender] = useState<string>('');
 
@@ -50,7 +52,7 @@ const Onboarding = () => {
     instructions: '',
   });
 
-  const canProceedStep1 = phone.trim().length >= 5 && gender;
+  const canProceedStep1 = firstName.trim().length >= 1 && lastName.trim().length >= 1 && phone.trim().length >= 5 && gender;
   const canProceedStep2 = address.street.trim() && address.city.trim() && address.postal_code.trim();
 
   const handleComplete = async () => {
@@ -61,7 +63,7 @@ const Onboarding = () => {
       // Save phone + gender to profile
       const { error: profileError } = await supabase
         .from('profiles')
-        .update({ phone: phone.trim(), gender: gender as any })
+        .update({ first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim(), gender: gender as any })
         .eq('user_id', user.id);
 
       if (profileError) throw profileError;
@@ -126,6 +128,28 @@ const Onboarding = () => {
               </div>
               <h2 className="text-2xl font-bold text-foreground">{t('personal_details')}</h2>
               <p className="text-sm text-muted-foreground mt-1">{t('personal_details_desc')}</p>
+            </div>
+
+            {/* First Name */}
+            <div className="space-y-1.5">
+              <Label>{t('first_name')} *</Label>
+              <Input
+                value={firstName}
+                onChange={e => setFirstName(e.target.value)}
+                placeholder={t('first_name')}
+                maxLength={50}
+              />
+            </div>
+
+            {/* Last Name */}
+            <div className="space-y-1.5">
+              <Label>{t('last_name')} *</Label>
+              <Input
+                value={lastName}
+                onChange={e => setLastName(e.target.value)}
+                placeholder={t('last_name')}
+                maxLength={50}
+              />
             </div>
 
             <div className="space-y-1.5">
