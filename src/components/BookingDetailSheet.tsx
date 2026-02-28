@@ -254,6 +254,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   };
 
   return (
+    <>
     <MobileSheet open={open} onOpenChange={onOpenChange}>
       <MobileSheetContent>
         <MobileSheetHeader>
