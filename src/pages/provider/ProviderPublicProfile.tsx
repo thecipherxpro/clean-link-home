@@ -30,12 +30,14 @@ const ProviderPublicProfile = () => {
   const { language } = useLanguage();
   const { userId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleBack = () => {
-    if (window.history.length > 1) {
+    // Check if we have a real previous page in our app (location.key is 'default' for direct navigations)
+    if (location.key !== 'default') {
       navigate(-1);
     } else {
-      navigate('/');
+      navigate('/customer');
     }
   };
   const [profile, setProfile] = useState<ProviderProfileData | null>(null);
