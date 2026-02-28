@@ -405,6 +405,7 @@ export const translations = {
     todays_jobs: 'Trabalhos de Hoje',
     total_balance: 'Saldo Total',
     view_profile: 'Ver Perfil',
+    quick_access: 'Acesso Rápido',
 
     // Onboarding
     onboarding_customer_1: 'Reserve serviços de limpeza facilmente',

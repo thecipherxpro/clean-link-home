@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
-import { Briefcase, DollarSign, Calendar, Clock, MapPin } from 'lucide-react';
+import { Briefcase, DollarSign, Calendar, Clock, MapPin, MessageCircle, Wallet, User, Settings } from 'lucide-react';
 import { format } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -16,9 +17,19 @@ interface BookingWithPkg extends Booking {
   addresses?: { label: string; city: string } | null;
 }
 
+const quickAccessItems = [
+  { icon: MessageCircle, labelKey: 'chat' as const, path: '/provider/chat', color: 'hsl(var(--primary))' },
+  { icon: Briefcase, labelKey: 'jobs' as const, path: '/provider/jobs', color: 'hsl(var(--chart-2))' },
+  { icon: Calendar, labelKey: 'bookings' as const, path: '/provider/bookings', color: 'hsl(var(--chart-3))' },
+  { icon: Wallet, labelKey: 'wallet' as const, path: '/provider/wallet', color: 'hsl(var(--chart-1))' },
+  { icon: User, labelKey: 'profile' as const, path: '/provider/profile', color: 'hsl(var(--success))' },
+  { icon: Settings, labelKey: 'settings' as const, path: '/provider/settings', color: 'hsl(var(--warning))' },
+];
+
 const ProviderDashboard = () => {
   const { t, language } = useLanguage();
   const { user, profile } = useAuth();
+  const navigate = useNavigate();
   const [todayCount, setTodayCount] = useState(0);
   const [earnings, setEarnings] = useState(0);
   const [upcoming, setUpcoming] = useState<BookingWithPkg[]>([]);
@@ -46,6 +57,7 @@ const ProviderDashboard = () => {
       <PortalHeader title={`${t('welcome')}, ${profile?.first_name || ''}`} />
 
       <div className="px-5 pt-2">
+        {/* Stats cards */}
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-border bg-card p-4">
             <Briefcase className="mb-2 h-6 w-6 text-primary" />
@@ -59,8 +71,31 @@ const ProviderDashboard = () => {
           </div>
         </div>
 
+        {/* Quick Access Grid — Uber style */}
         <div className="mt-6">
-          <h3 className="mb-3 text-lg font-semibold text-foreground">{t('upcoming_bookings')}</h3>
+          <h3 className="mb-3 text-lg font-bold text-foreground">{t('quick_access')}</h3>
+          <div className="grid grid-cols-4 gap-3">
+            {quickAccessItems.map((item) => (
+              <button
+                key={item.path}
+                onClick={() => navigate(item.path)}
+                className="flex flex-col items-center gap-1.5 rounded-2xl bg-muted/50 p-3 transition-transform active:scale-95"
+              >
+                <div
+                  className="flex h-12 w-12 items-center justify-center rounded-2xl"
+                  style={{ backgroundColor: `${item.color}15` }}
+                >
+                  <item.icon className="h-6 w-6" style={{ color: item.color }} />
+                </div>
+                <span className="text-xs font-medium text-foreground">{t(item.labelKey)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Upcoming bookings */}
+        <div className="mt-6">
+          <h3 className="mb-3 text-lg font-bold text-foreground">{t('upcoming_bookings')}</h3>
           {upcoming.length === 0 ? (
             <div className="rounded-2xl border border-border bg-card p-8 text-center">
               <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/40" />
