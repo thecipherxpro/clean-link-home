@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import WelcomeBanner from '@/components/WelcomeBanner';
+import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import { Briefcase, DollarSign, Calendar, Clock, MapPin } from 'lucide-react';
@@ -18,7 +18,7 @@ interface BookingWithPkg extends Booking {
 
 const ProviderDashboard = () => {
   const { t, language } = useLanguage();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [todayCount, setTodayCount] = useState(0);
   const [earnings, setEarnings] = useState(0);
   const [upcoming, setUpcoming] = useState<BookingWithPkg[]>([]);
@@ -43,10 +43,10 @@ const ProviderDashboard = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <div className="px-5 pt-12">
-        <WelcomeBanner />
+      <PortalHeader title={`${t('welcome')}, ${profile?.first_name || ''}`} />
 
-        <div className="mt-6 grid grid-cols-2 gap-3">
+      <div className="px-5 pt-2">
+        <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-border bg-card p-4">
             <Briefcase className="mb-2 h-6 w-6 text-primary" />
             <p className="text-2xl font-bold text-foreground">{todayCount}</p>
