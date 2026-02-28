@@ -8,13 +8,17 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
+  const defaultProjectId = "rgxgmhnwfbhsvthdwtqt";
+  const defaultPublishableKey =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJneGdtaG53ZmJoc3Z0aGR3dHF0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxNTk3NDgsImV4cCI6MjA4NzczNTc0OH0.za4PDZHeXl-y3oPJiAorfMzIbgzifjCcsEIK4ykUnAk";
+
   const resolvedSupabaseUrl =
     env.VITE_SUPABASE_URL ??
     env.SUPABASE_URL ??
-    (env.VITE_SUPABASE_PROJECT_ID ? `https://${env.VITE_SUPABASE_PROJECT_ID}.supabase.co` : "");
+    (env.VITE_SUPABASE_PROJECT_ID ? `https://${env.VITE_SUPABASE_PROJECT_ID}.supabase.co` : `https://${defaultProjectId}.supabase.co`);
 
   const resolvedSupabasePublishableKey =
-    env.VITE_SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_PUBLISHABLE_KEY ?? "";
+    env.VITE_SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_PUBLISHABLE_KEY ?? defaultPublishableKey;
 
   return {
     server: {
