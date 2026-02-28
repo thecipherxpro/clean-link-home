@@ -16,7 +16,7 @@ import type { Tables } from '@/integrations/supabase/types';
 type Booking = Tables<'bookings'>;
 
 type BookingWithRelations = Booking & {
-  addresses: { label: string; street: string; city: string } | null;
+  addresses: { label: string; street: string; city: string; postal_code?: string; state_province?: string | null; country?: string | null; property_type?: string; num_bedrooms?: number; has_pets?: boolean; pet_type?: string | null; pet_caged?: boolean | null; instructions?: string | null; contact_name?: string | null; contact_phone?: string | null; is_self?: boolean } | null;
   packages: { name_en: string; name_pt: string } | null;
 };
 
