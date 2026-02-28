@@ -51,7 +51,7 @@ const CustomerChat = () => {
         .select('id, provider_id, customer_id')
         .or(`customer_id.eq.${user.id},provider_id.eq.${user.id}`)
         .not('provider_id', 'is', null)
-        .in('status', ['accepted', 'in_progress', 'completed']);
+        .in('status', ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress', 'completed']);
 
       if (!bookings || bookings.length === 0) {
         setLoading(false);

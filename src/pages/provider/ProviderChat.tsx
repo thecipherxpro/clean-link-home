@@ -49,7 +49,7 @@ const ProviderChat = () => {
         .from('bookings')
         .select('id, provider_id, customer_id')
         .eq('provider_id', user.id)
-        .in('status', ['accepted', 'in_progress', 'completed']);
+        .in('status', ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress', 'completed']);
 
       if (!bookings || bookings.length === 0) {
         setLoading(false);
