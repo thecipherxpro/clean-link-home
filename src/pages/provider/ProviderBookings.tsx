@@ -147,7 +147,15 @@ const ProviderBookings = () => {
               return (
                 <button
                   key={booking.id}
-                  onClick={() => { setSelectedBooking(booking); setSheetOpen(true); }}
+                  onClick={() => {
+                    // Active jobs open full active job screen
+                    if (isActiveStatus(booking.status)) {
+                      navigate(`/provider/active-job/${booking.id}`);
+                    } else {
+                      setSelectedBooking(booking);
+                      setSheetOpen(true);
+                    }
+                  }}
                   className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98] hover:shadow-md"
                 >
                   <div className="flex items-center justify-between mb-3">
