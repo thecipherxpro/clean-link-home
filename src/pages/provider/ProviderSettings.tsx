@@ -48,13 +48,8 @@ const ProviderSettings = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <div className="px-5 pt-12">
-        <div className="flex items-center gap-3 mb-6">
-          <button onClick={() => navigate(-1)} className="flex h-9 w-9 items-center justify-center rounded-xl bg-card border border-border">
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <h1 className="text-2xl font-bold text-foreground">{t('settings')}</h1>
-        </div>
+      <PortalHeader title={t('settings')} showBack />
+      <div className="px-5 pt-2">
 
         <div className="space-y-4">
           <FloatingInput label={t('first_name')} value={firstName} onChange={e => setFirstName(e.target.value)} maxLength={50} />
