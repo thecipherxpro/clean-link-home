@@ -255,6 +255,40 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     onBookingUpdated?.();
   };
 
+  const handleReject = async (applicationId: string) => {
+    setRejecting(applicationId);
+    const { error } = await supabase
+      .from('job_applications')
+      .update({ status: 'rejected' })
+      .eq('id', applicationId);
+
+    if (error) {
+      toast({ title: language === 'pt' ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: language === 'pt' ? 'Candidato rejeitado' : 'Applicant rejected' });
+      setApplicants(prev => prev.filter(a => a.id !== applicationId));
+    }
+    setRejecting(null);
+  };
+
+  const handleCancel = async () => {
+    if (!currentBooking) return;
+    setCancelling(true);
+    const { error } = await supabase
+      .from('bookings')
+      .update({ status: 'cancelled' })
+      .eq('id', currentBooking.id);
+
+    if (error) {
+      toast({ title: language === 'pt' ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: language === 'pt' ? 'Reserva cancelada' : 'Booking cancelled' });
+      onOpenChange(false);
+      onBookingUpdated?.();
+    }
+    setCancelling(false);
+  };
+
   return (
     <>
     <MobileSheet open={open} onOpenChange={onOpenChange}>
