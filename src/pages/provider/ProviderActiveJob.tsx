@@ -65,6 +65,7 @@ const ProviderActiveJob = () => {
   const [photoSheetOpen, setPhotoSheetOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [pendingRequest, setPendingRequest] = useState<any>(null);
+  const [checkedTasks, setCheckedTasks] = useState<Record<string, boolean>>({});
 
   // Timer state
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -74,7 +75,7 @@ const ProviderActiveJob = () => {
     if (!bookingId) return;
     const { data } = await supabase
       .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes)')
+      .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self, num_bedrooms, property_type), packages(name_en, name_pt, base_time_minutes, base_price)')
       .eq('id', bookingId)
       .single();
     if (data) setBooking(data as any);
