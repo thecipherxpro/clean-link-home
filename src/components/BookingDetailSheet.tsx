@@ -1,8 +1,14 @@
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import {
+  MobileSheet,
+  MobileSheetContent,
+  MobileSheetHeader,
+  MobileSheetTitle,
+  MobileSheetBody,
+} from '@/components/ui/mobile-sheet';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { Calendar, Clock, MapPin, Package, FileText, DollarSign, Hash, Timer } from 'lucide-react';
+import { Calendar, Clock, MapPin, Package, FileText, Hash, Timer } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 
@@ -59,107 +65,96 @@ const BookingDetailSheet = ({ booking, open, onOpenChange }: BookingDetailSheetP
   const extras = Array.isArray(booking.extras) ? booking.extras : [];
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-3xl px-5 pb-10 pt-3 max-h-[85vh] overflow-y-auto">
-        {/* Drag handle */}
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted-foreground/20" />
-
-        <SheetHeader className="mb-4 text-left">
+    <MobileSheet open={open} onOpenChange={onOpenChange}>
+      <MobileSheetContent>
+        <MobileSheetHeader>
           <div className="flex items-center justify-between">
-            <SheetTitle className="text-lg font-bold text-foreground">
+            <MobileSheetTitle>
               {language === 'pt' ? 'Detalhes da Reserva' : 'Booking Details'}
-            </SheetTitle>
+            </MobileSheetTitle>
             <Badge variant="secondary" className={cn('rounded-full text-xs font-semibold px-3 py-1 border-0', cfg.color)}>
               {language === 'pt' ? cfg.label_pt : cfg.label_en}
             </Badge>
           </div>
-        </SheetHeader>
+        </MobileSheetHeader>
 
-        {/* Price highlight */}
-        <div className="mb-5 rounded-2xl bg-primary/5 p-4 text-center">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
-            {language === 'pt' ? 'Total' : 'Total'}
-          </p>
-          <p className="text-3xl font-extrabold text-primary">
-            €{Number(booking.total_price).toFixed(2)}
-          </p>
-        </div>
+        <MobileSheetBody>
+          {/* Price highlight */}
+          <div className="mb-5 rounded-2xl bg-primary/5 p-4 text-center">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
+              {language === 'pt' ? 'Total' : 'Total'}
+            </p>
+            <p className="text-3xl font-extrabold text-primary">
+              €{Number(booking.total_price).toFixed(2)}
+            </p>
+          </div>
 
-        {/* Details grid */}
-        <div className="space-y-4">
-          {/* Package */}
-          {pkgName && (
-            <DetailRow icon={Package} label={language === 'pt' ? 'Pacote' : 'Package'} value={pkgName} />
-          )}
-
-          {/* Date & Time */}
-          <DetailRow
-            icon={Calendar}
-            label={language === 'pt' ? 'Data' : 'Date'}
-            value={format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy')}
-          />
-          <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={booking.scheduled_time} />
-
-          {/* Duration */}
-          <DetailRow
-            icon={Timer}
-            label={language === 'pt' ? 'Duração' : 'Duration'}
-            value={`${Math.floor(booking.total_time_minutes / 60)}h ${booking.total_time_minutes % 60}m`}
-          />
-
-          {/* Address */}
-          {addr && (
+          {/* Details grid */}
+          <div className="space-y-4 pb-6">
+            {pkgName && (
+              <DetailRow icon={Package} label={language === 'pt' ? 'Pacote' : 'Package'} value={pkgName} />
+            )}
             <DetailRow
-              icon={MapPin}
-              label={language === 'pt' ? 'Endereço' : 'Address'}
-              value={`${addr.label} — ${addr.street}, ${addr.city}`}
+              icon={Calendar}
+              label={language === 'pt' ? 'Data' : 'Date'}
+              value={format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy')}
             />
-          )}
+            <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={booking.scheduled_time} />
+            <DetailRow
+              icon={Timer}
+              label={language === 'pt' ? 'Duração' : 'Duration'}
+              value={`${Math.floor(booking.total_time_minutes / 60)}h ${booking.total_time_minutes % 60}m`}
+            />
+            {addr && (
+              <DetailRow
+                icon={MapPin}
+                label={language === 'pt' ? 'Endereço' : 'Address'}
+                value={`${addr.label} — ${addr.street}, ${addr.city}`}
+              />
+            )}
 
-          {/* Extras */}
-          {extras.length > 0 && (
-            <>
-              <Separator className="my-2" />
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-                  {language === 'pt' ? 'Extras' : 'Extras'}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {extras.map((extra: any, i: number) => (
-                    <Badge key={i} variant="outline" className="rounded-full text-xs font-medium px-3 py-1">
-                      {typeof extra === 'string' ? extra : extra?.name || `Extra ${i + 1}`}
-                    </Badge>
-                  ))}
+            {extras.length > 0 && (
+              <>
+                <Separator className="my-2" />
+                <div>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                    {language === 'pt' ? 'Extras' : 'Extras'}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {extras.map((extra: any, i: number) => (
+                      <Badge key={i} variant="outline" className="rounded-full text-xs font-medium px-3 py-1">
+                        {typeof extra === 'string' ? extra : extra?.name || `Extra ${i + 1}`}
+                      </Badge>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
+              </>
+            )}
 
-          {/* Notes */}
-          {booking.notes && (
-            <>
-              <Separator className="my-2" />
-              <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={booking.notes} />
-            </>
-          )}
+            {booking.notes && (
+              <>
+                <Separator className="my-2" />
+                <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={booking.notes} />
+              </>
+            )}
 
-          {/* Booking ID */}
-          <Separator className="my-2" />
-          <DetailRow
-            icon={Hash}
-            label={language === 'pt' ? 'Referência' : 'Reference'}
-            value={booking.id.slice(0, 8).toUpperCase()}
-            muted
-          />
-          <DetailRow
-            icon={Calendar}
-            label={language === 'pt' ? 'Criado em' : 'Created'}
-            value={format(parseISO(booking.created_at), 'MMM d, yyyy')}
-            muted
-          />
-        </div>
-      </SheetContent>
-    </Sheet>
+            <Separator className="my-2" />
+            <DetailRow
+              icon={Hash}
+              label={language === 'pt' ? 'Referência' : 'Reference'}
+              value={booking.id.slice(0, 8).toUpperCase()}
+              muted
+            />
+            <DetailRow
+              icon={Calendar}
+              label={language === 'pt' ? 'Criado em' : 'Created'}
+              value={format(parseISO(booking.created_at), 'MMM d, yyyy')}
+              muted
+            />
+          </div>
+        </MobileSheetBody>
+      </MobileSheetContent>
+    </MobileSheet>
   );
 };
 

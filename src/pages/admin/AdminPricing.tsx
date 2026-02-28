@@ -4,10 +4,16 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  MobileSheet,
+  MobileSheetContent,
+  MobileSheetHeader,
+  MobileSheetTitle,
+  MobileSheetBody,
+  MobileSheetFooter,
+} from '@/components/ui/mobile-sheet';
 import { useToast } from '@/hooks/use-toast';
-import { Pencil, Tag } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 
 type PackageRow = Tables<'packages'>;
@@ -21,7 +27,6 @@ const AdminPricing = () => {
   const [extras, setExtras] = useState<ExtraRow[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Edit state
   const [editType, setEditType] = useState<'package' | 'extra'>('package');
   const [editItem, setEditItem] = useState<any>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -80,7 +85,6 @@ const AdminPricing = () => {
                 {country === 'PT' ? '🇵🇹' : '🇨🇦'} {country === 'PT' ? t('portugal') : t('canada')}
               </h2>
 
-              {/* Packages */}
               <h3 className="text-sm font-medium text-muted-foreground mb-2 uppercase tracking-wide">{t('cleaning_package')}</h3>
               <div className="space-y-2 mb-4">
                 {packages.filter(p => p.country === country).map(pkg => {
@@ -99,7 +103,6 @@ const AdminPricing = () => {
                 })}
               </div>
 
-              {/* Extras */}
               <h3 className="text-sm font-medium text-muted-foreground mb-2 uppercase tracking-wide">{t('extras')}</h3>
               <div className="space-y-2">
                 {extras.filter(e => e.country === country).map(extra => {
@@ -122,27 +125,30 @@ const AdminPricing = () => {
         </>
       )}
 
-      {/* Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>{t('edit')} {t('pricing')}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-1.5">
-              <Label>{t('total_price')} (€)</Label>
-              <Input type="number" step="0.01" value={price} onChange={e => setPrice(e.target.value)} />
+      <MobileSheet open={dialogOpen} onOpenChange={setDialogOpen}>
+        <MobileSheetContent>
+          <MobileSheetHeader>
+            <MobileSheetTitle>{t('edit')} {t('pricing')}</MobileSheetTitle>
+          </MobileSheetHeader>
+          <MobileSheetBody>
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label>{t('total_price')} (€)</Label>
+                <Input type="number" step="0.01" value={price} onChange={e => setPrice(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>{t('base_time')} ({t('minutes')})</Label>
+                <Input type="number" value={time} onChange={e => setTime(e.target.value)} />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Label>{t('base_time')} ({t('minutes')})</Label>
-              <Input type="number" value={time} onChange={e => setTime(e.target.value)} />
-            </div>
+          </MobileSheetBody>
+          <MobileSheetFooter>
             <Button onClick={handleSave} disabled={saving} className="w-full rounded-xl">
               {saving ? t('loading') : t('save')}
             </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </MobileSheetFooter>
+        </MobileSheetContent>
+      </MobileSheet>
     </div>
   );
 };

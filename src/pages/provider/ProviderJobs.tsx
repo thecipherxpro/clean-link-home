@@ -6,7 +6,14 @@ import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  MobileSheet,
+  MobileSheetContent,
+  MobileSheetHeader,
+  MobileSheetTitle,
+  MobileSheetBody,
+  MobileSheetFooter,
+} from '@/components/ui/mobile-sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2, Send } from 'lucide-react';
@@ -147,13 +154,13 @@ const ProviderJobs = () => {
         )}
       </div>
 
-      <Dialog open={applyDialogOpen} onOpenChange={setApplyDialogOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('apply_for_job')}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <p className="text-sm text-muted-foreground">{t('application_message')} ({t('optional')})</p>
+      <MobileSheet open={applyDialogOpen} onOpenChange={setApplyDialogOpen}>
+        <MobileSheetContent>
+          <MobileSheetHeader>
+            <MobileSheetTitle>{t('apply_for_job')}</MobileSheetTitle>
+          </MobileSheetHeader>
+          <MobileSheetBody>
+            <p className="text-sm text-muted-foreground mb-3">{t('application_message')} ({t('optional')})</p>
             <Textarea
               value={message}
               onChange={e => setMessage(e.target.value)}
@@ -162,13 +169,15 @@ const ProviderJobs = () => {
               rows={4}
               className="rounded-xl"
             />
+          </MobileSheetBody>
+          <MobileSheetFooter>
             <Button onClick={handleApply} disabled={applying} className="w-full rounded-xl gap-2">
               <Send className="h-4 w-4" />
               {applying ? t('loading') : t('apply_for_job')}
             </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </MobileSheetFooter>
+        </MobileSheetContent>
+      </MobileSheet>
 
       <BottomNav />
     </div>
