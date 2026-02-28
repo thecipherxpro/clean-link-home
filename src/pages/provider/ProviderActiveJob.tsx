@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,9 +11,11 @@ import UserProfileCard from '@/components/UserProfileCard';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Navigation, Phone, Camera, Clock, Play, CheckCircle,
-  MapPin, Package, Calendar, Timer, AlertCircle,
+  MapPin, Package, Calendar, Timer, AlertCircle, Home, FileText, ListChecks,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -42,8 +44,9 @@ interface BookingFull {
     label: string; street: string; city: string; postal_code?: string;
     state_province?: string | null; country?: string | null;
     contact_name?: string | null; contact_phone?: string | null; is_self?: boolean;
+    num_bedrooms?: number; property_type?: string;
   } | null;
-  packages: { name_en: string; name_pt: string; base_time_minutes: number } | null;
+  packages: { name_en: string; name_pt: string; base_time_minutes: number; base_price?: number } | null;
 }
 
 const ProviderActiveJob = () => {
@@ -62,6 +65,7 @@ const ProviderActiveJob = () => {
   const [photoSheetOpen, setPhotoSheetOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [pendingRequest, setPendingRequest] = useState<any>(null);
+  const [checkedTasks, setCheckedTasks] = useState<Record<string, boolean>>({});
 
   // Timer state
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -71,7 +75,7 @@ const ProviderActiveJob = () => {
     if (!bookingId) return;
     const { data } = await supabase
       .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes)')
+      .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self, num_bedrooms, property_type), packages(name_en, name_pt, base_time_minutes, base_price)')
       .eq('id', bookingId)
       .single();
     if (data) setBooking(data as any);
@@ -234,6 +238,28 @@ const ProviderActiveJob = () => {
   const nextAction = getNextAction();
   const extras = booking ? (Array.isArray(booking.extras) ? booking.extras : []) : [];
 
+  const taskList = useMemo(() => {
+    if (!booking) return [];
+    const tasks: { id: string; label: string }[] = [];
+    const pt = language === 'pt';
+    tasks.push({ id: 'dust', label: pt ? 'Limpar superfícies' : 'Dust all surfaces' });
+    tasks.push({ id: 'vacuum', label: pt ? 'Aspirar todos os pisos' : 'Vacuum all floors' });
+    tasks.push({ id: 'kitchen', label: pt ? 'Limpar cozinha' : 'Clean kitchen' });
+    tasks.push({ id: 'living', label: pt ? 'Limpar sala' : 'Clean living room' });
+    tasks.push({ id: 'bathroom', label: pt ? 'Limpar casa de banho' : 'Clean bathroom' });
+    const numBedrooms = booking.addresses?.num_bedrooms || 0;
+    for (let i = 1; i <= numBedrooms; i++) {
+      tasks.push({ id: `bedroom-${i}`, label: pt ? `Limpar Quarto ${i}` : `Clean Bedroom ${i}` });
+    }
+    extras.forEach((extra: any, idx: number) => {
+      const name = typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || 'Extra';
+      tasks.push({ id: `extra-${idx}`, label: name });
+    });
+    return tasks;
+  }, [booking, extras, language]);
+
+  const checkedCount = taskList.filter(t => checkedTasks[t.id]).length;
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
@@ -342,10 +368,10 @@ const ProviderActiveJob = () => {
           </div>
         )}
 
-        {/* Timer Section (visible after job_started) */}
+        {/* Timer Section (visible after job_started) — simplified, breakdown moved to Receipt tab */}
         {booking.status === 'job_started' && remaining !== null && (
           <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="text-center mb-4">
+            <div className="text-center">
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
                 {language === 'pt' ? 'Tempo Restante' : 'Time Remaining'}
               </p>
@@ -360,28 +386,6 @@ const ProviderActiveJob = () => {
                 {language === 'pt' ? 'Total:' : 'Total:'} {formatDuration(totalMins)}
               </p>
             </div>
-
-            <Separator className="mb-3" />
-
-            {/* Time breakdown */}
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              {language === 'pt' ? 'Cálculo do Tempo' : 'Time Breakdown'}
-            </p>
-            <div className="space-y-1">
-              {timeParts.map((part, i) => (
-                <div key={i} className="flex justify-between text-xs">
-                  <span className="text-muted-foreground">{part.label}</span>
-                  <span className="font-medium text-foreground">{formatDuration(part.mins)}</span>
-                </div>
-              ))}
-              <Separator className="my-1" />
-              <div className="flex justify-between text-sm font-bold">
-                <span className="text-foreground">Total</span>
-                <span className="text-primary">{formatDuration(totalMins)}</span>
-              </div>
-            </div>
-
-            {/* Pending request indicator */}
             {pendingRequest && (
               <div className="mt-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 p-3 text-center">
                 <Clock className="h-4 w-4 text-amber-500 mx-auto mb-1" />
@@ -392,6 +396,174 @@ const ProviderActiveJob = () => {
             )}
           </div>
         )}
+
+        {/* Tabbed Content: Details | Receipt | Tasks */}
+        <Tabs defaultValue="details" className="w-full">
+          <TabsList className="w-full grid grid-cols-3 rounded-xl">
+            <TabsTrigger value="details" className="rounded-lg gap-1.5 text-xs">
+              <Home className="h-3.5 w-3.5" />
+              {language === 'pt' ? 'Detalhes' : 'Details'}
+            </TabsTrigger>
+            <TabsTrigger value="receipt" className="rounded-lg gap-1.5 text-xs">
+              <FileText className="h-3.5 w-3.5" />
+              {language === 'pt' ? 'Recibo' : 'Receipt'}
+            </TabsTrigger>
+            <TabsTrigger value="tasks" className="rounded-lg gap-1.5 text-xs">
+              <ListChecks className="h-3.5 w-3.5" />
+              {language === 'pt' ? 'Tarefas' : 'Tasks'}
+              {taskList.length > 0 && (
+                <span className="ml-1 text-[10px] text-muted-foreground">{checkedCount}/{taskList.length}</span>
+              )}
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Details Tab */}
+          <TabsContent value="details" className="rounded-2xl border border-border bg-card p-4 space-y-3">
+            {booking.addresses && (
+              <>
+                <div>
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                    {language === 'pt' ? 'Endereço' : 'Address'}
+                  </p>
+                  <p className="text-sm font-medium text-foreground">{booking.addresses.street}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {booking.addresses.city}{booking.addresses.postal_code ? `, ${booking.addresses.postal_code}` : ''}
+                    {booking.addresses.state_province ? `, ${booking.addresses.state_province}` : ''}
+                    {booking.addresses.country ? ` — ${booking.addresses.country}` : ''}
+                  </p>
+                </div>
+                <Separator />
+                <div className="flex gap-6">
+                  <div>
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">
+                      {language === 'pt' ? 'Tipo' : 'Type'}
+                    </p>
+                    <p className="text-sm text-foreground capitalize">{booking.addresses.property_type || '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">
+                      {language === 'pt' ? 'Quartos' : 'Bedrooms'}
+                    </p>
+                    <p className="text-sm text-foreground">{booking.addresses.num_bedrooms ?? '—'}</p>
+                  </div>
+                </div>
+              </>
+            )}
+            <Separator />
+            <div className="flex gap-6">
+              <div>
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">
+                  <Calendar className="h-3 w-3 inline mr-1" />
+                  {language === 'pt' ? 'Data' : 'Date'}
+                </p>
+                <p className="text-sm text-foreground">{booking.scheduled_date}</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">
+                  <Clock className="h-3 w-3 inline mr-1" />
+                  {language === 'pt' ? 'Hora' : 'Time'}
+                </p>
+                <p className="text-sm text-foreground">{booking.scheduled_time}</p>
+              </div>
+            </div>
+            {booking.notes && (
+              <>
+                <Separator />
+                <div>
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                    {language === 'pt' ? 'Notas' : 'Notes'}
+                  </p>
+                  <p className="text-sm text-muted-foreground">{booking.notes}</p>
+                </div>
+              </>
+            )}
+            {booking.addresses && !booking.addresses.is_self && booking.addresses.contact_name && (
+              <>
+                <Separator />
+                <div>
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                    {language === 'pt' ? 'Contacto no Local' : 'On-site Contact'}
+                  </p>
+                  <p className="text-sm text-foreground">{booking.addresses.contact_name}</p>
+                  {booking.addresses.contact_phone && (
+                    <p className="text-xs text-muted-foreground">{booking.addresses.contact_phone}</p>
+                  )}
+                </div>
+              </>
+            )}
+          </TabsContent>
+
+          {/* Receipt Tab */}
+          <TabsContent value="receipt" className="rounded-2xl border border-border bg-card p-4 space-y-3">
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              {language === 'pt' ? 'Cálculo do Tempo' : 'Time Breakdown'}
+            </p>
+            <div className="space-y-1.5">
+              {timeParts.map((part, i) => (
+                <div key={i} className="flex justify-between text-xs">
+                  <span className="text-muted-foreground">{part.label}</span>
+                  <span className="font-medium text-foreground">{formatDuration(part.mins)}</span>
+                </div>
+              ))}
+              <Separator className="my-1.5" />
+              <div className="flex justify-between text-sm font-bold">
+                <span className="text-foreground">{language === 'pt' ? 'Tempo Total' : 'Total Time'}</span>
+                <span className="text-primary">{formatDuration(totalMins)}</span>
+              </div>
+            </div>
+            <Separator />
+            <div className="flex justify-between text-sm font-bold">
+              <span className="text-foreground">{language === 'pt' ? 'Preço Total' : 'Total Price'}</span>
+              <span className="text-primary">€{Number(booking.total_price).toFixed(2)}</span>
+            </div>
+          </TabsContent>
+
+          {/* Tasks Tab */}
+          <TabsContent value="tasks" className="rounded-2xl border border-border bg-card p-4">
+            {taskList.length > 0 && (
+              <div className="mb-3">
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    {language === 'pt' ? 'Progresso' : 'Progress'}
+                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">{checkedCount}/{taskList.length}</p>
+                </div>
+                <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all duration-300"
+                    style={{ width: `${(checkedCount / taskList.length) * 100}%` }}
+                  />
+                </div>
+              </div>
+            )}
+            <div className="space-y-2">
+              {taskList.map(task => (
+                <label
+                  key={task.id}
+                  className={cn(
+                    'flex items-center gap-3 rounded-xl p-3 cursor-pointer transition-colors border',
+                    checkedTasks[task.id]
+                      ? 'bg-primary/5 border-primary/20'
+                      : 'bg-background border-border hover:bg-muted/50'
+                  )}
+                >
+                  <Checkbox
+                    checked={!!checkedTasks[task.id]}
+                    onCheckedChange={(checked) =>
+                      setCheckedTasks(prev => ({ ...prev, [task.id]: !!checked }))
+                    }
+                  />
+                  <span className={cn(
+                    'text-sm',
+                    checkedTasks[task.id] ? 'line-through text-muted-foreground' : 'text-foreground'
+                  )}>
+                    {task.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
 
         {/* Next Action Button */}
         {nextAction && (
