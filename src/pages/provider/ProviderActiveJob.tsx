@@ -44,8 +44,9 @@ interface BookingFull {
     label: string; street: string; city: string; postal_code?: string;
     state_province?: string | null; country?: string | null;
     contact_name?: string | null; contact_phone?: string | null; is_self?: boolean;
+    num_bedrooms?: number; property_type?: string;
   } | null;
-  packages: { name_en: string; name_pt: string; base_time_minutes: number } | null;
+  packages: { name_en: string; name_pt: string; base_time_minutes: number; base_price?: number } | null;
 }
 
 const ProviderActiveJob = () => {
