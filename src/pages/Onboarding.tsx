@@ -31,6 +31,8 @@ const Onboarding = () => {
   const [saving, setSaving] = useState(false);
 
   // Step 1: Personal details
+  const [firstName, setFirstName] = useState(profile?.first_name || '');
+  const [lastName, setLastName] = useState(profile?.last_name || '');
   const [phone, setPhone] = useState(profile?.phone || '');
   const [gender, setGender] = useState<string>('');
 
