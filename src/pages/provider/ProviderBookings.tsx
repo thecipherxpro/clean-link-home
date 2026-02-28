@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,7 +8,7 @@ import BottomNav from '@/components/BottomNav';
 import BookingDetailSheet from '@/components/BookingDetailSheet';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Calendar, MapPin, Clock, Package, ChevronRight } from 'lucide-react';
+import { Calendar, MapPin, Clock, Package, ChevronRight, Play } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
