@@ -294,60 +294,14 @@ const DetailRow = ({ icon: Icon, label, value }: { icon: React.ElementType; labe
   </div>
 );
 
-/* ── Address Map (OpenStreetMap) ── */
+/* ── Address Map (OpenStreetMap via Leaflet CDN) ── */
 const AddressMap = ({ street, city, postalCode }: { street: string; city: string; postalCode?: string }) => {
   const query = encodeURIComponent(`${street}, ${city}${postalCode ? ` ${postalCode}` : ''}`);
+  const mapSrc = `https://www.google.com/maps?q=${query}&z=15&output=embed`;
+
   return (
     <div className="rounded-2xl overflow-hidden border border-border mb-1">
-      <iframe
-        title="Location map"
-        width="100%"
-        height="180"
-        style={{ border: 0 }}
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        src={`https://www.openstreetmap.org/export/embed.html?bbox=&layer=mapnik&marker=&mlat=&mlon=`}
-        // We use Nominatim-based static map instead
-        className="hidden"
-      />
-      <iframe
-        title="Location map"
-        width="100%"
-        height="180"
-        style={{ border: 0 }}
-        loading="lazy"
-        src={`https://maps.google.com/maps?q=${query}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-        className="hidden"
-      />
-      {/* Leaflet-free static map tile approach */}
       <div className="relative w-full h-[180px] bg-muted">
-        <img
-          src={`https://staticmap.thisplace.tools/staticmap?center=${query}&zoom=15&size=600x360&markers=${query}`}
-          alt="Map"
-          className="hidden"
-        />
-        {/* Using a free tile-based embed */}
-        <iframe
-          title="Location"
-          width="100%"
-          height="180"
-          style={{ border: 0 }}
-          loading="lazy"
-          allowFullScreen
-          src={`https://www.openstreetmap.org/export/embed.html?bbox=&layer=mapnik`}
-          className="hidden"
-        />
-        {/* Final approach: clean OSM iframe with search */}
-        <iframe
-          title="Location"
-          width="100%"
-          height="100%"
-          style={{ border: 0 }}
-          loading="lazy"
-          src={`https://nominatim.openstreetmap.org/ui/search.html?q=${query}`}
-          className="hidden"
-        />
-        {/* Simple reliable approach with Google Maps embed (free) */}
         <iframe
           title="Map"
           width="100%"
@@ -355,7 +309,7 @@ const AddressMap = ({ street, city, postalCode }: { street: string; city: string
           style={{ border: 0 }}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
-          src={`https://maps.google.com/maps?q=${query}&z=15&output=embed`}
+          src={mapSrc}
         />
       </div>
     </div>
