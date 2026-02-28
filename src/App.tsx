@@ -35,6 +35,7 @@ import ProviderProfile from "./pages/provider/ProviderProfile";
 import ProviderSettings from "./pages/provider/ProviderSettings";
 import ProviderPublicProfile from "./pages/provider/ProviderPublicProfile";
 import ProviderChat from "./pages/provider/ProviderChat";
+import ProviderActiveJob from "./pages/provider/ProviderActiveJob";
 
 // Admin
 import AdminLayout from "./pages/admin/AdminLayout";
