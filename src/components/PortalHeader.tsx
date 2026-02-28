@@ -37,8 +37,8 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
 
   const isHome = location.pathname === '/customer' || location.pathname === '/provider' || location.pathname === '/admin';
 
-  const profilePath = role === 'admin' ? '/admin' : role === 'provider' ? '/provider/profile' : '/customer/profile';
-  const settingsPath = role === 'admin' ? '/admin' : role === 'provider' ? '/provider/settings' : '/customer/settings';
+  const profilePath = role === 'admin' ? '/admin/profile' : role === 'provider' ? '/provider/profile' : '/customer/profile';
+  const settingsPath = role === 'admin' ? '/admin/profile' : role === 'provider' ? '/provider/settings' : '/customer/settings';
   const addressesPath = role === 'customer' ? '/customer/addresses' : null;
 
   const menuItems = [
