@@ -2,7 +2,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import BottomNav from '@/components/BottomNav';
 import LanguageToggle from '@/components/LanguageToggle';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import UserAvatar from '@/components/UserAvatar';
 import { Button } from '@/components/ui/button';
 import { Settings, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
