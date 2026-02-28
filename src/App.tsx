@@ -34,6 +34,7 @@ import ProviderWallet from "./pages/provider/ProviderWallet";
 import ProviderProfile from "./pages/provider/ProviderProfile";
 import ProviderSettings from "./pages/provider/ProviderSettings";
 import ProviderPublicProfile from "./pages/provider/ProviderPublicProfile";
+import ProviderChat from "./pages/provider/ProviderChat";
 
 // Admin
 import AdminLayout from "./pages/admin/AdminLayout";
