@@ -12,8 +12,6 @@ const ProviderProfile = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
 
-  const initials = `${(profile?.first_name?.[0] || '').toUpperCase()}${(profile?.last_name?.[0] || '').toUpperCase()}`;
-
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="px-5 pt-12">
@@ -23,10 +21,7 @@ const ProviderProfile = () => {
         </div>
 
         <div className="flex flex-col items-center mb-8">
-          <Avatar className="h-20 w-20 mb-3">
-            <AvatarImage src={profile?.avatar_url || ''} />
-            <AvatarFallback className="bg-primary/10 text-primary font-semibold text-2xl">{initials}</AvatarFallback>
-          </Avatar>
+          <UserAvatar firstName={profile?.first_name} lastName={profile?.last_name} avatarUrl={profile?.avatar_url} size="lg" className="mb-3" />
           <h2 className="text-xl font-bold text-foreground">{profile?.first_name} {profile?.last_name}</h2>
           <p className="text-sm text-muted-foreground">{t('provider')}</p>
         </div>

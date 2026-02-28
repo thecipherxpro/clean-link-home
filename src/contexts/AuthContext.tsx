@@ -15,6 +15,7 @@ interface Profile {
   language: string;
   bio: string | null;
   onboarding_completed: boolean;
+  gender: 'male' | 'female' | 'other' | null;
 }
 
 interface AuthContextType {

@@ -82,12 +82,9 @@ const AdminUsers = () => {
       ) : (
         <div className="space-y-2">
           {filtered.map(u => {
-            const initials = `${(u.first_name[0] || '').toUpperCase()}${(u.last_name[0] || '').toUpperCase()}`;
             return (
               <div key={u.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-                <Avatar className="h-10 w-10">
-                  <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">{initials}</AvatarFallback>
-                </Avatar>
+                <UserAvatar firstName={u.first_name} lastName={u.last_name} size="md" />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-foreground truncate">{u.first_name} {u.last_name}</p>
                   <p className="text-xs text-muted-foreground">{u.country || '—'} · {u.phone || '—'}</p>
