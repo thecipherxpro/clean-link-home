@@ -219,6 +219,13 @@ export const translations = {
     pet_caged: 'Caged',
     pet_free: 'Free',
     caged_or_free: 'Pet containment',
+    no_conversations: 'No conversations yet',
+    no_messages_yet: 'No messages yet',
+    transactions: 'Transactions',
+    no_transactions: 'No transactions yet',
+    earning: 'Earning',
+    withdrawal: 'Withdrawal',
+    refund: 'Refund',
   },
   pt: {
     // Common
@@ -440,6 +447,13 @@ export const translations = {
     pet_caged: 'Preso',
     pet_free: 'Livre',
     caged_or_free: 'Contenção do animal',
+    no_conversations: 'Sem conversas ainda',
+    no_messages_yet: 'Sem mensagens ainda',
+    transactions: 'Transações',
+    no_transactions: 'Sem transações ainda',
+    earning: 'Ganho',
+    withdrawal: 'Levantamento',
+    refund: 'Reembolso',
   },
 } as const;
 
