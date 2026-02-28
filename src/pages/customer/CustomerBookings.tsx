@@ -55,17 +55,18 @@ const CustomerBookings = () => {
     },
   });
 
-  useEffect(() => {
+  const fetchBookings = async () => {
     if (!user) return;
-    const fetchBookings = async () => {
-      const { data } = await supabase
-        .from('bookings')
-        .select('*, addresses(label, street, city), packages(name_en, name_pt)')
-        .eq('customer_id', user.id)
-        .order('scheduled_date', { ascending: false });
-      setBookings((data as BookingWithRelations[]) || []);
-      setLoading(false);
-    };
+    const { data } = await supabase
+      .from('bookings')
+      .select('*, addresses(label, street, city), packages(name_en, name_pt)')
+      .eq('customer_id', user.id)
+      .order('scheduled_date', { ascending: false });
+    setBookings((data as BookingWithRelations[]) || []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
     fetchBookings();
   }, [user]);
 
