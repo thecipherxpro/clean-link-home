@@ -327,6 +327,31 @@ const CustomerAddresses = () => {
                 </div>
                 <Switch checked={form.has_pets} onCheckedChange={v => setForm(f => ({ ...f, has_pets: v }))} />
               </div>
+
+              {form.has_pets && (
+                <div className="mt-3 rounded-xl bg-accent/50 p-3 space-y-3">
+                  <div className="space-y-1.5">
+                    <Label>{t('pet_type')}</Label>
+                    <Select value={form.pet_type} onValueChange={v => setForm(f => ({ ...f, pet_type: v }))}>
+                      <SelectTrigger><SelectValue placeholder={t('select')} /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="dog">{t('dog')}</SelectItem>
+                        <SelectItem value="cat">{t('cat')}</SelectItem>
+                        <SelectItem value="bird">{t('bird')}</SelectItem>
+                        <SelectItem value="other">{t('other')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label className="cursor-pointer">{t('caged_or_free')}</Label>
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className={!form.pet_caged ? 'text-primary font-medium' : ''}>{t('pet_free')}</span>
+                      <Switch checked={form.pet_caged} onCheckedChange={v => setForm(f => ({ ...f, pet_caged: v }))} />
+                      <span className={form.pet_caged ? 'text-primary font-medium' : ''}>{t('pet_caged')}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* For someone else */}
