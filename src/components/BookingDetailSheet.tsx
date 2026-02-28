@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import UserProfileCard from '@/components/UserProfileCard';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -86,12 +87,33 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [loadingApplicants, setLoadingApplicants] = useState(false);
   const [accepting, setAccepting] = useState<string | null>(null);
+  const [customerProfile, setCustomerProfile] = useState<{ first_name: string; last_name: string; avatar_url: string | null; phone: string | null } | null>(null);
 
   const isCustomerOwner = role === 'customer' && booking?.customer_id === user?.id;
+  const isProvider = role === 'provider';
   const showApplicants = isCustomerOwner && booking && ['posted', 'applied'].includes(booking.status);
+  const isAcceptedOrPast = booking ? ['accepted', 'in_progress', 'completed'].includes(booking.status) : false;
 
   useEffect(() => {
-    if (!open || !booking || !showApplicants) {
+    if (!open || !booking) {
+      setCustomerProfile(null);
+      return;
+    }
+
+    // Fetch customer profile for provider view
+    if (isProvider && booking.customer_id) {
+      const fetchCustomerProfile = async () => {
+        const { data } = await supabase
+          .from('profiles')
+          .select('first_name, last_name, avatar_url, phone')
+          .eq('user_id', booking.customer_id!)
+          .single();
+        setCustomerProfile(data || null);
+      };
+      fetchCustomerProfile();
+    }
+
+    if (!showApplicants) {
       setApplicants([]);
       return;
     }
@@ -123,7 +145,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
       setLoadingApplicants(false);
     };
     fetchApplicants();
-  }, [open, booking?.id, showApplicants]);
+  }, [open, booking?.id, booking?.customer_id, showApplicants, isProvider]);
 
   if (!booking) return null;
 
@@ -192,6 +214,22 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
               €{Number(booking.total_price).toFixed(2)}
             </p>
           </div>
+
+          {/* Customer Profile for Provider */}
+          {isProvider && customerProfile && (
+            <div className="mb-5">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                {language === 'pt' ? 'Cliente' : 'Customer'}
+              </p>
+              <UserProfileCard
+                firstName={customerProfile.first_name}
+                lastName={customerProfile.last_name}
+                avatarUrl={customerProfile.avatar_url}
+                phone={customerProfile.phone}
+                isRevealed={isAcceptedOrPast}
+              />
+            </div>
+          )}
 
           {/* Details grid */}
           <div className="space-y-4 pb-4">
