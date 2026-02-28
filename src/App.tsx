@@ -34,6 +34,7 @@ import ProviderWallet from "./pages/provider/ProviderWallet";
 import ProviderProfile from "./pages/provider/ProviderProfile";
 import ProviderSettings from "./pages/provider/ProviderSettings";
 import ProviderPublicProfile from "./pages/provider/ProviderPublicProfile";
+import ProviderChat from "./pages/provider/ProviderChat";
 
 // Admin
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -81,6 +82,7 @@ const App = () => (
               <Route path="/provider/bookings" element={<ProtectedRoute allowedRoles={['provider']}><ProviderBookings /></ProtectedRoute>} />
               <Route path="/provider/wallet" element={<ProtectedRoute allowedRoles={['provider']}><ProviderWallet /></ProtectedRoute>} />
               <Route path="/provider/profile" element={<ProtectedRoute allowedRoles={['provider']}><ProviderProfile /></ProtectedRoute>} />
+              <Route path="/provider/chat" element={<ProtectedRoute allowedRoles={['provider']}><ProviderChat /></ProtectedRoute>} />
               <Route path="/provider/settings" element={<ProtectedRoute allowedRoles={['provider']}><ProviderSettings /></ProtectedRoute>} />
 
               {/* Admin routes */}
