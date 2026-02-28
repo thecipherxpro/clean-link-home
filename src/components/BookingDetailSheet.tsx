@@ -470,11 +470,11 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
           {/* Reference */}
           <SectionBlock label={language === 'pt' ? 'Referência' : 'Reference'}>
             <div className="space-y-3">
-              <DetailRow icon={Hash} label={language === 'pt' ? 'Referência' : 'Booking ID'} value={booking.id.slice(0, 8).toUpperCase()} muted />
+              <DetailRow icon={Hash} label={language === 'pt' ? 'Referência' : 'Booking ID'} value={currentBooking.id.slice(0, 8).toUpperCase()} muted />
               <DetailRow
                 icon={CalendarClock}
                 label={language === 'pt' ? 'Criado em' : 'Created'}
-                value={format(parseISO(booking.created_at), "MMM d, yyyy 'at' HH:mm", { locale: language === 'pt' ? ptLocale : undefined })}
+                value={format(parseISO(currentBooking.created_at), "MMM d, yyyy 'at' HH:mm", { locale: language === 'pt' ? ptLocale : undefined })}
                 muted
               />
             </div>
@@ -482,6 +482,14 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
         </MobileSheetBody>
       </MobileSheetContent>
     </MobileSheet>
+
+    {/* Extra Time Approval Sheet for Customer */}
+    <ExtraTimeApprovalSheet
+      open={extraTimeSheetOpen}
+      onOpenChange={setExtraTimeSheetOpen}
+      request={extraTimeRequest}
+    />
+  </>
   );
 };
 
