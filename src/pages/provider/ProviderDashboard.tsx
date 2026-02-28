@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
-import { Briefcase, DollarSign, Calendar, Clock, MapPin, MessageCircle, Wallet, User, Settings } from 'lucide-react';
+import { Briefcase, DollarSign, Calendar, Clock, MapPin, MessageCircle, Wallet } from 'lucide-react';
 import { format } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -22,8 +22,6 @@ const quickAccessItems = [
   { icon: Briefcase, labelKey: 'jobs' as const, path: '/provider/jobs', color: 'hsl(var(--chart-2))' },
   { icon: Calendar, labelKey: 'bookings' as const, path: '/provider/bookings', color: 'hsl(var(--chart-3))' },
   { icon: Wallet, labelKey: 'wallet' as const, path: '/provider/wallet', color: 'hsl(var(--chart-1))' },
-  { icon: User, labelKey: 'profile' as const, path: '/provider/profile', color: 'hsl(var(--success))' },
-  { icon: Settings, labelKey: 'settings' as const, path: '/provider/settings', color: 'hsl(var(--warning))' },
 ];
 
 const ProviderDashboard = () => {

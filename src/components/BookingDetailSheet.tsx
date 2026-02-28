@@ -109,6 +109,8 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [loadingApplicants, setLoadingApplicants] = useState(false);
   const [accepting, setAccepting] = useState<string | null>(null);
+  const [rejecting, setRejecting] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState(false);
   const [customerProfile, setCustomerProfile] = useState<{ first_name: string; last_name: string; avatar_url: string | null; phone: string | null } | null>(null);
   const [liveBooking, setLiveBooking] = useState(booking);
   const [extraTimeRequest, setExtraTimeRequest] = useState<any>(null);
@@ -251,6 +253,40 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     setAccepting(null);
     onOpenChange(false);
     onBookingUpdated?.();
+  };
+
+  const handleReject = async (applicationId: string) => {
+    setRejecting(applicationId);
+    const { error } = await supabase
+      .from('job_applications')
+      .update({ status: 'rejected' })
+      .eq('id', applicationId);
+
+    if (error) {
+      toast({ title: language === 'pt' ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: language === 'pt' ? 'Candidato rejeitado' : 'Applicant rejected' });
+      setApplicants(prev => prev.filter(a => a.id !== applicationId));
+    }
+    setRejecting(null);
+  };
+
+  const handleCancel = async () => {
+    if (!currentBooking) return;
+    setCancelling(true);
+    const { error } = await supabase
+      .from('bookings')
+      .update({ status: 'cancelled' })
+      .eq('id', currentBooking.id);
+
+    if (error) {
+      toast({ title: language === 'pt' ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
+    } else {
+      toast({ title: language === 'pt' ? 'Reserva cancelada' : 'Booking cancelled' });
+      onOpenChange(false);
+      onBookingUpdated?.();
+    }
+    setCancelling(false);
   };
 
   return (
@@ -440,25 +476,48 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                           <Button
                             size="sm"
                             variant="outline"
-                            className="flex-1 rounded-lg gap-1"
+                            className="rounded-lg gap-1"
                             onClick={() => navigate(`/provider-profile/${app.provider_id}`)}
                           >
                             <User className="h-3.5 w-3.5" />
-                            {language === 'pt' ? 'Ver Perfil' : 'View Profile'}
+                            {language === 'pt' ? 'Perfil' : 'Profile'}
                           </Button>
-                          <Button
-                            size="sm"
-                            className="flex-1 rounded-lg gap-1"
-                            disabled={accepting !== null}
-                            onClick={() => handleAccept(app.id, app.provider_id)}
-                          >
-                            {accepting === app.id ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <CheckCircle className="h-3.5 w-3.5" />
-                            )}
-                            {language === 'pt' ? 'Aceitar' : 'Accept'}
-                          </Button>
+                          {app.status === 'pending' && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="rounded-lg gap-1 text-destructive border-destructive/30 hover:bg-destructive/10"
+                                disabled={rejecting !== null || accepting !== null}
+                                onClick={() => handleReject(app.id)}
+                              >
+                                {rejecting === app.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <XCircle className="h-3.5 w-3.5" />
+                                )}
+                                {language === 'pt' ? 'Rejeitar' : 'Reject'}
+                              </Button>
+                              <Button
+                                size="sm"
+                                className="flex-1 rounded-lg gap-1"
+                                disabled={accepting !== null || rejecting !== null}
+                                onClick={() => handleAccept(app.id, app.provider_id)}
+                              >
+                                {accepting === app.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <CheckCircle className="h-3.5 w-3.5" />
+                                )}
+                                {language === 'pt' ? 'Aceitar' : 'Accept'}
+                              </Button>
+                            </>
+                          )}
+                          {app.status === 'rejected' && (
+                            <Badge variant="secondary" className="bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
+                              {language === 'pt' ? 'Rejeitado' : 'Rejected'}
+                            </Badge>
+                          )}
                         </div>
                       </div>
                     );
@@ -466,6 +525,21 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                 </div>
               )}
             </SectionBlock>
+          )}
+
+          {/* Cancel button for customer on cancellable bookings */}
+          {isCustomerOwner && ['posted', 'applied', 'accepted'].includes(currentBooking.status) && (
+            <div className="mb-5">
+              <Button
+                variant="outline"
+                className="w-full rounded-xl gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 h-12"
+                disabled={cancelling}
+                onClick={handleCancel}
+              >
+                {cancelling ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
+                {language === 'pt' ? 'Cancelar Reserva' : 'Cancel Booking'}
+              </Button>
+            </div>
           )}
 
           {/* Reference */}
