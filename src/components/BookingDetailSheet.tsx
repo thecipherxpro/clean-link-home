@@ -87,9 +87,12 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [loadingApplicants, setLoadingApplicants] = useState(false);
   const [accepting, setAccepting] = useState<string | null>(null);
+  const [customerProfile, setCustomerProfile] = useState<{ first_name: string; last_name: string; avatar_url: string | null; phone: string | null } | null>(null);
 
   const isCustomerOwner = role === 'customer' && booking?.customer_id === user?.id;
+  const isProvider = role === 'provider';
   const showApplicants = isCustomerOwner && booking && ['posted', 'applied'].includes(booking.status);
+  const isAcceptedOrPast = booking ? ['accepted', 'in_progress', 'completed'].includes(booking.status) : false;
 
   useEffect(() => {
     if (!open || !booking || !showApplicants) {
