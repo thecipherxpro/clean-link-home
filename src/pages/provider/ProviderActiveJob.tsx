@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,9 +11,11 @@ import UserProfileCard from '@/components/UserProfileCard';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Navigation, Phone, Camera, Clock, Play, CheckCircle,
-  MapPin, Package, Calendar, Timer, AlertCircle,
+  MapPin, Package, Calendar, Timer, AlertCircle, Home, FileText, ListChecks,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
