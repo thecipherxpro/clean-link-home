@@ -30,6 +30,14 @@ const ProviderPublicProfile = () => {
   const { language } = useLanguage();
   const { userId } = useParams();
   const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
   const [profile, setProfile] = useState<ProviderProfileData | null>(null);
   const [loading, setLoading] = useState(true);
 
