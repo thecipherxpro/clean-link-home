@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Calendar, MapPin, Clock, Sparkles, Package, ChevronRight } from 'lucide-react';
 import { format, parseISO, isAfter, isBefore } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Booking = Tables<'bookings'>;
