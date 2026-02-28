@@ -157,7 +157,7 @@ const ProviderActiveJob = () => {
     setUpdating(true);
     const { error } = await supabase
       .from('bookings')
-      .update({ status: newStatus, ...extra })
+      .update({ status: newStatus as any, ...extra })
       .eq('id', bookingId);
     setUpdating(false);
     if (error) {
