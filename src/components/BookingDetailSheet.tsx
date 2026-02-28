@@ -66,6 +66,7 @@ interface BookingDetailSheetProps {
   booking: BookingData | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onBookingUpdated?: () => void;
 }
 
 const statusConfig: Record<string, { color: string; label_en: string; label_pt: string }> = {
