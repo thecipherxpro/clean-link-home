@@ -71,7 +71,7 @@ const AdminPricing = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-foreground mb-6">{t('pricing')}</h1>
+      
 
       {loading ? (
         <div className="space-y-3">

@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, CalendarPlus, Calendar, MessageCircle, User, LayoutDashboard, Briefcase, Wallet } from 'lucide-react';
+import { Home, CalendarPlus, Calendar, MessageCircle, User, LayoutDashboard, Briefcase, Wallet, Users, Tag, BarChart3 } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -26,7 +26,15 @@ const BottomNav = () => {
     { icon: User, label: t('profile'), path: '/provider/profile' },
   ];
 
-  const items = role === 'provider' ? providerItems : customerItems;
+  const adminItems = [
+    { icon: LayoutDashboard, label: t('dashboard'), path: '/admin' },
+    { icon: Users, label: t('users'), path: '/admin/users' },
+    { icon: Tag, label: t('pricing'), path: '/admin/pricing' },
+    { icon: Calendar, label: t('bookings'), path: '/admin/bookings' },
+    { icon: BarChart3, label: t('analytics'), path: '/admin/analytics' },
+  ];
+
+  const items = role === 'admin' ? adminItems : role === 'provider' ? providerItems : customerItems;
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-lg safe-bottom">
