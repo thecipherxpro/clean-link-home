@@ -24,7 +24,7 @@ const ProviderProfile = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <PortalHeader title={t('profile')} showBack />
+      <PortalHeader title={t('profile')} />
       <div className="px-5 pt-2">
         {/* Avatar & name */}
         <div className="flex flex-col items-center mb-6">

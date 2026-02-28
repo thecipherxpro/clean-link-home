@@ -117,7 +117,7 @@ const ProviderJobs = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <PortalHeader title={t('job_market')} showBack />
+      <PortalHeader title={t('job_market')} />
       <div className="px-5 pt-2">
         {loading ? (
           <div className="space-y-3">

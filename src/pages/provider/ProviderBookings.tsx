@@ -90,7 +90,7 @@ const ProviderBookings = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <PortalHeader title={t('bookings')} showBack />
+      <PortalHeader title={t('bookings')} />
 
       <div className="px-4 pt-3" {...swipeHandlers}>
         <div className="flex rounded-2xl bg-muted p-1 gap-1 mb-5">

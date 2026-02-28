@@ -41,7 +41,7 @@ const BottomNav = () => {
       <div className="mx-auto flex max-w-md items-center justify-around px-2 py-1">
         {items.map((item) => {
           const isActive = location.pathname === item.path || 
-            (item.path !== '/customer' && item.path !== '/provider' && location.pathname.startsWith(item.path));
+            (item.path !== '/customer' && item.path !== '/provider' && item.path !== '/admin' && location.pathname.startsWith(item.path));
           return (
             <button
               key={item.path}
