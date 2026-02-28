@@ -22,9 +22,17 @@ import type { Tables } from '@/integrations/supabase/types';
 
 type Booking = Tables<'bookings'>;
 
+interface CustomerProfile {
+  first_name: string;
+  last_name: string;
+  avatar_url: string | null;
+  phone?: string | null;
+}
+
 interface JobWithDetails extends Booking {
-  addresses?: { label: string; street: string; city: string; property_type: string; num_bedrooms: number; has_pets: boolean } | null;
+  addresses?: { label: string; street: string; city: string; postal_code?: string; property_type: string; num_bedrooms: number; has_pets: boolean; instructions?: string | null } | null;
   packages?: { name_en: string; name_pt: string; base_time_minutes: number } | null;
+  customer_profile?: CustomerProfile | null;
 }
 
 const ProviderJobs = () => {
@@ -45,7 +53,7 @@ const ProviderJobs = () => {
     if (!user) return;
     const { data } = await supabase
       .from('bookings')
-      .select('*, addresses(label, street, city, property_type, num_bedrooms, has_pets), packages(name_en, name_pt, base_time_minutes)')
+      .select('*, addresses(label, street, city, postal_code, property_type, num_bedrooms, has_pets, instructions), packages(name_en, name_pt, base_time_minutes)')
       .eq('status', 'posted')
       .order('created_at', { ascending: false });
 
@@ -84,8 +92,20 @@ const ProviderJobs = () => {
     }
   };
 
-  const openJobDetail = (job: JobWithDetails) => {
-    setSelectedJob(job);
+  const openJobDetail = async (job: JobWithDetails) => {
+    // Fetch customer profile for this booking
+    const { data: profileData } = await supabase
+      .from('profiles')
+      .select('first_name, last_name, avatar_url, phone')
+      .eq('user_id', job.customer_id)
+      .single();
+
+    const enrichedJob: JobWithDetails = {
+      ...job,
+      customer_profile: profileData || null,
+    };
+
+    setSelectedJob(enrichedJob);
     setDetailOpen(true);
   };
 
@@ -93,17 +113,6 @@ const ProviderJobs = () => {
     setDetailOpen(false);
     setMessage('');
     setTimeout(() => setApplySheetOpen(true), 300);
-  };
-
-  const formatTime = (mins: number) => {
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return h > 0 ? `${h}${t('hours')}${m > 0 ? ` ${m}${t('minutes')}` : ''}` : `${m}${t('minutes')}`;
-  };
-
-  const getBedroomLabel = (num: number) => {
-    if (num === 0) return t('bachelor');
-    return `${num} ${t('beds')}`;
   };
 
   return (
@@ -121,63 +130,17 @@ const ProviderJobs = () => {
           </div>
         ) : (
           <div className="space-y-3">
-            {jobs.map(job => {
-              const pkgName = job.packages ? (language === 'pt' ? job.packages.name_pt : job.packages.name_en) : '';
-              const applied = appliedIds.has(job.id);
-              return (
-                <button
-                  key={job.id}
-                  onClick={() => openJobDetail(job)}
-                  className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
-                >
-                  <div className="flex items-start justify-between mb-2">
-                    <div>
-                      <p className="font-semibold text-foreground">{pkgName}</p>
-                      {job.addresses && (
-                        <p className="text-sm text-muted-foreground flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5" /> {job.addresses.city}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-lg font-bold text-primary">€{Number(job.total_price).toFixed(2)}</p>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
-                    </div>
-                  </div>
-
-                  {job.addresses && (
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
-                      {job.addresses.property_type === 'house' ? <Home className="h-3.5 w-3.5" /> : <Building2 className="h-3.5 w-3.5" />}
-                      <span>{t(job.addresses.property_type as any)}</span>
-                      <span>·</span>
-                      <span>{getBedroomLabel(job.addresses.num_bedrooms)}</span>
-                      {job.addresses.has_pets && <PawPrint className="h-3.5 w-3.5 text-amber-500" />}
-                    </div>
-                  )}
-
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                    <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {job.scheduled_date}</span>
-                    <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {job.scheduled_time}</span>
-                  </div>
-
-                  {applied && (
-                    <Badge variant="secondary" className="mt-2 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                      {t('status_applied')}
-                    </Badge>
-                  )}
-                </button>
-              );
-            })}
+            {jobs.map(job => <JobCard key={job.id} job={job} language={language} t={t} applied={appliedIds.has(job.id)} onTap={() => openJobDetail(job)} />)}
           </div>
         )}
       </div>
 
-      {/* Job Detail Bottom Sheet */}
       <JobDetailSheet
         job={selectedJob}
         open={detailOpen}
         onOpenChange={setDetailOpen}
         applied={selectedJob ? appliedIds.has(selectedJob.id) : false}
+        isAccepted={false}
         onApply={openApplySheet}
       />
 
@@ -209,6 +172,66 @@ const ProviderJobs = () => {
 
       <BottomNav />
     </div>
+  );
+};
+
+/* ── Extracted Job Card ── */
+interface JobCardProps {
+  job: JobWithDetails;
+  language: string;
+  t: (key: any) => string;
+  applied: boolean;
+  onTap: () => void;
+}
+
+const getBedroomLabel = (num: number, t: (key: any) => string) => {
+  if (num === 0) return t('bachelor');
+  return `${num} ${t('beds')}`;
+};
+
+const JobCard = ({ job, language, t, applied, onTap }: JobCardProps) => {
+  const pkgName = job.packages ? (language === 'pt' ? job.packages.name_pt : job.packages.name_en) : '';
+  return (
+    <button
+      onClick={onTap}
+      className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
+    >
+      <div className="flex items-start justify-between mb-2">
+        <div>
+          <p className="font-semibold text-foreground">{pkgName}</p>
+          {job.addresses && (
+            <p className="text-sm text-muted-foreground flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5" /> {job.addresses.city}
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <p className="text-lg font-bold text-primary">€{Number(job.total_price).toFixed(2)}</p>
+          <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
+        </div>
+      </div>
+
+      {job.addresses && (
+        <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
+          {job.addresses.property_type === 'house' ? <Home className="h-3.5 w-3.5" /> : <Building2 className="h-3.5 w-3.5" />}
+          <span>{t(job.addresses.property_type as any)}</span>
+          <span>·</span>
+          <span>{getBedroomLabel(job.addresses.num_bedrooms, t)}</span>
+          {job.addresses.has_pets && <PawPrint className="h-3.5 w-3.5 text-amber-500" />}
+        </div>
+      )}
+
+      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+        <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {job.scheduled_date}</span>
+        <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {job.scheduled_time}</span>
+      </div>
+
+      {applied && (
+        <Badge variant="secondary" className="mt-2 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+          {t('status_applied')}
+        </Badge>
+      )}
+    </button>
   );
 };
 
