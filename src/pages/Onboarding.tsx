@@ -52,7 +52,7 @@ const Onboarding = () => {
     instructions: '',
   });
 
-  const canProceedStep1 = phone.trim().length >= 5 && gender;
+  const canProceedStep1 = firstName.trim().length >= 1 && lastName.trim().length >= 1 && phone.trim().length >= 5 && gender;
   const canProceedStep2 = address.street.trim() && address.city.trim() && address.postal_code.trim();
 
   const handleComplete = async () => {
