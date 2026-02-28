@@ -271,7 +271,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
           {/* Price highlight */}
           <div className="mb-5 rounded-2xl bg-primary/5 p-4 text-center">
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Total</p>
-            <p className="text-3xl font-extrabold text-primary">€{Number(booking.total_price).toFixed(2)}</p>
+            <p className="text-3xl font-extrabold text-primary">€{Number(currentBooking.total_price).toFixed(2)}</p>
           </div>
 
           {/* Customer Profile for Provider */}
