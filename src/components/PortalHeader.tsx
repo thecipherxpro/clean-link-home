@@ -35,15 +35,15 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
     }
   };
 
-  const isHome = location.pathname === '/customer' || location.pathname === '/provider';
+  const isHome = location.pathname === '/customer' || location.pathname === '/provider' || location.pathname === '/admin';
 
-  const profilePath = role === 'provider' ? '/provider/profile' : '/customer/profile';
-  const settingsPath = role === 'provider' ? '/provider/settings' : '/customer/settings';
+  const profilePath = role === 'admin' ? '/admin' : role === 'provider' ? '/provider/profile' : '/customer/profile';
+  const settingsPath = role === 'admin' ? '/admin' : role === 'provider' ? '/provider/settings' : '/customer/settings';
   const addressesPath = role === 'customer' ? '/customer/addresses' : null;
 
   const menuItems = [
-    { icon: User, label: t('profile'), path: profilePath },
-    { icon: Settings, label: t('settings'), path: settingsPath },
+    ...(role !== 'admin' ? [{ icon: User, label: t('profile'), path: profilePath }] : []),
+    ...(role !== 'admin' ? [{ icon: Settings, label: t('settings'), path: settingsPath }] : []),
     ...(addressesPath ? [{ icon: MapPin, label: t('my_addresses'), path: addressesPath }] : []),
   ];
 
