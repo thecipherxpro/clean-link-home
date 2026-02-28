@@ -14,7 +14,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import {
   Calendar, Clock, MapPin, Package, FileText, Timer,
   Home, Building2, PawPrint, BedDouble, Send, CheckCircle,
-  Lock, Hash, CalendarClock,
+  Lock, Hash, CalendarClock, Navigation,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
