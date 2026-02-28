@@ -130,6 +130,28 @@ const Onboarding = () => {
               <p className="text-sm text-muted-foreground mt-1">{t('personal_details_desc')}</p>
             </div>
 
+            {/* First Name */}
+            <div className="space-y-1.5">
+              <Label>{t('first_name')} *</Label>
+              <Input
+                value={firstName}
+                onChange={e => setFirstName(e.target.value)}
+                placeholder={t('first_name')}
+                maxLength={50}
+              />
+            </div>
+
+            {/* Last Name */}
+            <div className="space-y-1.5">
+              <Label>{t('last_name')} *</Label>
+              <Input
+                value={lastName}
+                onChange={e => setLastName(e.target.value)}
+                placeholder={t('last_name')}
+                maxLength={50}
+              />
+            </div>
+
             <div className="space-y-1.5">
               <Label>{t('phone')} *</Label>
               <div className="relative">
