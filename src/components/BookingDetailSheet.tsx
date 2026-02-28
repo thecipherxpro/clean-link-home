@@ -78,7 +78,7 @@ const statusConfig: Record<string, { color: string; label_en: string; label_pt: 
   cancelled: { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300', label_en: 'Cancelled', label_pt: 'Cancelado' },
 };
 
-const BookingDetailSheet = ({ booking, open, onOpenChange }: BookingDetailSheetProps) => {
+const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: BookingDetailSheetProps) => {
   const { language } = useLanguage();
   const { user, role } = useAuth();
   const { toast } = useToast();
