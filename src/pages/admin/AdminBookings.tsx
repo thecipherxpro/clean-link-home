@@ -51,8 +51,7 @@ const AdminBookings = () => {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-foreground">{t('bookings')}</h1>
+      <div className="flex items-center justify-between mb-4">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-40 rounded-xl">
             <SelectValue />

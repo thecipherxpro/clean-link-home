@@ -45,7 +45,7 @@ const AdminAnalytics = () => {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-foreground mb-6">{t('analytics')}</h1>
+      
 
       {loading ? (
         <div className="space-y-6">
