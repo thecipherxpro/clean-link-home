@@ -41,7 +41,7 @@ const Home = () => {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
       >
-        <canvas ref={canvasRef} width={400} height={400} className="w-full h-auto max-h-[45vh]" />
+        <canvas ref={canvasRef} width={600} height={600} className="w-full h-auto max-h-[55vh]" />
       </motion.div>
 
       {/* Text + CTA */}
