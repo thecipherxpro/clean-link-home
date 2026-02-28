@@ -1,17 +1,49 @@
+import { useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import UserAvatar from '@/components/UserAvatar';
-import { Settings, MapPin, Mail, Phone, Globe } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Settings, MapPin, Mail, Phone, Globe, Camera } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
 
 const CustomerProfile = () => {
-  const { profile, user } = useAuth();
+  const { profile, user, refreshProfile } = useAuth();
   const { t, language } = useLanguage();
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || '');
 
   const countryLabel = profile?.country === 'PT' ? (language === 'pt' ? 'Portugal' : 'Portugal') : profile?.country === 'CA' ? (language === 'pt' ? 'Canadá' : 'Canada') : null;
+
+  const initials = `${(profile?.first_name?.[0] || '').toUpperCase()}${(profile?.last_name?.[0] || '').toUpperCase()}` || '?';
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    setUploading(true);
+    const ext = file.name.split('.').pop();
+    const path = `${user.id}/avatar.${ext}`;
+    const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
+    if (error) {
+      toast({ title: t('error'), description: error.message, variant: 'destructive' });
+      setUploading(false);
+      return;
+    }
+    const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path);
+    const newUrl = `${publicUrl}?t=${Date.now()}`;
+    setAvatarUrl(newUrl);
+
+    await supabase.from('profiles').update({ avatar_url: newUrl }).eq('user_id', user.id);
+    await refreshProfile();
+    setUploading(false);
+    toast({ title: t('success') });
+  };
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -19,7 +51,25 @@ const CustomerProfile = () => {
       <div className="px-5 pt-2">
         {/* Avatar & name */}
         <div className="flex flex-col items-center mb-6">
-          <UserAvatar firstName={profile?.first_name} lastName={profile?.last_name} avatarUrl={profile?.avatar_url} size="lg" className="mb-3" />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="relative group mb-3"
+            disabled={uploading}
+          >
+            <Avatar className="h-24 w-24 border-4 border-primary/20">
+              <AvatarImage src={avatarUrl} />
+              <AvatarFallback className="bg-primary/10 text-primary font-bold text-2xl">{initials}</AvatarFallback>
+            </Avatar>
+            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
+              <Camera className="h-6 w-6 text-white" />
+            </div>
+          </button>
+          <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
+          <p className="text-xs text-muted-foreground mb-1">
+            {uploading
+              ? (language === 'pt' ? 'A carregar...' : 'Uploading...')
+              : (language === 'pt' ? 'Toque para alterar foto' : 'Tap to change photo')}
+          </p>
           <h2 className="text-xl font-bold text-foreground">{profile?.first_name} {profile?.last_name}</h2>
           <p className="text-sm text-muted-foreground">{t('customer')}</p>
         </div>
