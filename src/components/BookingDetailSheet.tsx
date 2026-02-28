@@ -16,14 +16,31 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Calendar, Clock, MapPin, Package, FileText, Hash, Timer, User, CheckCircle, XCircle, Loader2 } from 'lucide-react';
+import {
+  Calendar, Clock, MapPin, Package, FileText, Hash, Timer, User,
+  CheckCircle, XCircle, Loader2, Home, Building2, BedDouble, PawPrint,
+  Navigation, Lock, CalendarClock,
+} from 'lucide-react';
 import { format, parseISO } from 'date-fns';
+import { pt as ptLocale } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 
 interface BookingAddress {
   label: string;
   street: string;
   city: string;
+  postal_code?: string;
+  state_province?: string | null;
+  country?: string | null;
+  property_type?: string;
+  num_bedrooms?: number;
+  has_pets?: boolean;
+  pet_type?: string | null;
+  pet_caged?: boolean | null;
+  instructions?: string | null;
+  contact_name?: string | null;
+  contact_phone?: string | null;
+  is_self?: boolean;
 }
 
 interface BookingPackage {
@@ -100,7 +117,6 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
       return;
     }
 
-    // Fetch customer profile for provider view
     if (isProvider && booking.customer_id) {
       const fetchCustomerProfile = async () => {
         const { data } = await supabase
@@ -156,10 +172,19 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const addr = booking.addresses;
   const extras = Array.isArray(booking.extras) ? booking.extras : [];
 
+  const formatDuration = (mins: number) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h > 0 ? `${h}h ${m > 0 ? `${m}m` : ''}` : `${m}m`;
+  };
+
+  const getBedroomLabel = (num: number) => {
+    if (num === 0) return language === 'pt' ? 'Estúdio / T0' : 'Bachelor / Studio';
+    return `${num} ${language === 'pt' ? 'quartos' : 'beds'}`;
+  };
+
   const handleAccept = async (applicationId: string, providerId: string) => {
     setAccepting(applicationId);
-
-    // Accept this application
     const { error: appErr } = await supabase
       .from('job_applications')
       .update({ status: 'accepted' })
@@ -171,14 +196,12 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
       return;
     }
 
-    // Reject others
     await supabase
       .from('job_applications')
       .update({ status: 'rejected' })
       .eq('booking_id', booking.id)
       .neq('id', applicationId);
 
-    // Update booking
     await supabase
       .from('bookings')
       .update({ provider_id: providerId, status: 'accepted' })
@@ -207,20 +230,13 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
         <MobileSheetBody>
           {/* Price highlight */}
           <div className="mb-5 rounded-2xl bg-primary/5 p-4 text-center">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
-              {language === 'pt' ? 'Total' : 'Total'}
-            </p>
-            <p className="text-3xl font-extrabold text-primary">
-              €{Number(booking.total_price).toFixed(2)}
-            </p>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Total</p>
+            <p className="text-3xl font-extrabold text-primary">€{Number(booking.total_price).toFixed(2)}</p>
           </div>
 
           {/* Customer Profile for Provider */}
           {isProvider && customerProfile && (
-            <div className="mb-5">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                {language === 'pt' ? 'Cliente' : 'Customer'}
-              </p>
+            <SectionBlock label={language === 'pt' ? 'Cliente' : 'Customer'}>
               <UserProfileCard
                 firstName={customerProfile.first_name}
                 lastName={customerProfile.last_name}
@@ -228,41 +244,97 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                 phone={customerProfile.phone}
                 isRevealed={isAcceptedOrPast}
               />
-            </div>
+            </SectionBlock>
           )}
 
-          {/* Details grid */}
-          <div className="space-y-4 pb-4">
-            {pkgName && (
-              <DetailRow icon={Package} label={language === 'pt' ? 'Pacote' : 'Package'} value={pkgName} />
-            )}
-            <DetailRow
-              icon={Calendar}
-              label={language === 'pt' ? 'Data' : 'Date'}
-              value={format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy')}
-            />
-            <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={booking.scheduled_time} />
-            <DetailRow
-              icon={Timer}
-              label={language === 'pt' ? 'Duração' : 'Duration'}
-              value={`${Math.floor(booking.total_time_minutes / 60)}h ${booking.total_time_minutes % 60}m`}
-            />
-            {addr && (
-              <DetailRow
-                icon={MapPin}
-                label={language === 'pt' ? 'Endereço' : 'Address'}
-                value={`${addr.label} — ${addr.street}, ${addr.city}`}
-              />
-            )}
+          {/* Property Section with Map */}
+          {addr && (
+            <SectionBlock label={language === 'pt' ? 'Propriedade' : 'Property'}>
+              <div className="space-y-3">
+                <AddressMap street={addr.street} city={addr.city} postalCode={addr.postal_code} />
 
-            {extras.length > 0 && (
-              <>
-                <Separator className="my-2" />
+                <DetailRow
+                  icon={MapPin}
+                  label={language === 'pt' ? 'Endereço' : 'Address'}
+                  value={`${addr.street}, ${addr.city}${addr.postal_code ? `, ${addr.postal_code}` : ''}${addr.state_province ? `, ${addr.state_province}` : ''}${addr.country ? ` (${addr.country})` : ''}`}
+                />
+
+                {addr.property_type && (
+                  <DetailRow
+                    icon={addr.property_type === 'house' ? Home : Building2}
+                    label={language === 'pt' ? 'Tipo' : 'Type'}
+                    value={language === 'pt' ? (addr.property_type === 'house' ? 'Moradia' : 'Apartamento') : (addr.property_type === 'house' ? 'House' : 'Apartment')}
+                  />
+                )}
+
+                {addr.num_bedrooms != null && (
+                  <DetailRow icon={BedDouble} label={language === 'pt' ? 'Quartos' : 'Bedrooms'} value={getBedroomLabel(addr.num_bedrooms)} />
+                )}
+
+                {addr.has_pets && (
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/30">
+                      <PawPrint className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                        {language === 'pt' ? 'Animais' : 'Pets'}
+                      </p>
+                      <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
+                        {language === 'pt' ? 'Esta casa tem animais de estimação' : 'This home has pets'}
+                        {addr.pet_type && ` — ${addr.pet_type}`}
+                        {addr.pet_caged && (language === 'pt' ? ' (contido)' : ' (caged)')}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {addr.is_self === false && addr.contact_name && (
+                  <DetailRow icon={Navigation} label={language === 'pt' ? 'Contacto no local' : 'On-site Contact'} value={`${addr.contact_name}${addr.contact_phone ? ` · ${addr.contact_phone}` : ''}`} />
+                )}
+
+                {/* Instructions */}
+                <div className="flex items-start gap-3">
+                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-muted">
+                    {isAcceptedOrPast || isCustomerOwner ? <FileText className="h-4 w-4 text-primary" /> : <Lock className="h-4 w-4 text-muted-foreground/50" />}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                      {language === 'pt' ? 'Instruções' : 'Instructions'}
+                    </p>
+                    {(isAcceptedOrPast || isCustomerOwner) && addr.instructions ? (
+                      <p className="text-sm font-medium text-foreground">{addr.instructions}</p>
+                    ) : (isAcceptedOrPast || isCustomerOwner) && !addr.instructions ? (
+                      <p className="text-sm text-muted-foreground/50 italic">
+                        {language === 'pt' ? 'Sem instruções' : 'No instructions'}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-muted-foreground/50 italic">
+                        {language === 'pt' ? 'Visível após aceitação' : 'Visible after acceptance'}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </SectionBlock>
+          )}
+
+          {/* Booking Details */}
+          <SectionBlock label={language === 'pt' ? 'Detalhes da Reserva' : 'Booking Details'}>
+            <div className="space-y-3">
+              {pkgName && <DetailRow icon={Package} label={language === 'pt' ? 'Pacote' : 'Package'} value={pkgName} />}
+              <DetailRow
+                icon={Calendar}
+                label={language === 'pt' ? 'Data' : 'Date'}
+                value={format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy', { locale: language === 'pt' ? ptLocale : undefined })}
+              />
+              <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={booking.scheduled_time} />
+              <DetailRow icon={Timer} label={language === 'pt' ? 'Duração' : 'Duration'} value={formatDuration(booking.total_time_minutes)} />
+
+              {extras.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-                    {language === 'pt' ? 'Extras' : 'Extras'}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
+                  <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2 ml-11">Extras</p>
+                  <div className="flex flex-wrap gap-2 ml-11">
                     {extras.map((extra: any, i: number) => (
                       <Badge key={i} variant="outline" className="rounded-full text-xs font-medium px-3 py-1">
                         {typeof extra === 'string' ? extra : extra?.name || `Extra ${i + 1}`}
@@ -270,125 +342,113 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                     ))}
                   </div>
                 </div>
-              </>
-            )}
+              )}
 
-            {booking.notes && (
-              <>
-                <Separator className="my-2" />
-                <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={booking.notes} />
-              </>
-            )}
+              {booking.notes && <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={booking.notes} />}
+            </div>
+          </SectionBlock>
 
-            {/* Applicants section for customer */}
-            {showApplicants && (
-              <>
-                <Separator className="my-2" />
-                <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                    {language === 'pt' ? 'Candidatos' : 'Applicants'}
+          {/* Applicants section for customer */}
+          {showApplicants && (
+            <SectionBlock label={language === 'pt' ? 'Candidatos' : 'Applicants'}>
+              {loadingApplicants ? (
+                <div className="flex justify-center py-4">
+                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                </div>
+              ) : applicants.length === 0 ? (
+                <div className="rounded-xl bg-muted p-4 text-center">
+                  <User className="h-6 w-6 mx-auto mb-1 text-muted-foreground/40" />
+                  <p className="text-xs text-muted-foreground">
+                    {language === 'pt' ? 'Aguardando candidatos...' : 'Waiting for applicants...'}
                   </p>
-                  {loadingApplicants ? (
-                    <div className="flex justify-center py-4">
-                      <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                    </div>
-                  ) : applicants.length === 0 ? (
-                    <div className="rounded-xl bg-muted p-4 text-center">
-                      <User className="h-6 w-6 mx-auto mb-1 text-muted-foreground/40" />
-                      <p className="text-xs text-muted-foreground">
-                        {language === 'pt' ? 'Aguardando candidatos...' : 'Waiting for applicants...'}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {applicants.map(app => {
-                        const p = app.profile;
-                        const initials = p ? `${p.first_name[0] || ''}${p.last_name[0] || ''}`.toUpperCase() : '?';
-                        return (
-                          <div key={app.id} className="rounded-xl border border-border bg-card p-3">
-                            <div className="flex items-center gap-3 mb-2">
-                              <Avatar className="h-10 w-10">
-                                <AvatarImage src={p?.avatar_url || ''} />
-                                <AvatarFallback className="bg-primary/10 text-primary text-sm font-bold">{initials}</AvatarFallback>
-                              </Avatar>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-semibold text-foreground truncate">
-                                  {p ? `${p.first_name} ${p.last_name}` : 'Provider'}
-                                </p>
-                                <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                                  {p?.years_experience != null && <span>{p.years_experience}+ {language === 'pt' ? 'anos' : 'yrs'}</span>}
-                                  {p?.transport && <span>· {p.transport}</span>}
-                                  {p?.ok_with_pets && <span>· 🐾</span>}
-                                </div>
-                              </div>
-                            </div>
-                            {app.message && (
-                              <p className="text-xs text-muted-foreground mb-2 line-clamp-2">"{app.message}"</p>
-                            )}
-                            <div className="flex gap-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="flex-1 rounded-lg gap-1"
-                                onClick={() => navigate(`/provider-profile/${app.provider_id}`)}
-                              >
-                                <User className="h-3.5 w-3.5" />
-                                {language === 'pt' ? 'Ver Perfil' : 'View Profile'}
-                              </Button>
-                              <Button
-                                size="sm"
-                                className="flex-1 rounded-lg gap-1"
-                                disabled={accepting !== null}
-                                onClick={() => handleAccept(app.id, app.provider_id)}
-                              >
-                                {accepting === app.id ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  <CheckCircle className="h-3.5 w-3.5" />
-                                )}
-                                {language === 'pt' ? 'Aceitar' : 'Accept'}
-                              </Button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {applicants.map(app => {
+                    const p = app.profile;
+                    const initials = p ? `${p.first_name[0] || ''}${p.last_name[0] || ''}`.toUpperCase() : '?';
+                    return (
+                      <div key={app.id} className="rounded-xl border border-border bg-card p-3">
+                        <div className="flex items-center gap-3 mb-2">
+                          <Avatar className="h-10 w-10">
+                            <AvatarImage src={p?.avatar_url || ''} />
+                            <AvatarFallback className="bg-primary/10 text-primary text-sm font-bold">{initials}</AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-foreground truncate">
+                              {p ? `${p.first_name} ${p.last_name}` : 'Provider'}
+                            </p>
+                            <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                              {p?.years_experience != null && <span>{p.years_experience}+ {language === 'pt' ? 'anos' : 'yrs'}</span>}
+                              {p?.transport && <span>· {p.transport}</span>}
+                              {p?.ok_with_pets && <span>· 🐾</span>}
                             </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                        </div>
+                        {app.message && (
+                          <p className="text-xs text-muted-foreground mb-2 line-clamp-2">"{app.message}"</p>
+                        )}
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="flex-1 rounded-lg gap-1"
+                            onClick={() => navigate(`/provider-profile/${app.provider_id}`)}
+                          >
+                            <User className="h-3.5 w-3.5" />
+                            {language === 'pt' ? 'Ver Perfil' : 'View Profile'}
+                          </Button>
+                          <Button
+                            size="sm"
+                            className="flex-1 rounded-lg gap-1"
+                            disabled={accepting !== null}
+                            onClick={() => handleAccept(app.id, app.provider_id)}
+                          >
+                            {accepting === app.id ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <CheckCircle className="h-3.5 w-3.5" />
+                            )}
+                            {language === 'pt' ? 'Aceitar' : 'Accept'}
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              </>
-            )}
+              )}
+            </SectionBlock>
+          )}
 
-            <Separator className="my-2" />
-            <DetailRow
-              icon={Hash}
-              label={language === 'pt' ? 'Referência' : 'Reference'}
-              value={booking.id.slice(0, 8).toUpperCase()}
-              muted
-            />
-            <DetailRow
-              icon={Calendar}
-              label={language === 'pt' ? 'Criado em' : 'Created'}
-              value={format(parseISO(booking.created_at), 'MMM d, yyyy')}
-              muted
-            />
-          </div>
+          {/* Reference */}
+          <SectionBlock label={language === 'pt' ? 'Referência' : 'Reference'}>
+            <div className="space-y-3">
+              <DetailRow icon={Hash} label={language === 'pt' ? 'Referência' : 'Booking ID'} value={booking.id.slice(0, 8).toUpperCase()} muted />
+              <DetailRow
+                icon={CalendarClock}
+                label={language === 'pt' ? 'Criado em' : 'Created'}
+                value={format(parseISO(booking.created_at), "MMM d, yyyy 'at' HH:mm", { locale: language === 'pt' ? ptLocale : undefined })}
+                muted
+              />
+            </div>
+          </SectionBlock>
         </MobileSheetBody>
       </MobileSheetContent>
     </MobileSheet>
   );
 };
 
-const DetailRow = ({
-  icon: Icon,
-  label,
-  value,
-  muted,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: string;
-  muted?: boolean;
-}) => (
+/* ── Section wrapper ── */
+const SectionBlock = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className="mb-5">
+    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">{label}</p>
+    <Separator className="mb-3" />
+    {children}
+  </div>
+);
+
+/* ── Detail row ── */
+const DetailRow = ({ icon: Icon, label, value, muted }: { icon: React.ElementType; label: string; value: string; muted?: boolean }) => (
   <div className="flex items-start gap-3">
     <div className={cn('mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl', muted ? 'bg-muted' : 'bg-primary/10')}>
       <Icon className={cn('h-4 w-4', muted ? 'text-muted-foreground' : 'text-primary')} />
@@ -399,5 +459,27 @@ const DetailRow = ({
     </div>
   </div>
 );
+
+/* ── Address Map ── */
+const AddressMap = ({ street, city, postalCode }: { street: string; city: string; postalCode?: string }) => {
+  const query = encodeURIComponent(`${street}, ${city}${postalCode ? ` ${postalCode}` : ''}`);
+  const mapSrc = `https://www.google.com/maps?q=${query}&z=15&output=embed`;
+
+  return (
+    <div className="rounded-2xl overflow-hidden border border-border mb-1">
+      <div className="relative w-full h-[180px] bg-muted">
+        <iframe
+          title="Map"
+          width="100%"
+          height="100%"
+          style={{ border: 0 }}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          src={mapSrc}
+        />
+      </div>
+    </div>
+  );
+};
 
 export default BookingDetailSheet;
