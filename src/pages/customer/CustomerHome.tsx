@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import WelcomeBanner from '@/components/WelcomeBanner';
+import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +19,7 @@ interface BookingWithPkg extends Booking {
 
 const CustomerHome = () => {
   const { t, language } = useLanguage();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const navigate = useNavigate();
   const [upcoming, setUpcoming] = useState<BookingWithPkg[]>([]);
 
@@ -40,10 +40,10 @@ const CustomerHome = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <div className="px-5 pt-12">
-        <WelcomeBanner />
+      <PortalHeader title={`${t('welcome')}, ${profile?.first_name || ''}`} />
 
-        <div className="mt-6 space-y-4">
+      <div className="px-5 pt-2">
+        <div className="space-y-4">
           <button
             onClick={() => navigate('/customer/book')}
             className="flex w-full items-center gap-4 rounded-2xl border border-border bg-card p-5 text-left transition-colors hover:bg-accent"

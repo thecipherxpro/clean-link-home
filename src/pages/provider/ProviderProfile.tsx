@@ -1,25 +1,20 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
+import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
-import LanguageToggle from '@/components/LanguageToggle';
 import UserAvatar from '@/components/UserAvatar';
-import { Button } from '@/components/ui/button';
-import { Settings, LogOut } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const ProviderProfile = () => {
-  const { profile, signOut } = useAuth();
+  const { profile } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <div className="px-5 pt-12">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-foreground">{t('profile')}</h1>
-          <LanguageToggle />
-        </div>
-
+      <PortalHeader title={t('profile')} showBack />
+      <div className="px-5 pt-2">
         <div className="flex flex-col items-center mb-8">
           <UserAvatar firstName={profile?.first_name} lastName={profile?.last_name} avatarUrl={profile?.avatar_url} size="lg" className="mb-3" />
           <h2 className="text-xl font-bold text-foreground">{profile?.first_name} {profile?.last_name}</h2>
@@ -34,10 +29,6 @@ const ProviderProfile = () => {
             <Settings className="h-5 w-5 text-muted-foreground" />
             <span className="font-medium text-foreground">{t('settings')}</span>
           </button>
-          <Button variant="ghost" className="w-full justify-start gap-3 text-destructive hover:text-destructive" onClick={signOut}>
-            <LogOut className="h-5 w-5" />
-            {t('logout')}
-          </Button>
         </div>
       </div>
       <BottomNav />

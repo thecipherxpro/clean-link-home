@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -41,7 +42,6 @@ const ProviderJobs = () => {
 
     setJobs((data as JobWithDetails[]) || []);
 
-    // Check which ones this provider already applied to
     const { data: myApps } = await supabase
       .from('job_applications')
       .select('booking_id')
@@ -87,9 +87,8 @@ const ProviderJobs = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <div className="px-5 pt-12">
-        <h1 className="mb-6 text-2xl font-bold text-foreground">{t('job_market')}</h1>
-
+      <PortalHeader title={t('job_market')} showBack />
+      <div className="px-5 pt-2">
         {loading ? (
           <div className="space-y-3">
             {[1,2,3].map(i => <div key={i} className="h-32 rounded-2xl bg-muted animate-pulse" />)}
@@ -148,7 +147,6 @@ const ProviderJobs = () => {
         )}
       </div>
 
-      {/* Apply Dialog */}
       <Dialog open={applyDialogOpen} onOpenChange={setApplyDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

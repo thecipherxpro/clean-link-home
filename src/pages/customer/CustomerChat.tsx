@@ -2,13 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { MessageCircle, Send, ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
-import { useNavigate } from 'react-router-dom';
 
 interface Conversation {
   bookingId: string;
@@ -31,7 +31,6 @@ interface Message {
 const CustomerChat = () => {
   const { t } = useLanguage();
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -101,7 +100,6 @@ const CustomerChat = () => {
         .order('created_at', { ascending: true });
       setMessages(data || []);
 
-      // Mark as read
       await supabase
         .from('messages')
         .update({ read: true })
@@ -111,7 +109,6 @@ const CustomerChat = () => {
     };
     loadMsgs();
 
-    // Realtime subscription
     const channel = supabase
       .channel(`chat-${activeBookingId}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `booking_id=eq.${activeBookingId}` },
@@ -128,7 +125,6 @@ const CustomerChat = () => {
     return () => { supabase.removeChannel(channel); };
   }, [activeBookingId, user]);
 
-  // Scroll to bottom on new messages
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
@@ -154,7 +150,6 @@ const CustomerChat = () => {
   if (activeBookingId && activeConvo) {
     return (
       <div className="flex min-h-screen flex-col bg-background">
-        {/* Chat Header */}
         <div className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
           <button onClick={() => { setActiveBookingId(null); setActiveConvo(null); }} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-accent">
             <ArrowLeft className="h-4 w-4" />
@@ -165,7 +160,6 @@ const CustomerChat = () => {
           <p className="font-semibold text-foreground">{activeConvo.otherName}</p>
         </div>
 
-        {/* Messages */}
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
           {messages.map(msg => {
             const isMine = msg.sender_id === user?.id;
@@ -183,7 +177,6 @@ const CustomerChat = () => {
           <div ref={bottomRef} />
         </div>
 
-        {/* Input */}
         <div className="border-t border-border bg-card p-3 safe-bottom">
           <div className="flex gap-2">
             <Input
@@ -206,9 +199,8 @@ const CustomerChat = () => {
   // Conversations list
   return (
     <div className="min-h-screen bg-background pb-24">
-      <div className="px-5 pt-12">
-        <h1 className="mb-6 text-2xl font-bold text-foreground">{t('chat')}</h1>
-
+      <PortalHeader title={t('chat')} showBack />
+      <div className="px-5 pt-2">
         {loading ? (
           <div className="space-y-3">
             {[1,2].map(i => <div key={i} className="h-16 rounded-xl bg-muted animate-pulse" />)}
