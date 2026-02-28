@@ -92,6 +92,8 @@ const CustomerAddresses = () => {
       property_type: addr.property_type as 'apartment' | 'house',
       num_bedrooms: addr.num_bedrooms,
       has_pets: addr.has_pets,
+      pet_type: (addr as any).pet_type || '',
+      pet_caged: (addr as any).pet_caged || false,
       instructions: addr.instructions || '',
       is_self: addr.is_self,
       contact_name: addr.contact_name || '',
