@@ -77,7 +77,7 @@ const ProviderPublicProfile = () => {
       <div className="min-h-screen bg-background">
         <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
           <div className="flex items-center gap-3 px-5 py-3">
-            <button onClick={() => navigate(-1)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
+            <button onClick={handleBack} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
               <ArrowLeft className="h-4 w-4 text-foreground" />
             </button>
             <Skeleton className="h-5 w-32" />
