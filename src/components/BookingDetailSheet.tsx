@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import UserProfileCard from '@/components/UserProfileCard';
+import JobStatusStepper from '@/components/JobStatusStepper';
+import ExtraTimeApprovalSheet from '@/components/ExtraTimeApprovalSheet';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -91,6 +93,9 @@ const statusConfig: Record<string, { color: string; label_en: string; label_pt: 
   posted: { color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', label_en: 'Posted', label_pt: 'Publicado' },
   applied: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', label_en: 'Applied', label_pt: 'Candidaturas' },
   accepted: { color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300', label_en: 'Accepted', label_pt: 'Aceite' },
+  on_the_way: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', label_en: 'On the Way', label_pt: 'A Caminho' },
+  arrived: { color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300', label_en: 'Arrived', label_pt: 'Chegou' },
+  job_started: { color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300', label_en: 'Job Started', label_pt: 'Trabalho Iniciado' },
   in_progress: { color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300', label_en: 'In Progress', label_pt: 'Em Progresso' },
   completed: { color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', label_en: 'Completed', label_pt: 'Concluído' },
   cancelled: { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300', label_en: 'Cancelled', label_pt: 'Cancelado' },
@@ -105,11 +110,46 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [loadingApplicants, setLoadingApplicants] = useState(false);
   const [accepting, setAccepting] = useState<string | null>(null);
   const [customerProfile, setCustomerProfile] = useState<{ first_name: string; last_name: string; avatar_url: string | null; phone: string | null } | null>(null);
+  const [liveBooking, setLiveBooking] = useState(booking);
+  const [extraTimeRequest, setExtraTimeRequest] = useState<any>(null);
+  const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
 
-  const isCustomerOwner = role === 'customer' && booking?.customer_id === user?.id;
+  // Sync liveBooking with prop
+  useEffect(() => { setLiveBooking(booking); }, [booking]);
+
+  const currentBooking = liveBooking || booking;
+
+  const isCustomerOwner = role === 'customer' && currentBooking?.customer_id === user?.id;
   const isProvider = role === 'provider';
-  const showApplicants = isCustomerOwner && booking && ['posted', 'applied'].includes(booking.status);
-  const isAcceptedOrPast = booking ? ['accepted', 'in_progress', 'completed'].includes(booking.status) : false;
+  const showApplicants = isCustomerOwner && currentBooking && ['posted', 'applied'].includes(currentBooking.status);
+  const isAcceptedOrPast = currentBooking ? ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress', 'completed'].includes(currentBooking.status) : false;
+  const showStepper = currentBooking && ['accepted', 'on_the_way', 'arrived', 'job_started', 'completed'].includes(currentBooking.status);
+
+  // Realtime subscription for customer
+  useEffect(() => {
+    if (!open || !currentBooking?.id || !isCustomerOwner) return;
+    const channel = supabase
+      .channel(`booking-detail-${currentBooking.id}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${currentBooking.id}` },
+        (payload) => { setLiveBooking(prev => prev ? { ...prev, ...payload.new } as any : prev); })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'extra_time_requests', filter: `booking_id=eq.${currentBooking.id}` },
+        (payload) => {
+          const req = payload.new as any;
+          if (req.status === 'pending') {
+            setExtraTimeRequest(req);
+            setExtraTimeSheetOpen(true);
+          }
+        })
+      .subscribe();
+
+    // Check for existing pending requests
+    supabase.from('extra_time_requests').select('*').eq('booking_id', currentBooking.id).eq('status', 'pending').order('created_at', { ascending: false }).limit(1)
+      .then(({ data }) => {
+        if (data?.[0]) { setExtraTimeRequest(data[0]); }
+      });
+
+    return () => { supabase.removeChannel(channel); };
+  }, [open, currentBooking?.id, isCustomerOwner]);
 
   useEffect(() => {
     if (!open || !booking) {
@@ -163,14 +203,14 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     fetchApplicants();
   }, [open, booking?.id, booking?.customer_id, showApplicants, isProvider]);
 
-  if (!booking) return null;
+  if (!currentBooking) return null;
 
-  const cfg = statusConfig[booking.status] || statusConfig.posted;
-  const pkgName = booking.packages
-    ? language === 'pt' ? booking.packages.name_pt : booking.packages.name_en
+  const cfg = statusConfig[currentBooking.status] || statusConfig.posted;
+  const pkgName = currentBooking.packages
+    ? language === 'pt' ? currentBooking.packages.name_pt : currentBooking.packages.name_en
     : '';
-  const addr = booking.addresses;
-  const extras = Array.isArray(booking.extras) ? booking.extras : [];
+  const addr = currentBooking.addresses;
+  const extras = Array.isArray(currentBooking.extras) ? currentBooking.extras : [];
 
   const formatDuration = (mins: number) => {
     const h = Math.floor(mins / 60);
@@ -199,13 +239,13 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     await supabase
       .from('job_applications')
       .update({ status: 'rejected' })
-      .eq('booking_id', booking.id)
+      .eq('booking_id', currentBooking.id)
       .neq('id', applicationId);
 
     await supabase
       .from('bookings')
       .update({ provider_id: providerId, status: 'accepted' })
-      .eq('id', booking.id);
+      .eq('id', currentBooking.id);
 
     toast({ title: language === 'pt' ? 'Prestador aceite!' : 'Provider accepted!' });
     setAccepting(null);
@@ -214,6 +254,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   };
 
   return (
+    <>
     <MobileSheet open={open} onOpenChange={onOpenChange}>
       <MobileSheetContent>
         <MobileSheetHeader>
@@ -228,10 +269,17 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
         </MobileSheetHeader>
 
         <MobileSheetBody>
+          {/* Status Stepper for active bookings */}
+          {showStepper && (
+            <div className="mb-5 rounded-2xl border border-border bg-card p-4">
+              <JobStatusStepper currentStatus={currentBooking.status} />
+            </div>
+          )}
+
           {/* Price highlight */}
           <div className="mb-5 rounded-2xl bg-primary/5 p-4 text-center">
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Total</p>
-            <p className="text-3xl font-extrabold text-primary">€{Number(booking.total_price).toFixed(2)}</p>
+            <p className="text-3xl font-extrabold text-primary">€{Number(currentBooking.total_price).toFixed(2)}</p>
           </div>
 
           {/* Customer Profile for Provider */}
@@ -326,10 +374,10 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
               <DetailRow
                 icon={Calendar}
                 label={language === 'pt' ? 'Data' : 'Date'}
-                value={format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy', { locale: language === 'pt' ? ptLocale : undefined })}
+                value={format(parseISO(currentBooking.scheduled_date), 'EEEE, MMM d, yyyy', { locale: language === 'pt' ? ptLocale : undefined })}
               />
-              <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={booking.scheduled_time} />
-              <DetailRow icon={Timer} label={language === 'pt' ? 'Duração' : 'Duration'} value={formatDuration(booking.total_time_minutes)} />
+              <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={currentBooking.scheduled_time} />
+              <DetailRow icon={Timer} label={language === 'pt' ? 'Duração' : 'Duration'} value={formatDuration(currentBooking.total_time_minutes)} />
 
               {extras.length > 0 && (
                 <div>
@@ -344,7 +392,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                 </div>
               )}
 
-              {booking.notes && <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={booking.notes} />}
+              {currentBooking.notes && <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={currentBooking.notes} />}
             </div>
           </SectionBlock>
 
@@ -423,11 +471,11 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
           {/* Reference */}
           <SectionBlock label={language === 'pt' ? 'Referência' : 'Reference'}>
             <div className="space-y-3">
-              <DetailRow icon={Hash} label={language === 'pt' ? 'Referência' : 'Booking ID'} value={booking.id.slice(0, 8).toUpperCase()} muted />
+              <DetailRow icon={Hash} label={language === 'pt' ? 'Referência' : 'Booking ID'} value={currentBooking.id.slice(0, 8).toUpperCase()} muted />
               <DetailRow
                 icon={CalendarClock}
                 label={language === 'pt' ? 'Criado em' : 'Created'}
-                value={format(parseISO(booking.created_at), "MMM d, yyyy 'at' HH:mm", { locale: language === 'pt' ? ptLocale : undefined })}
+                value={format(parseISO(currentBooking.created_at), "MMM d, yyyy 'at' HH:mm", { locale: language === 'pt' ? ptLocale : undefined })}
                 muted
               />
             </div>
@@ -435,6 +483,14 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
         </MobileSheetBody>
       </MobileSheetContent>
     </MobileSheet>
+
+    {/* Extra Time Approval Sheet for Customer */}
+    <ExtraTimeApprovalSheet
+      open={extraTimeSheetOpen}
+      onOpenChange={setExtraTimeSheetOpen}
+      request={extraTimeRequest}
+    />
+  </>
   );
 };
 

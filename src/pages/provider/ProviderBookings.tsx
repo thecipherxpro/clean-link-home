@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,7 +8,7 @@ import BottomNav from '@/components/BottomNav';
 import BookingDetailSheet from '@/components/BookingDetailSheet';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Calendar, MapPin, Clock, Package, ChevronRight } from 'lucide-react';
+import { Calendar, MapPin, Clock, Package, ChevronRight, Play } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
@@ -22,6 +23,9 @@ type BookingWithRelations = Booking & {
 
 const statusConfig: Record<string, { color: string; dot: string }> = {
   accepted: { color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300', dot: 'bg-emerald-500' },
+  on_the_way: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', dot: 'bg-blue-500' },
+  arrived: { color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300', dot: 'bg-indigo-500' },
+  job_started: { color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300', dot: 'bg-violet-500' },
   in_progress: { color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300', dot: 'bg-violet-500' },
   completed: { color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', dot: 'bg-green-500' },
   cancelled: { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300', dot: 'bg-red-500' },
@@ -33,6 +37,7 @@ const tabOrder: TabFilter[] = ['active', 'completed', 'all'];
 const ProviderBookings = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState<BookingWithRelations[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<TabFilter>('active');
@@ -64,14 +69,16 @@ const ProviderBookings = () => {
     fetch();
   }, [user]);
 
+  const isActiveStatus = (s: string) => ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'].includes(s);
+
   const filtered = bookings.filter(b => {
-    if (tab === 'active') return ['accepted', 'in_progress'].includes(b.status);
+    if (tab === 'active') return isActiveStatus(b.status);
     if (tab === 'completed') return ['completed', 'cancelled'].includes(b.status);
     return true;
   });
 
   const tabs: { key: TabFilter; label: string; count: number }[] = [
-    { key: 'active', label: language === 'pt' ? 'Ativos' : 'Active', count: bookings.filter(b => ['accepted', 'in_progress'].includes(b.status)).length },
+    { key: 'active', label: language === 'pt' ? 'Ativos' : 'Active', count: bookings.filter(b => isActiveStatus(b.status)).length },
     { key: 'completed', label: language === 'pt' ? 'Concluídos' : 'Completed', count: bookings.filter(b => ['completed', 'cancelled'].includes(b.status)).length },
     { key: 'all', label: language === 'pt' ? 'Todos' : 'All', count: bookings.length },
   ];
@@ -140,7 +147,15 @@ const ProviderBookings = () => {
               return (
                 <button
                   key={booking.id}
-                  onClick={() => { setSelectedBooking(booking); setSheetOpen(true); }}
+                  onClick={() => {
+                    // Active jobs open full active job screen
+                    if (isActiveStatus(booking.status)) {
+                      navigate(`/provider/active-job/${booking.id}`);
+                    } else {
+                      setSelectedBooking(booking);
+                      setSheetOpen(true);
+                    }
+                  }}
                   className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98] hover:shadow-md"
                 >
                   <div className="flex items-center justify-between mb-3">

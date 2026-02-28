@@ -83,10 +83,13 @@ export type Database = {
       bookings: {
         Row: {
           address_id: string
+          completion_photo_url: string | null
           created_at: string
           customer_id: string
+          extra_time_minutes: number
           extras: Json | null
           id: string
+          job_started_at: string | null
           notes: string | null
           package_id: string
           provider_id: string | null
@@ -99,10 +102,13 @@ export type Database = {
         }
         Insert: {
           address_id: string
+          completion_photo_url?: string | null
           created_at?: string
           customer_id: string
+          extra_time_minutes?: number
           extras?: Json | null
           id?: string
+          job_started_at?: string | null
           notes?: string | null
           package_id: string
           provider_id?: string | null
@@ -115,10 +121,13 @@ export type Database = {
         }
         Update: {
           address_id?: string
+          completion_photo_url?: string | null
           created_at?: string
           customer_id?: string
+          extra_time_minutes?: number
           extras?: Json | null
           id?: string
+          job_started_at?: string | null
           notes?: string | null
           package_id?: string
           provider_id?: string | null
@@ -142,6 +151,47 @@ export type Database = {
             columns: ["package_id"]
             isOneToOne: false
             referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      extra_time_requests: {
+        Row: {
+          booking_id: string
+          created_at: string
+          id: string
+          minutes: number
+          provider_id: string
+          reason: string
+          responded_at: string | null
+          status: Database["public"]["Enums"]["extra_time_status"]
+        }
+        Insert: {
+          booking_id: string
+          created_at?: string
+          id?: string
+          minutes?: number
+          provider_id: string
+          reason: string
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["extra_time_status"]
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          id?: string
+          minutes?: number
+          provider_id?: string
+          reason?: string
+          responded_at?: string | null
+          status?: Database["public"]["Enums"]["extra_time_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extra_time_requests_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
             referencedColumns: ["id"]
           },
         ]
@@ -464,10 +514,14 @@ export type Database = {
         | "posted"
         | "applied"
         | "accepted"
+        | "on_the_way"
+        | "arrived"
+        | "job_started"
         | "in_progress"
         | "completed"
         | "cancelled"
       country_code: "PT" | "CA"
+      extra_time_status: "pending" | "approved" | "rejected"
       gender_type: "male" | "female" | "other"
       package_type: "bachelor" | "1bed" | "2bed" | "3bed" | "4bed"
       property_type: "apartment" | "house"
@@ -605,11 +659,15 @@ export const Constants = {
         "posted",
         "applied",
         "accepted",
+        "on_the_way",
+        "arrived",
+        "job_started",
         "in_progress",
         "completed",
         "cancelled",
       ],
       country_code: ["PT", "CA"],
+      extra_time_status: ["pending", "approved", "rejected"],
       gender_type: ["male", "female", "other"],
       package_type: ["bachelor", "1bed", "2bed", "3bed", "4bed"],
       property_type: ["apartment", "house"],
