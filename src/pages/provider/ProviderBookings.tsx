@@ -37,6 +37,7 @@ const tabOrder: TabFilter[] = ['active', 'completed', 'all'];
 const ProviderBookings = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState<BookingWithRelations[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<TabFilter>('active');
