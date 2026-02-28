@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import UserProfileCard from '@/components/UserProfileCard';
+import JobStatusStepper from '@/components/JobStatusStepper';
+import ExtraTimeApprovalSheet from '@/components/ExtraTimeApprovalSheet';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
