@@ -527,6 +527,21 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
             </SectionBlock>
           )}
 
+          {/* Cancel button for customer on cancellable bookings */}
+          {isCustomerOwner && ['posted', 'applied', 'accepted'].includes(currentBooking.status) && (
+            <div className="mb-5">
+              <Button
+                variant="outline"
+                className="w-full rounded-xl gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 h-12"
+                disabled={cancelling}
+                onClick={handleCancel}
+              >
+                {cancelling ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
+                {language === 'pt' ? 'Cancelar Reserva' : 'Cancel Booking'}
+              </Button>
+            </div>
+          )}
+
           {/* Reference */}
           <SectionBlock label={language === 'pt' ? 'Referência' : 'Reference'}>
             <div className="space-y-3">
