@@ -36,6 +36,8 @@ const emptyForm = {
   property_type: 'apartment' as 'apartment' | 'house',
   num_bedrooms: 1,
   has_pets: false,
+  pet_type: '',
+  pet_caged: false,
   instructions: '',
   is_self: true,
   contact_name: '',
