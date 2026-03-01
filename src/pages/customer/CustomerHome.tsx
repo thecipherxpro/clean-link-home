@@ -180,13 +180,17 @@ const CustomerHome = () => {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="flex flex-col items-start rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.97] hover:shadow-sm"
+                className="flex flex-col rounded-2xl border border-border bg-card overflow-hidden text-left transition-all active:scale-[0.97] hover:shadow-sm"
               >
-                <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${item.color} mb-3`}>
+                {/* Large illustration area */}
+                <div className={`flex items-center justify-center ${item.bg} ${item.fg} py-6 w-full`}>
                   <item.icon />
                 </div>
-                <p className="text-sm font-semibold text-foreground">{item.label}</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">{item.desc}</p>
+                {/* Label + arrow */}
+                <div className="flex items-center justify-between px-3.5 py-3">
+                  <p className="text-sm font-bold text-foreground">{item.label}</p>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                </div>
               </button>
             ))}
           </div>
