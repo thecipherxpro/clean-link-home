@@ -70,21 +70,26 @@ const ProviderDashboard = () => {
 
         {/* Quick Access Grid — Uber style */}
         <div className="mt-6">
-          <h3 className="mb-3 text-lg font-bold text-foreground">{t('quick_access')}</h3>
-          <div className="grid grid-cols-4 gap-3">
-            {quickAccessItems.map((item) => (
+          <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { img: providerChatImg, label: t('chat'), path: '/provider/chat' },
+              { img: providerJobsImg, label: t('jobs'), path: '/provider/jobs' },
+              { img: providerBookingsImg, label: t('bookings'), path: '/provider/bookings' },
+              { img: providerWalletImg, label: t('wallet'), path: '/provider/wallet' },
+            ].map((item) => (
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="flex flex-col items-center gap-1.5 rounded-2xl bg-muted/50 p-3 transition-transform active:scale-95"
+                className="flex flex-col rounded-2xl bg-card overflow-hidden text-left transition-all active:scale-[0.97]"
               >
-                <div
-                  className="flex h-12 w-12 items-center justify-center rounded-2xl"
-                  style={{ backgroundColor: `${item.color}15` }}
-                >
-                  <item.icon className="h-6 w-6" style={{ color: item.color }} />
+                <div className="w-full aspect-[4/3] overflow-hidden rounded-2xl">
+                  <img src={item.img} alt={item.label} className="h-full w-full object-cover" />
                 </div>
-                <span className="text-xs font-medium text-foreground">{t(item.labelKey)}</span>
+                <div className="flex items-center gap-1 px-1 pt-2.5 pb-1">
+                  <p className="text-sm font-bold text-foreground">{item.label}</p>
+                  <ArrowRight className="h-4 w-4 text-foreground" />
+                </div>
               </button>
             ))}
           </div>
