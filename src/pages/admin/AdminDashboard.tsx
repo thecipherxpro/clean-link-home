@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Users, Calendar, DollarSign, TrendingUp } from 'lucide-react';
+import { Users, Calendar, DollarSign } from 'lucide-react';
+import DashboardGreeting from '@/components/DashboardGreeting';
 
 const AdminDashboard = () => {
   const { t } = useLanguage();
