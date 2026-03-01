@@ -164,8 +164,8 @@ const CustomerHome = () => {
         </div>
 
         {/* Recent Bookings Carousel */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
+        <div className="-mx-5">
+          <div className="flex items-center justify-between mb-3 px-5">
             <h3 className="text-base font-semibold text-foreground">{t('recent_bookings' as any)}</h3>
             {recent.length > 0 && (
               <button
@@ -179,7 +179,7 @@ const CustomerHome = () => {
           </div>
 
           {recent.length === 0 ? (
-            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+            <div className="mx-5 rounded-2xl border border-border bg-card p-8 text-center">
               <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
               <p className="text-sm text-muted-foreground">{t('no_bookings')}</p>
               <button
@@ -192,7 +192,8 @@ const CustomerHome = () => {
           ) : (
             <div
               ref={scrollRef}
-              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none -mx-5 px-5 pb-1"
+              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 pb-2 touch-pan-x"
+              style={{ WebkitOverflowScrolling: 'touch' }}
               data-no-swipe
             >
               {recent.map(b => {
@@ -200,7 +201,7 @@ const CustomerHome = () => {
                 return (
                   <button
                     key={b.id}
-                    className="min-w-[260px] max-w-[280px] snap-start shrink-0 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
+                    className="w-[72vw] min-w-[240px] max-w-[300px] snap-start shrink-0 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
                     onClick={() => navigate('/customer/bookings')}
                   >
                     {/* Header row */}
@@ -247,6 +248,8 @@ const CustomerHome = () => {
                   </button>
                 );
               })}
+              {/* End spacer for last card padding */}
+              <div className="shrink-0 w-1" aria-hidden="true" />
             </div>
           )}
         </div>
