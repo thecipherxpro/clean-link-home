@@ -226,6 +226,15 @@ export const translations = {
     earning: 'Earning',
     withdrawal: 'Withdrawal',
     refund: 'Refund',
+    total_bookings: 'Total Bookings',
+    active_now: 'Active Now',
+    track: 'Track',
+    see_all: 'See All',
+    schedule_cleaning: 'Schedule a cleaning',
+    view_your_bookings: 'View your bookings',
+    message_provider: 'Message your provider',
+    manage_locations: 'Manage locations',
+    active_booking: 'Active Booking',
   },
   pt: {
     // Common
