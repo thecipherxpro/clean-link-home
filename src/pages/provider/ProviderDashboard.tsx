@@ -7,9 +7,13 @@ import PortalHeader from '@/components/PortalHeader';
 import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
-import { Briefcase, DollarSign, Calendar, Clock, MapPin, MessageCircle, Wallet } from 'lucide-react';
+import { Briefcase, DollarSign, Calendar, Clock, MapPin, ArrowRight } from 'lucide-react';
 import { format } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
+import providerChatImg from '@/assets/provider-quick-chat.png';
+import providerJobsImg from '@/assets/provider-quick-jobs.png';
+import providerBookingsImg from '@/assets/provider-quick-bookings.png';
+import providerWalletImg from '@/assets/provider-quick-wallet.png';
 
 type Booking = Tables<'bookings'>;
 
@@ -17,13 +21,6 @@ interface BookingWithPkg extends Booking {
   packages?: { name_en: string; name_pt: string } | null;
   addresses?: { label: string; city: string } | null;
 }
-
-const quickAccessItems = [
-  { icon: MessageCircle, labelKey: 'chat' as const, path: '/provider/chat', color: 'hsl(var(--primary))' },
-  { icon: Briefcase, labelKey: 'jobs' as const, path: '/provider/jobs', color: 'hsl(var(--chart-2))' },
-  { icon: Calendar, labelKey: 'bookings' as const, path: '/provider/bookings', color: 'hsl(var(--chart-3))' },
-  { icon: Wallet, labelKey: 'wallet' as const, path: '/provider/wallet', color: 'hsl(var(--chart-1))' },
-];
 
 const ProviderDashboard = () => {
   const { t, language } = useLanguage();
