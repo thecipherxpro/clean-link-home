@@ -17,36 +17,42 @@ interface BookingWithPkg extends Booking {
   addresses?: { label: string; city: string } | null;
 }
 
-// Quick Access SVG Icons
+// Quick Access SVG Illustrations (larger, bolder for Uber-style cards)
 const BookNowSvg = () => (
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-    <rect x="6" y="4" width="20" height="24" rx="3" stroke="currentColor" strokeWidth="1.5"/>
-    <path d="M11 4V2m10 2V2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-    <path d="M6 10h20" stroke="currentColor" strokeWidth="1.5"/>
-    <path d="M16 16v4m-2-2h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+    <rect x="8" y="6" width="32" height="36" rx="4" fill="currentColor" opacity="0.15"/>
+    <rect x="10" y="8" width="28" height="32" rx="3" stroke="currentColor" strokeWidth="2"/>
+    <path d="M16 8V4m16 4V4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M10 16h28" stroke="currentColor" strokeWidth="2"/>
+    <path d="M24 24v6m-3-3h6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
   </svg>
 );
 
 const BookingsSvg = () => (
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-    <rect x="5" y="3" width="22" height="26" rx="3" stroke="currentColor" strokeWidth="1.5"/>
-    <path d="M11 11h10M11 16h10M11 21h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+    <rect x="8" y="4" width="32" height="40" rx="4" fill="currentColor" opacity="0.15"/>
+    <rect x="10" y="6" width="28" height="36" rx="3" stroke="currentColor" strokeWidth="2"/>
+    <path d="M16 16h16M16 24h16M16 32h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+    <circle cx="36" cy="36" r="6" fill="currentColor" opacity="0.2"/>
+    <path d="M34 36l2 2 3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
 
 const ChatSvg = () => (
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-    <path d="M6 6h20a2 2 0 012 2v12a2 2 0 01-2 2h-5l-5 5-5-5H6a2 2 0 01-2-2V8a2 2 0 012-2z" stroke="currentColor" strokeWidth="1.5"/>
-    <circle cx="12" cy="14" r="1.2" fill="currentColor"/>
-    <circle cx="16" cy="14" r="1.2" fill="currentColor"/>
-    <circle cx="20" cy="14" r="1.2" fill="currentColor"/>
+  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+    <path d="M8 10h32a3 3 0 013 3v18a3 3 0 01-3 3h-8l-7 7-7-7H8a3 3 0 01-3-3V13a3 3 0 013-3z" fill="currentColor" opacity="0.15"/>
+    <path d="M10 12h28a2 2 0 012 2v16a2 2 0 01-2 2h-7l-6 6-6-6h-7a2 2 0 01-2-2V14a2 2 0 012-2z" stroke="currentColor" strokeWidth="2"/>
+    <circle cx="18" cy="22" r="1.5" fill="currentColor"/>
+    <circle cx="24" cy="22" r="1.5" fill="currentColor"/>
+    <circle cx="30" cy="22" r="1.5" fill="currentColor"/>
   </svg>
 );
 
 const AddressSvg = () => (
-  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-    <path d="M16 3C11.03 3 7 7.03 7 12c0 7 9 17 9 17s9-10 9-17c0-4.97-4.03-9-9-9z" stroke="currentColor" strokeWidth="1.5"/>
-    <circle cx="16" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.5"/>
+  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+    <path d="M24 4C17.37 4 12 9.37 12 16c0 10 12 26 12 26s12-16 12-26c0-6.63-5.37-12-12-12z" fill="currentColor" opacity="0.15"/>
+    <path d="M24 6C18.48 6 14 10.48 14 16c0 8.5 10 22 10 22s10-13.5 10-22c0-5.52-4.48-10-10-10z" stroke="currentColor" strokeWidth="2"/>
+    <circle cx="24" cy="16" r="4" stroke="currentColor" strokeWidth="2"/>
   </svg>
 );
 
@@ -108,10 +114,10 @@ const CustomerHome = () => {
   );
 
   const quickAccess = [
-    { icon: BookNowSvg, label: t('book_now'), desc: t('schedule_cleaning' as any), path: '/customer/book', color: 'bg-primary/10 text-primary' },
-    { icon: BookingsSvg, label: t('bookings'), desc: t('view_your_bookings' as any), path: '/customer/bookings', color: 'bg-chart-2/10 text-chart-2' },
-    { icon: ChatSvg, label: t('chat'), desc: t('message_provider' as any), path: '/customer/chat', color: 'bg-chart-3/10 text-chart-3' },
-    { icon: AddressSvg, label: t('my_addresses'), desc: t('manage_locations' as any), path: '/customer/addresses', color: 'bg-success/10 text-success' },
+    { icon: BookNowSvg, label: t('book_now'), path: '/customer/book', bg: 'bg-primary/10', fg: 'text-primary' },
+    { icon: BookingsSvg, label: t('bookings'), path: '/customer/bookings', bg: 'bg-chart-2/10', fg: 'text-chart-2' },
+    { icon: ChatSvg, label: t('chat'), path: '/customer/chat', bg: 'bg-chart-3/10', fg: 'text-chart-3' },
+    { icon: AddressSvg, label: t('my_addresses'), path: '/customer/addresses', bg: 'bg-success/10', fg: 'text-success' },
   ];
 
   return (
@@ -174,13 +180,17 @@ const CustomerHome = () => {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="flex flex-col items-start rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.97] hover:shadow-sm"
+                className="flex flex-col rounded-2xl border border-border bg-card overflow-hidden text-left transition-all active:scale-[0.97] hover:shadow-sm"
               >
-                <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${item.color} mb-3`}>
+                {/* Large illustration area */}
+                <div className={`flex items-center justify-center ${item.bg} ${item.fg} py-6 w-full`}>
                   <item.icon />
                 </div>
-                <p className="text-sm font-semibold text-foreground">{item.label}</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">{item.desc}</p>
+                {/* Label + arrow */}
+                <div className="flex items-center justify-between px-3.5 py-3">
+                  <p className="text-sm font-bold text-foreground">{item.label}</p>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                </div>
               </button>
             ))}
           </div>
