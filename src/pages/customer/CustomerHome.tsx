@@ -9,6 +9,10 @@ import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
+import quickBookImg from '@/assets/quick-book.png';
+import quickBookingsImg from '@/assets/quick-bookings.png';
+import quickChatImg from '@/assets/quick-chat.png';
+import quickAddressesImg from '@/assets/quick-addresses.png';
 
 type Booking = Tables<'bookings'>;
 
