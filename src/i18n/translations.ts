@@ -473,6 +473,7 @@ export const translations = {
     message_provider: 'Mensagem ao prestador',
     manage_locations: 'Gerir localizações',
     active_booking: 'Reserva Ativa',
+    recent_bookings: 'Reservas Recentes',
   },
 } as const;
 
