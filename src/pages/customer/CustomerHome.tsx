@@ -9,6 +9,10 @@ import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
+import quickBookImg from '@/assets/quick-book.png';
+import quickBookingsImg from '@/assets/quick-bookings.png';
+import quickChatImg from '@/assets/quick-chat.png';
+import quickAddressesImg from '@/assets/quick-addresses.png';
 
 type Booking = Tables<'bookings'>;
 
@@ -17,44 +21,7 @@ interface BookingWithPkg extends Booking {
   addresses?: { label: string; city: string } | null;
 }
 
-// Quick Access SVG Illustrations (larger, bolder for Uber-style cards)
-const BookNowSvg = () => (
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-    <rect x="8" y="6" width="32" height="36" rx="4" fill="currentColor" opacity="0.15"/>
-    <rect x="10" y="8" width="28" height="32" rx="3" stroke="currentColor" strokeWidth="2"/>
-    <path d="M16 8V4m16 4V4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-    <path d="M10 16h28" stroke="currentColor" strokeWidth="2"/>
-    <path d="M24 24v6m-3-3h6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
-  </svg>
-);
-
-const BookingsSvg = () => (
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-    <rect x="8" y="4" width="32" height="40" rx="4" fill="currentColor" opacity="0.15"/>
-    <rect x="10" y="6" width="28" height="36" rx="3" stroke="currentColor" strokeWidth="2"/>
-    <path d="M16 16h16M16 24h16M16 32h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-    <circle cx="36" cy="36" r="6" fill="currentColor" opacity="0.2"/>
-    <path d="M34 36l2 2 3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
-
-const ChatSvg = () => (
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-    <path d="M8 10h32a3 3 0 013 3v18a3 3 0 01-3 3h-8l-7 7-7-7H8a3 3 0 01-3-3V13a3 3 0 013-3z" fill="currentColor" opacity="0.15"/>
-    <path d="M10 12h28a2 2 0 012 2v16a2 2 0 01-2 2h-7l-6 6-6-6h-7a2 2 0 01-2-2V14a2 2 0 012-2z" stroke="currentColor" strokeWidth="2"/>
-    <circle cx="18" cy="22" r="1.5" fill="currentColor"/>
-    <circle cx="24" cy="22" r="1.5" fill="currentColor"/>
-    <circle cx="30" cy="22" r="1.5" fill="currentColor"/>
-  </svg>
-);
-
-const AddressSvg = () => (
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-    <path d="M24 4C17.37 4 12 9.37 12 16c0 10 12 26 12 26s12-16 12-26c0-6.63-5.37-12-12-12z" fill="currentColor" opacity="0.15"/>
-    <path d="M24 6C18.48 6 14 10.48 14 16c0 8.5 10 22 10 22s10-13.5 10-22c0-5.52-4.48-10-10-10z" stroke="currentColor" strokeWidth="2"/>
-    <circle cx="24" cy="16" r="4" stroke="currentColor" strokeWidth="2"/>
-  </svg>
-);
+// Quick Access SVG Illustrations removed — using generated images instead
 
 const statusColor = (status: string) => {
   switch (status) {
@@ -114,10 +81,10 @@ const CustomerHome = () => {
   );
 
   const quickAccess = [
-    { icon: BookNowSvg, label: t('book_now'), path: '/customer/book', bg: 'bg-primary/10', fg: 'text-primary' },
-    { icon: BookingsSvg, label: t('bookings'), path: '/customer/bookings', bg: 'bg-chart-2/10', fg: 'text-chart-2' },
-    { icon: ChatSvg, label: t('chat'), path: '/customer/chat', bg: 'bg-chart-3/10', fg: 'text-chart-3' },
-    { icon: AddressSvg, label: t('my_addresses'), path: '/customer/addresses', bg: 'bg-success/10', fg: 'text-success' },
+    { img: quickBookImg, label: t('book_now'), path: '/customer/book' },
+    { img: quickBookingsImg, label: t('bookings'), path: '/customer/bookings' },
+    { img: quickChatImg, label: t('chat'), path: '/customer/chat' },
+    { img: quickAddressesImg, label: t('my_addresses'), path: '/customer/addresses' },
   ];
 
   return (
@@ -182,9 +149,9 @@ const CustomerHome = () => {
                 onClick={() => navigate(item.path)}
                 className="flex flex-col rounded-2xl border border-border bg-card overflow-hidden text-left transition-all active:scale-[0.97] hover:shadow-sm"
               >
-                {/* Large illustration area */}
-                <div className={`flex items-center justify-center ${item.bg} ${item.fg} py-6 w-full`}>
-                  <item.icon />
+                {/* Illustration image area */}
+                <div className="w-full bg-muted/30 flex items-center justify-center p-4">
+                  <img src={item.img} alt={item.label} className="h-20 w-20 object-contain" />
                 </div>
                 {/* Label + arrow */}
                 <div className="flex items-center justify-between px-3.5 py-3">
