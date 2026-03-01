@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 const roleColors: Record<string, string> = {
   customer: 'bg-primary text-primary-foreground',
-  provider: 'bg-chart-2 text-white',
+  provider: 'bg-primary text-primary-foreground',
   admin: 'bg-destructive text-destructive-foreground',
 };
 

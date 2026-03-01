@@ -7,9 +7,13 @@ import PortalHeader from '@/components/PortalHeader';
 import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
-import { Briefcase, DollarSign, Calendar, Clock, MapPin, MessageCircle, Wallet } from 'lucide-react';
+import { Briefcase, DollarSign, Calendar, Clock, MapPin, ArrowRight } from 'lucide-react';
 import { format } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
+import providerChatImg from '@/assets/provider-quick-chat.png';
+import providerJobsImg from '@/assets/provider-quick-jobs.png';
+import providerBookingsImg from '@/assets/provider-quick-bookings.png';
+import providerWalletImg from '@/assets/provider-quick-wallet.png';
 
 type Booking = Tables<'bookings'>;
 
@@ -17,13 +21,6 @@ interface BookingWithPkg extends Booking {
   packages?: { name_en: string; name_pt: string } | null;
   addresses?: { label: string; city: string } | null;
 }
-
-const quickAccessItems = [
-  { icon: MessageCircle, labelKey: 'chat' as const, path: '/provider/chat', color: 'hsl(var(--primary))' },
-  { icon: Briefcase, labelKey: 'jobs' as const, path: '/provider/jobs', color: 'hsl(var(--chart-2))' },
-  { icon: Calendar, labelKey: 'bookings' as const, path: '/provider/bookings', color: 'hsl(var(--chart-3))' },
-  { icon: Wallet, labelKey: 'wallet' as const, path: '/provider/wallet', color: 'hsl(var(--chart-1))' },
-];
 
 const ProviderDashboard = () => {
   const { t, language } = useLanguage();
@@ -73,21 +70,26 @@ const ProviderDashboard = () => {
 
         {/* Quick Access Grid — Uber style */}
         <div className="mt-6">
-          <h3 className="mb-3 text-lg font-bold text-foreground">{t('quick_access')}</h3>
-          <div className="grid grid-cols-4 gap-3">
-            {quickAccessItems.map((item) => (
+          <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { img: providerChatImg, label: t('chat'), path: '/provider/chat' },
+              { img: providerJobsImg, label: t('jobs'), path: '/provider/jobs' },
+              { img: providerBookingsImg, label: t('bookings'), path: '/provider/bookings' },
+              { img: providerWalletImg, label: t('wallet'), path: '/provider/wallet' },
+            ].map((item) => (
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="flex flex-col items-center gap-1.5 rounded-2xl bg-muted/50 p-3 transition-transform active:scale-95"
+                className="flex flex-col rounded-2xl bg-card overflow-hidden text-left transition-all active:scale-[0.97]"
               >
-                <div
-                  className="flex h-12 w-12 items-center justify-center rounded-2xl"
-                  style={{ backgroundColor: `${item.color}15` }}
-                >
-                  <item.icon className="h-6 w-6" style={{ color: item.color }} />
+                <div className="w-full aspect-[4/3] overflow-hidden rounded-2xl">
+                  <img src={item.img} alt={item.label} className="h-full w-full object-cover" />
                 </div>
-                <span className="text-xs font-medium text-foreground">{t(item.labelKey)}</span>
+                <div className="flex items-center gap-1 px-1 pt-2.5 pb-1">
+                  <p className="text-sm font-bold text-foreground">{item.label}</p>
+                  <ArrowRight className="h-4 w-4 text-foreground" />
+                </div>
               </button>
             ))}
           </div>
