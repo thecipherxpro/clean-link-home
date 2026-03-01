@@ -235,6 +235,7 @@ export const translations = {
     message_provider: 'Message your provider',
     manage_locations: 'Manage locations',
     active_booking: 'Active Booking',
+    recent_bookings: 'Recent Bookings',
   },
   pt: {
     // Common
@@ -472,6 +473,7 @@ export const translations = {
     message_provider: 'Mensagem ao prestador',
     manage_locations: 'Gerir localizações',
     active_booking: 'Reserva Ativa',
+    recent_bookings: 'Reservas Recentes',
   },
 } as const;
 
