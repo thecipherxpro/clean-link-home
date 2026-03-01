@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Users, Calendar, DollarSign, TrendingUp } from 'lucide-react';
+import { Users, Calendar, DollarSign } from 'lucide-react';
+import DashboardGreeting from '@/components/DashboardGreeting';
 
 const AdminDashboard = () => {
   const { t } = useLanguage();
@@ -36,7 +37,7 @@ const AdminDashboard = () => {
 
   return (
     <div>
-      
+      <DashboardGreeting className="px-0 pt-0 pb-4" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((card, i) => (
           <div key={i} className="rounded-2xl border border-border bg-card p-5">
