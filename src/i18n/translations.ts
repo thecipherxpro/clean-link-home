@@ -463,6 +463,15 @@ export const translations = {
     earning: 'Ganho',
     withdrawal: 'Levantamento',
     refund: 'Reembolso',
+    total_bookings: 'Total de Reservas',
+    active_now: 'Ativas Agora',
+    track: 'Acompanhar',
+    see_all: 'Ver Tudo',
+    schedule_cleaning: 'Agendar uma limpeza',
+    view_your_bookings: 'Ver as suas reservas',
+    message_provider: 'Mensagem ao prestador',
+    manage_locations: 'Gerir localizações',
+    active_booking: 'Reserva Ativa',
   },
 } as const;
 
