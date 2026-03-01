@@ -20,17 +20,15 @@ const DashboardGreeting = ({ className }: { className?: string }) => {
   return (
     <div className={cn('flex items-center justify-between px-5 py-4', className)}>
       <div className="min-w-0 flex-1">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground truncate">
-          {t('welcome' as any)}, {profile?.first_name || ''}
+        <p className="text-sm text-muted-foreground">{t('welcome' as any)},</p>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground truncate mt-0.5">
+          {fullName}
         </h1>
-        <div className="mt-1.5 flex items-center gap-2">
-          <span className="text-sm text-muted-foreground truncate">{fullName}</span>
-          {roleLabel && (
-            <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider', chipColor)}>
-              {roleLabel}
-            </span>
-          )}
-        </div>
+        {roleLabel && (
+          <span className={cn('mt-1.5 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider', chipColor)}>
+            {roleLabel}
+          </span>
+        )}
       </div>
       <UserAvatar
         firstName={profile?.first_name}
