@@ -14,9 +14,9 @@ export default {
   	},
   	extend: {
   		fontFamily: {
-  			sans: [
-  				'Inter',
-  				'ui-sans-serif',
+			sans: [
+				'Uber Move Text',
+				'ui-sans-serif',
   				'system-ui',
   				'sans-serif',
   				'Apple Color Emoji',
