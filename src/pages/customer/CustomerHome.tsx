@@ -81,10 +81,10 @@ const CustomerHome = () => {
   );
 
   const quickAccess = [
-    { icon: BookNowSvg, label: t('book_now'), path: '/customer/book', bg: 'bg-primary/10', fg: 'text-primary' },
-    { icon: BookingsSvg, label: t('bookings'), path: '/customer/bookings', bg: 'bg-chart-2/10', fg: 'text-chart-2' },
-    { icon: ChatSvg, label: t('chat'), path: '/customer/chat', bg: 'bg-chart-3/10', fg: 'text-chart-3' },
-    { icon: AddressSvg, label: t('my_addresses'), path: '/customer/addresses', bg: 'bg-success/10', fg: 'text-success' },
+    { img: quickBookImg, label: t('book_now'), path: '/customer/book' },
+    { img: quickBookingsImg, label: t('bookings'), path: '/customer/bookings' },
+    { img: quickChatImg, label: t('chat'), path: '/customer/chat' },
+    { img: quickAddressesImg, label: t('my_addresses'), path: '/customer/addresses' },
   ];
 
   return (
@@ -149,9 +149,9 @@ const CustomerHome = () => {
                 onClick={() => navigate(item.path)}
                 className="flex flex-col rounded-2xl border border-border bg-card overflow-hidden text-left transition-all active:scale-[0.97] hover:shadow-sm"
               >
-                {/* Large illustration area */}
-                <div className={`flex items-center justify-center ${item.bg} ${item.fg} py-6 w-full`}>
-                  <item.icon />
+                {/* Illustration image area */}
+                <div className="w-full bg-muted/30 flex items-center justify-center p-4">
+                  <img src={item.img} alt={item.label} className="h-20 w-20 object-contain" />
                 </div>
                 {/* Label + arrow */}
                 <div className="flex items-center justify-between px-3.5 py-3">
