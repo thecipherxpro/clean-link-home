@@ -53,9 +53,10 @@ const ProviderDashboard = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <PortalHeader title={`${t('welcome')}, ${profile?.first_name || ''}`} />
+      <PortalHeader title={t('app_name' as any)} />
+      <DashboardGreeting />
 
-      <div className="px-5 pt-2">
+      <div className="px-5">
         {/* Stats cards */}
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-border bg-card p-4">

@@ -41,9 +41,10 @@ const CustomerHome = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <PortalHeader title={`${t('welcome')}, ${profile?.first_name || ''}`} />
+      <PortalHeader title={t('app_name' as any)} />
+      <DashboardGreeting />
 
-      <div className="px-5 pt-2">
+      <div className="px-5">
         <div className="space-y-4">
           <button
             onClick={() => navigate('/customer/book')}
