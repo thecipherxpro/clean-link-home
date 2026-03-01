@@ -147,16 +147,16 @@ const CustomerHome = () => {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="flex flex-col rounded-2xl border border-border bg-card overflow-hidden text-left transition-all active:scale-[0.97] hover:shadow-sm"
+                className="flex flex-col rounded-2xl bg-card overflow-hidden text-left transition-all active:scale-[0.97]"
               >
-                {/* Illustration image area */}
-                <div className="w-full bg-muted/30 flex items-center justify-center p-4">
-                  <img src={item.img} alt={item.label} className="h-20 w-20 object-contain" />
+                {/* Full-bleed illustration */}
+                <div className="w-full aspect-[4/3] overflow-hidden rounded-2xl">
+                  <img src={item.img} alt={item.label} className="h-full w-full object-cover" />
                 </div>
                 {/* Label + arrow */}
-                <div className="flex items-center justify-between px-3.5 py-3">
+                <div className="flex items-center gap-1 px-1 pt-2.5 pb-1">
                   <p className="text-sm font-bold text-foreground">{item.label}</p>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                  <ArrowRight className="h-4 w-4 text-foreground" />
                 </div>
               </button>
             ))}
