@@ -114,10 +114,10 @@ const CustomerHome = () => {
   );
 
   const quickAccess = [
-    { icon: BookNowSvg, label: t('book_now'), desc: t('schedule_cleaning' as any), path: '/customer/book', color: 'bg-primary/10 text-primary' },
-    { icon: BookingsSvg, label: t('bookings'), desc: t('view_your_bookings' as any), path: '/customer/bookings', color: 'bg-chart-2/10 text-chart-2' },
-    { icon: ChatSvg, label: t('chat'), desc: t('message_provider' as any), path: '/customer/chat', color: 'bg-chart-3/10 text-chart-3' },
-    { icon: AddressSvg, label: t('my_addresses'), desc: t('manage_locations' as any), path: '/customer/addresses', color: 'bg-success/10 text-success' },
+    { icon: BookNowSvg, label: t('book_now'), path: '/customer/book', bg: 'bg-primary/10', fg: 'text-primary' },
+    { icon: BookingsSvg, label: t('bookings'), path: '/customer/bookings', bg: 'bg-chart-2/10', fg: 'text-chart-2' },
+    { icon: ChatSvg, label: t('chat'), path: '/customer/chat', bg: 'bg-chart-3/10', fg: 'text-chart-3' },
+    { icon: AddressSvg, label: t('my_addresses'), path: '/customer/addresses', bg: 'bg-success/10', fg: 'text-success' },
   ];
 
   return (
