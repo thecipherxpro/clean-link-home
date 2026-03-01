@@ -21,44 +21,7 @@ interface BookingWithPkg extends Booking {
   addresses?: { label: string; city: string } | null;
 }
 
-// Quick Access SVG Illustrations (larger, bolder for Uber-style cards)
-const BookNowSvg = () => (
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-    <rect x="8" y="6" width="32" height="36" rx="4" fill="currentColor" opacity="0.15"/>
-    <rect x="10" y="8" width="28" height="32" rx="3" stroke="currentColor" strokeWidth="2"/>
-    <path d="M16 8V4m16 4V4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-    <path d="M10 16h28" stroke="currentColor" strokeWidth="2"/>
-    <path d="M24 24v6m-3-3h6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
-  </svg>
-);
-
-const BookingsSvg = () => (
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-    <rect x="8" y="4" width="32" height="40" rx="4" fill="currentColor" opacity="0.15"/>
-    <rect x="10" y="6" width="28" height="36" rx="3" stroke="currentColor" strokeWidth="2"/>
-    <path d="M16 16h16M16 24h16M16 32h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-    <circle cx="36" cy="36" r="6" fill="currentColor" opacity="0.2"/>
-    <path d="M34 36l2 2 3-3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
-
-const ChatSvg = () => (
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-    <path d="M8 10h32a3 3 0 013 3v18a3 3 0 01-3 3h-8l-7 7-7-7H8a3 3 0 01-3-3V13a3 3 0 013-3z" fill="currentColor" opacity="0.15"/>
-    <path d="M10 12h28a2 2 0 012 2v16a2 2 0 01-2 2h-7l-6 6-6-6h-7a2 2 0 01-2-2V14a2 2 0 012-2z" stroke="currentColor" strokeWidth="2"/>
-    <circle cx="18" cy="22" r="1.5" fill="currentColor"/>
-    <circle cx="24" cy="22" r="1.5" fill="currentColor"/>
-    <circle cx="30" cy="22" r="1.5" fill="currentColor"/>
-  </svg>
-);
-
-const AddressSvg = () => (
-  <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-    <path d="M24 4C17.37 4 12 9.37 12 16c0 10 12 26 12 26s12-16 12-26c0-6.63-5.37-12-12-12z" fill="currentColor" opacity="0.15"/>
-    <path d="M24 6C18.48 6 14 10.48 14 16c0 8.5 10 22 10 22s10-13.5 10-22c0-5.52-4.48-10-10-10z" stroke="currentColor" strokeWidth="2"/>
-    <circle cx="24" cy="16" r="4" stroke="currentColor" strokeWidth="2"/>
-  </svg>
-);
+// Quick Access SVG Illustrations removed — using generated images instead
 
 const statusColor = (status: string) => {
   switch (status) {
