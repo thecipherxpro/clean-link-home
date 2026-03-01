@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,7 +7,7 @@ import PortalHeader from '@/components/PortalHeader';
 import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Clock, MapPin, ChevronRight } from 'lucide-react';
+import { Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Booking = Tables<'bookings'>;
@@ -50,26 +50,41 @@ const AddressSvg = () => (
   </svg>
 );
 
+const statusColor = (status: string) => {
+  switch (status) {
+    case 'posted': return 'bg-muted text-muted-foreground';
+    case 'applied': return 'bg-chart-4/15 text-chart-4';
+    case 'accepted': return 'bg-chart-2/15 text-chart-2';
+    case 'on_the_way':
+    case 'arrived':
+    case 'job_started':
+    case 'in_progress': return 'bg-primary/15 text-primary';
+    case 'completed': return 'bg-success/15 text-success';
+    case 'cancelled': return 'bg-destructive/15 text-destructive';
+    default: return 'bg-muted text-muted-foreground';
+  }
+};
+
 const CustomerHome = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [upcoming, setUpcoming] = useState<BookingWithPkg[]>([]);
+  const [recent, setRecent] = useState<BookingWithPkg[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [activeCount, setActiveCount] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const load = async () => {
       if (!user) return;
 
-      const [upcomingRes, totalRes, activeRes] = await Promise.all([
+      const [recentRes, totalRes, activeRes] = await Promise.all([
         supabase
           .from('bookings')
           .select('*, packages(name_en, name_pt), addresses(label, city)')
           .eq('customer_id', user.id)
-          .in('status', ['posted', 'applied', 'accepted', 'in_progress'])
-          .order('scheduled_date', { ascending: true })
-          .limit(3),
+          .order('created_at', { ascending: false })
+          .limit(6),
         supabase
           .from('bookings')
           .select('id', { count: 'exact', head: true })
@@ -81,14 +96,14 @@ const CustomerHome = () => {
           .in('status', ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress']),
       ]);
 
-      setUpcoming((upcomingRes.data as BookingWithPkg[]) || []);
+      setRecent((recentRes.data as BookingWithPkg[]) || []);
       setTotalCount(totalRes.count || 0);
       setActiveCount(activeRes.count || 0);
     };
     load();
   }, [user]);
 
-  const activeBooking = upcoming.find(b =>
+  const activeBooking = recent.find(b =>
     ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'].includes(b.status)
   );
 
@@ -125,8 +140,11 @@ const CustomerHome = () => {
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium opacity-80">{t('active_booking' as any)}</p>
-                <p className="text-base font-bold mt-0.5">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <p className="text-xs font-medium opacity-80">{t('active_booking' as any)}</p>
+                </div>
+                <p className="text-base font-bold">
                   {activeBooking.packages
                     ? language === 'pt' ? activeBooking.packages.name_pt : activeBooking.packages.name_en
                     : ''}
@@ -168,20 +186,22 @@ const CustomerHome = () => {
           </div>
         </div>
 
-        {/* Upcoming Bookings */}
+        {/* Recent Bookings Carousel */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-base font-semibold text-foreground">{t('upcoming_bookings')}</h3>
-            {upcoming.length > 0 && (
+            <h3 className="text-base font-semibold text-foreground">{t('recent_bookings' as any)}</h3>
+            {recent.length > 0 && (
               <button
                 onClick={() => navigate('/customer/bookings')}
-                className="text-xs font-medium text-primary"
+                className="flex items-center gap-1 text-xs font-medium text-primary"
               >
                 {t('see_all' as any)}
+                <ArrowRight className="h-3 w-3" />
               </button>
             )}
           </div>
-          {upcoming.length === 0 ? (
+
+          {recent.length === 0 ? (
             <div className="rounded-2xl border border-border bg-card p-8 text-center">
               <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
               <p className="text-sm text-muted-foreground">{t('no_bookings')}</p>
@@ -193,23 +213,59 @@ const CustomerHome = () => {
               </button>
             </div>
           ) : (
-            <div className="space-y-2">
-              {upcoming.map(b => {
+            <div
+              ref={scrollRef}
+              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none -mx-5 px-5 pb-1"
+              data-no-swipe
+            >
+              {recent.map(b => {
                 const pkgName = b.packages ? (language === 'pt' ? b.packages.name_pt : b.packages.name_en) : '';
                 return (
                   <button
                     key={b.id}
-                    className="w-full rounded-xl border border-border bg-card p-3.5 text-left transition-all active:scale-[0.98]"
+                    className="min-w-[260px] max-w-[280px] snap-start shrink-0 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
                     onClick={() => navigate('/customer/bookings')}
                   >
-                    <div className="flex items-center justify-between">
-                      <p className="font-medium text-foreground text-sm">{pkgName}</p>
-                      <Badge variant="secondary" className="text-[10px]">{t(`status_${b.status}` as any)}</Badge>
+                    {/* Header row */}
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm text-foreground truncate">{pkgName}</p>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                          #{b.id.slice(0, 8).toUpperCase()}
+                        </p>
+                      </div>
+                      <Badge className={`${statusColor(b.status)} border-0 text-[10px] font-medium shrink-0 ml-2`}>
+                        {t(`status_${b.status}` as any)}
+                      </Badge>
                     </div>
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1.5">
-                      <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{b.scheduled_date}</span>
-                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{b.scheduled_time}</span>
-                      {b.addresses && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{b.addresses.city}</span>}
+
+                    {/* Divider */}
+                    <div className="h-px bg-border mb-3" />
+
+                    {/* Details */}
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Calendar className="h-3.5 w-3.5 text-primary/60 shrink-0" />
+                        <span>{b.scheduled_date}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Clock className="h-3.5 w-3.5 text-primary/60 shrink-0" />
+                        <span>{b.scheduled_time}</span>
+                      </div>
+                      {b.addresses && (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <MapPin className="h-3.5 w-3.5 text-primary/60 shrink-0" />
+                          <span className="truncate">{b.addresses.label} · {b.addresses.city}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Price footer */}
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
+                      <span className="text-sm font-bold text-foreground">
+                        €{b.total_price.toFixed(2)}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
                     </div>
                   </button>
                 );
