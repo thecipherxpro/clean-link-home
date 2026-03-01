@@ -4,9 +4,9 @@ import UserAvatar from '@/components/UserAvatar';
 import { cn } from '@/lib/utils';
 
 const roleColors: Record<string, string> = {
-  customer: 'bg-primary/10 text-primary',
-  provider: 'bg-chart-2/10 text-chart-2',
-  admin: 'bg-destructive/10 text-destructive',
+  customer: 'bg-primary text-primary-foreground',
+  provider: 'bg-chart-2 text-white',
+  admin: 'bg-destructive text-destructive-foreground',
 };
 
 const DashboardGreeting = ({ className }: { className?: string }) => {
