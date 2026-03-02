@@ -262,6 +262,7 @@ const CustomerHome = () => {
               {/* End spacer for last card padding */}
               <div className="shrink-0 w-1" aria-hidden="true" />
             </div>
+          </div>
           }
         </div>
       </div>
