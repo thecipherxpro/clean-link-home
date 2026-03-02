@@ -19,6 +19,7 @@ import JobDetailSheet from '@/components/JobDetailSheet';
 import { useToast } from '@/hooks/use-toast';
 import { Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2, Send, ChevronRight } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
+import { formatTime12h } from '@/lib/utils';
 
 type Booking = Tables<'bookings'>;
 
