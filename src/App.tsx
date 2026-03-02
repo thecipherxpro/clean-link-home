@@ -16,6 +16,7 @@ import ProviderOnboarding from "./pages/ProviderOnboarding";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
+import BookingDetail from "./pages/BookingDetail";
 
 // Customer
 import CustomerHome from "./pages/customer/CustomerHome";
@@ -77,6 +78,7 @@ const App = () => (
               <Route path="/customer/profile" element={<ProtectedRoute allowedRoles={['customer']}><CustomerProfile /></ProtectedRoute>} />
               <Route path="/customer/addresses" element={<ProtectedRoute allowedRoles={['customer']}><CustomerAddresses /></ProtectedRoute>} />
               <Route path="/customer/settings" element={<ProtectedRoute allowedRoles={['customer']}><CustomerSettings /></ProtectedRoute>} />
+              <Route path="/customer/booking/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><BookingDetail /></ProtectedRoute>} />
 
               {/* Provider routes */}
               <Route path="/provider" element={<ProtectedRoute allowedRoles={['provider']}><ProviderDashboard /></ProtectedRoute>} />
@@ -87,6 +89,7 @@ const App = () => (
               <Route path="/provider/chat" element={<ProtectedRoute allowedRoles={['provider']}><ProviderChat /></ProtectedRoute>} />
               <Route path="/provider/active-job/:bookingId" element={<ProtectedRoute allowedRoles={['provider']}><ProviderActiveJob /></ProtectedRoute>} />
               <Route path="/provider/settings" element={<ProtectedRoute allowedRoles={['provider']}><ProviderSettings /></ProtectedRoute>} />
+              <Route path="/provider/booking/:bookingId" element={<ProtectedRoute allowedRoles={['provider']}><BookingDetail /></ProtectedRoute>} />
 
               {/* Admin routes */}
               <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminLayout /></ProtectedRoute>}>
