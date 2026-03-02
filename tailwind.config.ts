@@ -13,36 +13,29 @@ export default {
   		}
   	},
   	extend: {
-  		fontFamily: {
-  			sans: [
-  				'ui-sans-serif',
-  				'system-ui',
-  				'sans-serif',
-  				'Apple Color Emoji',
-  				'Segoe UI Emoji',
-  				'Segoe UI Symbol',
-  				'Noto Color Emoji'
-  			],
-  			serif: [
-  				'Cormorant Garamond',
-  				'ui-serif',
-  				'Georgia',
-  				'Cambria',
-  				'Times New Roman',
-  				'Times',
-  				'serif'
-  			],
-  			mono: [
-  				'ui-monospace',
-  				'SFMono-Regular',
-  				'Menlo',
-  				'Monaco',
-  				'Consolas',
-  				'Liberation Mono',
-  				'Courier New',
-  				'monospace'
-  			]
-  		},
+		fontFamily: {
+			sans: [
+				'Uber Move Text',
+				'-apple-system',
+				'BlinkMacSystemFont',
+				'Segoe UI',
+				'Roboto',
+				'Helvetica',
+				'Arial',
+				'sans-serif'
+			],
+		},
+		fontSize: {
+			'2xs': ['0.6875rem', { lineHeight: '1.3' }],
+			xs: ['0.75rem', { lineHeight: '1.35' }],
+			sm: ['0.8125rem', { lineHeight: '1.4' }],
+			base: ['0.9375rem', { lineHeight: '1.45' }],
+			lg: ['1.0625rem', { lineHeight: '1.35' }],
+			xl: ['1.25rem', { lineHeight: '1.25' }],
+			'2xl': ['1.5rem', { lineHeight: '1.15' }],
+			'3xl': ['2rem', { lineHeight: '1.1' }],
+			'4xl': ['2.5rem', { lineHeight: '1.05' }],
+		},
   		colors: {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
