@@ -17,6 +17,7 @@ import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import { statusConfig } from '@/lib/booking-types';
+import ReceiptSheet from '@/components/ReceiptSheet';
 
 interface BookingFull {
   id: string;
@@ -73,7 +74,7 @@ const BookingDetail = () => {
   const [booking, setBooking] = useState<BookingFull | null>(null);
   const [otherPerson, setOtherPerson] = useState<PersonProfile | null>(null);
   const [loading, setLoading] = useState(true);
-
+  const [receiptOpen, setReceiptOpen] = useState(false);
   useEffect(() => {
     if (!bookingId || !user) return;
 
@@ -187,6 +188,7 @@ const BookingDetail = () => {
             <ActionButton
               icon={Receipt}
               label={language === 'pt' ? 'Recibo' : 'Receipt'}
+              onClick={() => setReceiptOpen(true)}
             />
             <ActionButton
               icon={MessageSquare}
@@ -340,6 +342,14 @@ const BookingDetail = () => {
           </div>
         </div>
       </div>
+
+      {/* Receipt Bottom Sheet */}
+      <ReceiptSheet
+        open={receiptOpen}
+        onOpenChange={setReceiptOpen}
+        booking={booking}
+        personName={personName}
+      />
     </div>
   );
 };
