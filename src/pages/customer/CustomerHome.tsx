@@ -82,10 +82,10 @@ const CustomerHome = () => {
   );
 
   const quickAccess = [
-    { img: quickBookImg, label: t('book_now'), path: '/customer/book' },
-    { img: quickBookingsImg, label: t('bookings'), path: '/customer/bookings' },
-    { img: quickChatImg, label: t('chat'), path: '/customer/chat' },
-    { img: quickAddressesImg, label: t('my_addresses'), path: '/customer/addresses' },
+    { img: quickBookImg, label: t('book_now'), path: '/customer/book', bg: 'bg-primary/10' },
+    { img: quickBookingsImg, label: t('bookings'), path: '/customer/bookings', bg: 'bg-chart-2/10' },
+    { img: quickChatImg, label: t('chat'), path: '/customer/chat', bg: 'bg-chart-4/10' },
+    { img: quickAddressesImg, label: t('my_addresses'), path: '/customer/addresses', bg: 'bg-accent' },
   ];
 
   return (
@@ -152,7 +152,7 @@ const CustomerHome = () => {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="w-[80vw] min-w-[280px] max-w-[340px] snap-start shrink-0 flex rounded-2xl overflow-hidden bg-primary/10 text-left transition-all active:scale-[0.98]"
+                className={`w-[85vw] min-w-[300px] max-w-[360px] snap-start shrink-0 flex rounded-2xl overflow-hidden ${item.bg} text-left transition-all active:scale-[0.98]`}
               >
                 {/* Text side */}
                 <div className="flex flex-col justify-between p-4 flex-1 min-w-0">
