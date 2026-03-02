@@ -17,7 +17,7 @@ import {
   Navigation, Phone, Camera, Clock, Play, CheckCircle,
   MapPin, Package, Calendar, Timer, AlertCircle, Home, FileText, ListChecks,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, formatTime12h } from '@/lib/utils';
 import {
   MobileSheet,
   MobileSheetContent,
@@ -463,7 +463,7 @@ const ProviderActiveJob = () => {
                   <Clock className="h-3 w-3 inline mr-1" />
                   {language === 'pt' ? 'Hora' : 'Time'}
                 </p>
-                <p className="text-sm text-foreground">{booking.scheduled_time}</p>
+                <p className="text-sm text-foreground">{formatTime12h(booking.scheduled_time)}</p>
               </div>
             </div>
             {booking.notes && (
