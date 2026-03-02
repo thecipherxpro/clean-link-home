@@ -15,7 +15,6 @@ export default {
   	extend: {
   		fontFamily: {
   			sans: [
-  				'Inter',
   				'ui-sans-serif',
   				'system-ui',
   				'sans-serif',
@@ -25,7 +24,7 @@ export default {
   				'Noto Color Emoji'
   			],
   			serif: [
-  				'Libre Caslon Text',
+  				'Cormorant Garamond',
   				'ui-serif',
   				'Georgia',
   				'Cambria',
