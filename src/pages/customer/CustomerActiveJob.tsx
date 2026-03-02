@@ -363,12 +363,11 @@ const CustomerActiveJob = () => {
                     src={`https://www.google.com/maps?q=${encodeURIComponent(`${addr.street}, ${addr.city}${addr.postal_code ? ` ${addr.postal_code}` : ''}`)}&z=15&output=embed`}
                   />
                 </div>
-               </div>
+              </div>
 
-               {/* Status Stepper — Uber vertical timeline */}
-               <div className="pt-5">
-                 <JobStatusStepper currentStatus={booking.status} />
-               </div>
+              {/* Status Stepper — Uber vertical timeline */}
+              <div className="px-5 pt-5 pb-1">
+                <JobStatusStepper currentStatus={booking.status} />
               </div>
               <Separator />
             </>
