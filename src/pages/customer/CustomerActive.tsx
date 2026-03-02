@@ -68,7 +68,7 @@ const CustomerActive = () => {
         {/* Live Job Hero */}
         {liveJob && (
           <button
-            onClick={() => navigate(`/customer/booking/${liveJob.id}`)}
+            onClick={() => navigate(`/customer/active-job/${liveJob.id}`)}
             className="relative w-full rounded-2xl bg-primary p-5 text-left text-primary-foreground mb-5 transition-transform active:scale-[0.98] overflow-hidden"
           >
             {/* Animated pulse ring */}
@@ -158,7 +158,7 @@ const CustomerActive = () => {
                   language={language}
                   statusLabel={statusLabel}
                   formatDuration={formatDuration}
-                  onClick={() => navigate(`/customer/booking/${booking.id}`)}
+                  onClick={() => navigate(`/customer/active-job/${booking.id}`)}
                 />
               ))}
 
