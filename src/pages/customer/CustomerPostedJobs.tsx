@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -7,16 +7,17 @@ import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { MobileAlertSheet } from '@/components/ui/mobile-alert-sheet';
 import {
   Calendar, Clock, MapPin, Timer, ChevronRight, Users, Briefcase,
-  CheckCircle2, XCircle, Eye, Sparkles, Package,
+  CheckCircle2, XCircle, Eye, Sparkles,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
+import { toast } from 'sonner';
 
 interface Applicant {
   id: string;
@@ -42,6 +43,11 @@ const CustomerPostedJobs = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [applicants, setApplicants] = useState<Record<string, Applicant[]>>({});
   const [loadingApplicants, setLoadingApplicants] = useState<string | null>(null);
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  // Confirm sheets
+  const [acceptSheet, setAcceptSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
+  const [rejectSheet, setRejectSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
 
   useEffect(() => {
     if (!user) return;
@@ -97,6 +103,79 @@ const CustomerPostedJobs = () => {
       fetchApplicants(bookingId);
     }
   };
+
+  const handleAccept = useCallback(async () => {
+    const { app, bookingId } = acceptSheet;
+    if (!app) return;
+    setActionLoading(app.id);
+    try {
+      // 1. Accept this application
+      const { error: e1 } = await supabase
+        .from('job_applications')
+        .update({ status: 'accepted' })
+        .eq('id', app.id);
+      if (e1) throw e1;
+
+      // 2. Assign provider & update booking status
+      const { error: e2 } = await supabase
+        .from('bookings')
+        .update({ provider_id: app.provider_id, status: 'accepted' })
+        .eq('id', bookingId);
+      if (e2) throw e2;
+
+      // 3. Reject all other pending applications for this booking
+      await supabase
+        .from('job_applications')
+        .update({ status: 'rejected' })
+        .eq('booking_id', bookingId)
+        .neq('id', app.id)
+        .eq('status', 'pending');
+
+      // Update local state
+      setApplicants(prev => {
+        const updated = (prev[bookingId] || []).map(a =>
+          a.id === app.id ? { ...a, status: 'accepted' } : a.status === 'pending' ? { ...a, status: 'rejected' } : a
+        );
+        return { ...prev, [bookingId]: updated };
+      });
+
+      // Remove booking from list (it's no longer posted/applied)
+      setBookings(prev => prev.filter(b => b.id !== bookingId));
+      setExpandedId(null);
+
+      toast.success(language === 'pt' ? 'Prestador aceite com sucesso!' : 'Provider accepted successfully!');
+    } catch {
+      toast.error(language === 'pt' ? 'Erro ao aceitar candidatura' : 'Failed to accept application');
+    } finally {
+      setActionLoading(null);
+    }
+  }, [acceptSheet, language]);
+
+  const handleReject = useCallback(async () => {
+    const { app, bookingId } = rejectSheet;
+    if (!app) return;
+    setActionLoading(app.id);
+    try {
+      const { error } = await supabase
+        .from('job_applications')
+        .update({ status: 'rejected' })
+        .eq('id', app.id);
+      if (error) throw error;
+
+      setApplicants(prev => ({
+        ...prev,
+        [bookingId]: (prev[bookingId] || []).map(a =>
+          a.id === app.id ? { ...a, status: 'rejected' } : a
+        ),
+      }));
+
+      toast.success(language === 'pt' ? 'Candidatura rejeitada' : 'Application rejected');
+    } catch {
+      toast.error(language === 'pt' ? 'Erro ao rejeitar' : 'Failed to reject');
+    } finally {
+      setActionLoading(null);
+    }
+  }, [rejectSheet, language]);
 
   const formatDuration = (mins: number) => {
     const h = Math.floor(mins / 60);
@@ -288,11 +367,16 @@ const CustomerPostedJobs = () => {
                                 ? `${profile.first_name?.[0] || ''}${profile.last_name?.[0] || ''}`.toUpperCase()
                                 : '??';
                               const statusBadge = applicantStatusBadge(app.status);
+                              const isPending = app.status === 'pending';
+                              const isLoading = actionLoading === app.id;
 
                               return (
                                 <div
                                   key={app.id}
-                                  className="rounded-xl bg-card border border-border p-3"
+                                  className={cn(
+                                    'rounded-xl bg-card border border-border p-3 transition-opacity',
+                                    isLoading && 'opacity-50 pointer-events-none'
+                                  )}
                                 >
                                   <div className="flex items-center gap-3">
                                     <Avatar className="h-11 w-11 border-2 border-border">
@@ -321,16 +405,52 @@ const CustomerPostedJobs = () => {
                                       </div>
                                     </div>
 
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        navigate(`/provider-profile/${app.provider_id}`);
-                                      }}
-                                      className="flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-all active:scale-95 hover:bg-muted shrink-0"
-                                    >
-                                      <Eye className="h-3 w-3" />
-                                      {language === 'pt' ? 'Ver' : 'View'}
-                                    </button>
+                                    {/* Action buttons */}
+                                    {isPending ? (
+                                      <div className="flex items-center gap-1.5 shrink-0">
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setAcceptSheet({ open: true, app, bookingId: booking.id });
+                                          }}
+                                          className="flex items-center justify-center h-9 w-9 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 transition-all active:scale-90 hover:bg-emerald-200"
+                                          aria-label="Accept"
+                                        >
+                                          <CheckCircle2 className="h-4.5 w-4.5" />
+                                        </button>
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setRejectSheet({ open: true, app, bookingId: booking.id });
+                                          }}
+                                          className="flex items-center justify-center h-9 w-9 rounded-full bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 transition-all active:scale-90 hover:bg-red-200"
+                                          aria-label="Reject"
+                                        >
+                                          <XCircle className="h-4.5 w-4.5" />
+                                        </button>
+                                        <button
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            navigate(`/provider-profile/${app.provider_id}`);
+                                          }}
+                                          className="flex items-center justify-center h-9 w-9 rounded-full border border-border bg-card text-foreground transition-all active:scale-90 hover:bg-muted"
+                                          aria-label="View profile"
+                                        >
+                                          <Eye className="h-4 w-4" />
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          navigate(`/provider-profile/${app.provider_id}`);
+                                        }}
+                                        className="flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-all active:scale-95 hover:bg-muted shrink-0"
+                                      >
+                                        <Eye className="h-3 w-3" />
+                                        {language === 'pt' ? 'Ver' : 'View'}
+                                      </button>
+                                    )}
                                   </div>
 
                                   {app.message && (
@@ -361,6 +481,41 @@ const CustomerPostedJobs = () => {
           </div>
         )}
       </div>
+
+      {/* Accept confirmation sheet */}
+      <MobileAlertSheet
+        open={acceptSheet.open}
+        onOpenChange={(open) => setAcceptSheet(prev => ({ ...prev, open }))}
+        title={language === 'pt' ? 'Aceitar prestador?' : 'Accept provider?'}
+        description={
+          acceptSheet.app?.profile
+            ? (language === 'pt'
+              ? `${acceptSheet.app.profile.first_name} ${acceptSheet.app.profile.last_name} será atribuído(a) a este trabalho. Todas as outras candidaturas pendentes serão automaticamente rejeitadas.`
+              : `${acceptSheet.app.profile.first_name} ${acceptSheet.app.profile.last_name} will be assigned to this job. All other pending applications will be automatically rejected.`)
+            : ''
+        }
+        actionLabel={language === 'pt' ? 'Sim, aceitar' : 'Yes, accept'}
+        cancelLabel={language === 'pt' ? 'Cancelar' : 'Cancel'}
+        onAction={handleAccept}
+      />
+
+      {/* Reject confirmation sheet */}
+      <MobileAlertSheet
+        open={rejectSheet.open}
+        onOpenChange={(open) => setRejectSheet(prev => ({ ...prev, open }))}
+        title={language === 'pt' ? 'Rejeitar candidatura?' : 'Reject application?'}
+        description={
+          acceptSheet.app?.profile
+            ? (language === 'pt'
+              ? `Tem a certeza que deseja rejeitar ${rejectSheet.app?.profile?.first_name || ''}?`
+              : `Are you sure you want to reject ${rejectSheet.app?.profile?.first_name || ''}?`)
+            : ''
+        }
+        actionLabel={language === 'pt' ? 'Sim, rejeitar' : 'Yes, reject'}
+        cancelLabel={language === 'pt' ? 'Cancelar' : 'Cancel'}
+        onAction={handleReject}
+        destructive
+      />
 
       <BottomNav />
     </div>
