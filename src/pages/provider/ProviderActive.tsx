@@ -222,7 +222,7 @@ const ActiveJobCard = ({
   const cfg = statusConfig[booking.status] || statusConfig.accepted;
   const extras = Array.isArray(booking.extras) ? booking.extras : [];
   const earnings = calcProviderEarnings(Number(booking.total_price));
-  const stepIndex = ACTIVE_STATUSES.indexOf(booking.status);
+  const stepIndex = (['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'] as string[]).indexOf(booking.status);
 
   return (
     <button

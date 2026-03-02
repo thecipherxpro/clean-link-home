@@ -198,7 +198,7 @@ const ActiveBookingCard = ({
   const cfg = statusConfig[booking.status] || statusConfig.accepted;
   const extras = Array.isArray(booking.extras) ? booking.extras : [];
 
-  const stepIndex = ACTIVE_STATUSES.indexOf(booking.status);
+  const stepIndex = (['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'] as string[]).indexOf(booking.status);
 
   return (
     <button
