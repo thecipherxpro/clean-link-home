@@ -141,10 +141,12 @@ const CustomerHome = () => {
         }
 
         {/* Quick Access Carousel */}
+        <div>
+          <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
+        </div>
         <div className="-mx-5">
-          <h3 className="mb-3 px-5 text-base font-semibold text-foreground">{t('quick_access')}</h3>
           <div
-            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 pb-2 touch-pan-x"
+            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pl-5 pr-3 pb-2 touch-pan-x"
             style={{ WebkitOverflowScrolling: 'touch' }}
             data-no-swipe>
             
@@ -152,7 +154,7 @@ const CustomerHome = () => {
             <button
               key={item.path}
               onClick={() => navigate(item.path)}
-              className={`w-[85vw] min-w-[300px] max-w-[360px] snap-start shrink-0 flex rounded-2xl overflow-hidden ${item.bg} text-left transition-all active:scale-[0.98]`}>
+              className={`w-[75vw] min-w-[260px] max-w-[340px] snap-start shrink-0 flex rounded-2xl overflow-hidden ${item.bg} text-left transition-all active:scale-[0.98]`}>
               
                 {/* Text side */}
                 <div className={`flex flex-col justify-between p-4 flex-1 min-w-0 ${item.bg}`}>
@@ -172,8 +174,8 @@ const CustomerHome = () => {
         </div>
 
         {/* Recent Bookings Carousel */}
-        <div className="-mx-5">
-          <div className="flex items-center justify-between mb-3 px-5">
+        <div>
+          <div className="flex items-center justify-between mb-3">
             <h3 className="text-base font-semibold text-foreground">{t('recent_bookings' as any)}</h3>
             {recent.length > 0 &&
             <button
