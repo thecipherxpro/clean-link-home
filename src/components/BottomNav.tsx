@@ -17,7 +17,7 @@ interface NavItem {
 const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { role } = useAuth();
 
   const customerItems: NavItem[] = [
