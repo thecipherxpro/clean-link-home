@@ -8,6 +8,7 @@ import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import { Briefcase, DollarSign, Calendar, Clock, MapPin, ArrowRight } from 'lucide-react';
+import { formatTime12h } from '@/lib/utils';
 import { format } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
 import providerChatImg from '@/assets/provider-quick-chat.png';
@@ -115,7 +116,7 @@ const ProviderDashboard = () => {
                     </div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
                       <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{b.scheduled_date}</span>
-                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{b.scheduled_time}</span>
+                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{formatTime12h(b.scheduled_time)}</span>
                       {b.addresses && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{b.addresses.city}</span>}
                     </div>
                   </div>

@@ -223,7 +223,7 @@ const JobCard = ({ job, language, t, applied, onTap }: JobCardProps) => {
 
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
         <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {job.scheduled_date}</span>
-        <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {job.scheduled_time}</span>
+        <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {formatTime12h(job.scheduled_time)}</span>
       </div>
 
       {applied && (
