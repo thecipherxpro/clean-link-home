@@ -140,27 +140,34 @@ const CustomerHome = () => {
           </button>
         )}
 
-        {/* Quick Access Grid */}
-        <div>
-          <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
-          <div className="grid grid-cols-2 gap-3">
+        {/* Quick Access Carousel */}
+        <div className="-mx-5">
+          <h3 className="mb-3 px-5 text-base font-semibold text-foreground">{t('quick_access')}</h3>
+          <div
+            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 pb-2 touch-pan-x"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+            data-no-swipe
+          >
             {quickAccess.map((item) => (
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="flex flex-col rounded-2xl bg-card overflow-hidden text-left transition-all active:scale-[0.97]"
+                className="w-[80vw] min-w-[280px] max-w-[340px] snap-start shrink-0 flex rounded-2xl overflow-hidden bg-primary/10 text-left transition-all active:scale-[0.98]"
               >
-                {/* Full-bleed illustration */}
-                <div className="w-full aspect-[4/3] overflow-hidden rounded-2xl">
-                  <img src={item.img} alt={item.label} className="h-full w-full object-cover" />
+                {/* Text side */}
+                <div className="flex flex-col justify-between p-4 flex-1 min-w-0">
+                  <p className="text-lg font-bold text-foreground leading-snug">{item.label}</p>
+                  <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-sm">
+                    {item.label} <ArrowRight className="ml-1 h-3 w-3" />
+                  </span>
                 </div>
-                {/* Label + arrow */}
-                <div className="flex items-center gap-1 px-1 pt-2.5 pb-1">
-                  <p className="text-sm font-bold text-foreground">{item.label}</p>
-                  <ArrowRight className="h-4 w-4 text-foreground" />
+                {/* Image side */}
+                <div className="w-[45%] shrink-0">
+                  <img src={item.img} alt={item.label} className="h-full w-full object-cover" />
                 </div>
               </button>
             ))}
+            <div className="shrink-0 w-1" aria-hidden="true" />
           </div>
         </div>
 
