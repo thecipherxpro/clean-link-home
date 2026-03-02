@@ -189,7 +189,7 @@ const CustomerHome = () => {
           </div>
 
           {recent.length === 0 ?
-          <div className="mx-5 rounded-2xl border border-border bg-card p-8 text-center">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
               <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
               <p className="text-sm text-muted-foreground">{t('no_bookings')}</p>
               <button
@@ -200,9 +200,10 @@ const CustomerHome = () => {
               </button>
             </div> :
 
+          <div className="-mx-5">
           <div
             ref={scrollRef}
-            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 pb-2 touch-pan-x"
+            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pl-5 pr-3 pb-2 touch-pan-x"
             style={{ WebkitOverflowScrolling: 'touch' }}
             data-no-swipe>
             
