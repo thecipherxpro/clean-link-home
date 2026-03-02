@@ -292,14 +292,11 @@ const CustomerActiveJob = () => {
             </>
           )}
 
-          {/* Provider Section */}
+          {/* Provider Section — Uber-style card */}
           {providerProfile && (
             <>
               <div className="py-5">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-                  {pt ? 'Prestador de Serviço' : 'Service Provider'}
-                </p>
-                <div className="flex items-center gap-4">
+                <div className="flex items-start gap-4">
                   <UserAvatar
                     firstName={providerProfile.first_name}
                     lastName={providerProfile.last_name}
@@ -307,45 +304,62 @@ const CustomerActiveJob = () => {
                     size="lg"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-base font-bold text-foreground truncate">
+                    <p className="text-lg font-black tracking-tight text-foreground truncate">
                       {providerProfile.first_name} {providerProfile.last_name}
                     </p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-2 py-0.5 rounded">
+                        {pt ? 'Prestador' : 'Service Provider'}
+                      </span>
+                      <span className="text-sm text-muted-foreground flex items-center gap-0.5">
+                        ⭐ 4.5 <span className="text-xs">(10 {pt ? 'avaliações' : 'reviews'})</span>
+                      </span>
+                    </div>
+                  </div>
+                  {/* Action icons — right side */}
+                  <div className="flex flex-col gap-2.5 shrink-0">
+                    <button
+                      onClick={() => navigate('/customer/chat')}
+                      className="h-10 w-10 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
+                    >
+                      <MessageCircle className="h-5 w-5" />
+                    </button>
                     {providerProfile.phone && (
-                      <p className="text-sm text-muted-foreground">{providerProfile.phone}</p>
+                      <a href={`tel:${providerProfile.phone}`}>
+                        <span className="h-10 w-10 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">
+                          <Phone className="h-5 w-5" />
+                        </span>
+                      </a>
                     )}
                   </div>
-                </div>
-                {/* Quick Actions */}
-                <div className="flex gap-3 mt-4">
-                  {providerProfile.phone && (
-                    <a href={`tel:${providerProfile.phone}`} className="flex-1">
-                      <Button variant="outline" className="w-full gap-2 h-11 text-sm font-bold">
-                        <Phone className="h-4 w-4" />
-                        {pt ? 'Ligar' : 'Call'}
-                      </Button>
-                    </a>
-                  )}
-                  <Button
-                    variant="outline"
-                    onClick={() => navigate('/customer/chat')}
-                    className="flex-1 gap-2 h-11 text-sm font-bold"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    Chat
-                  </Button>
                 </div>
               </div>
               <Separator />
             </>
           )}
 
-          {/* Map */}
+          {/* Address + Map — Uber style */}
           {addr && (
             <>
               <div className="py-5">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-                  {pt ? 'Localização' : 'Location'}
-                </p>
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <p className="text-base font-black tracking-tight text-foreground">{addr.street}</p>
+                    <p className="text-sm text-muted-foreground mt-0.5">
+                      {addr.city}{addr.postal_code ? `, ${addr.postal_code}` : ''}
+                      {addr.state_province ? `, ${addr.state_province}` : ''}
+                      {addr.country ? `, ${addr.country}` : ''}
+                    </p>
+                  </div>
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${addr.street}, ${addr.city}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="h-10 w-10 rounded-full border border-border flex items-center justify-center text-primary shrink-0 hover:bg-muted transition-colors"
+                  >
+                    <MapPin className="h-5 w-5" />
+                  </a>
+                </div>
                 <div className="rounded-xl overflow-hidden border border-border">
                   <iframe
                     title="Map"
