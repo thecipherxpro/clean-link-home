@@ -11,6 +11,7 @@ import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { formatTime12h } from '@/lib/utils';
 import { Circle, Square, Clock, MapPin } from 'lucide-react';
+import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
 
 interface ReceiptSheetProps {
   open: boolean;
@@ -40,9 +41,10 @@ interface ReceiptSheetProps {
     } | null;
   } | null;
   personName: string;
+  isProvider?: boolean;
 }
 
-const ReceiptSheet = ({ open, onOpenChange, booking, personName }: ReceiptSheetProps) => {
+const ReceiptSheet = ({ open, onOpenChange, booking, personName, isProvider }: ReceiptSheetProps) => {
   const { language } = useLanguage();
 
   if (!booking) return null;
@@ -92,6 +94,25 @@ const ReceiptSheet = ({ open, onOpenChange, booking, personName }: ReceiptSheetP
             <p className="text-2xl font-black text-foreground">Total</p>
             <p className="text-2xl font-black text-foreground">€{Number(booking.total_price).toFixed(2)}</p>
           </div>
+
+          {/* Provider Earnings */}
+          {isProvider && (
+            <>
+              <Separator className="my-4" />
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
+                {pt ? 'Os seus ganhos' : 'Your earnings'}
+              </p>
+              <ReceiptLine label={pt ? 'Total da reserva' : 'Booking total'} value={`€${Number(booking.total_price).toFixed(2)}`} />
+              <div className="flex justify-between mt-1">
+                <p className="text-sm text-destructive">{pt ? 'Taxa da plataforma (15%)' : 'Platform fee (15%)'}</p>
+                <p className="text-sm text-destructive">-€{calcPlatformFee(Number(booking.total_price)).toFixed(2)}</p>
+              </div>
+              <div className="flex justify-between mt-2">
+                <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">{pt ? 'Você ganha' : 'You earn'}</p>
+                <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">€{calcProviderEarnings(Number(booking.total_price)).toFixed(2)}</p>
+              </div>
+            </>
+          )}
 
           <Separator className="my-4" />
 

@@ -17,6 +17,7 @@ import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
+import { calcProviderEarnings } from '@/lib/earnings';
 
 type TabFilter = 'active' | 'completed' | 'all';
 const tabOrder: TabFilter[] = ['active', 'completed', 'all'];
@@ -80,7 +81,7 @@ const ProviderBookings = () => {
   const completedCount = bookings.filter(b => b.status === 'completed').length;
   const totalEarned = bookings
     .filter(b => b.status === 'completed')
-    .reduce((sum, b) => sum + Number(b.total_price), 0);
+    .reduce((sum, b) => sum + calcProviderEarnings(Number(b.total_price)), 0);
 
   const tabs: { key: TabFilter; label: string; count: number }[] = [
     { key: 'active', label: language === 'pt' ? 'Ativos' : 'Active', count: activeCount },

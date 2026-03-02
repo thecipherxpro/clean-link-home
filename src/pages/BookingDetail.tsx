@@ -18,6 +18,7 @@ import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import { statusConfig } from '@/lib/booking-types';
 import ReceiptSheet from '@/components/ReceiptSheet';
+import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
 
 interface BookingFull {
   id: string;
@@ -317,6 +318,31 @@ const BookingDetail = () => {
               <p className="text-base font-bold text-foreground">Total</p>
               <p className="text-base font-bold text-foreground">€{Number(booking.total_price).toFixed(2)}</p>
             </div>
+            {/* Provider Earnings Breakdown */}
+            {role === 'provider' && (
+              <>
+                <Separator className="my-2" />
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                  {language === 'pt' ? 'Os seus ganhos' : 'Your earnings'}
+                </p>
+                <ReceiptRow
+                  label={language === 'pt' ? 'Total da reserva' : 'Booking total'}
+                  value={`€${Number(booking.total_price).toFixed(2)}`}
+                />
+                <div className="flex justify-between">
+                  <p className="text-sm text-destructive">{language === 'pt' ? 'Taxa da plataforma (15%)' : 'Platform fee (15%)'}</p>
+                  <p className="text-sm text-destructive">-€{calcPlatformFee(Number(booking.total_price)).toFixed(2)}</p>
+                </div>
+                <div className="flex justify-between">
+                  <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                    {language === 'pt' ? 'Você ganha' : 'You earn'}
+                  </p>
+                  <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                    €{calcProviderEarnings(Number(booking.total_price)).toFixed(2)}
+                  </p>
+                </div>
+              </>
+            )}
           </div>
 
           <Separator className="mb-6" />
@@ -349,6 +375,7 @@ const BookingDetail = () => {
         onOpenChange={setReceiptOpen}
         booking={booking}
         personName={personName}
+        isProvider={role === 'provider'}
       />
     </div>
   );
