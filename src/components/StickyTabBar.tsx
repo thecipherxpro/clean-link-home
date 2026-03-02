@@ -16,8 +16,8 @@ interface StickyTabBarProps {
 
 const StickyTabBar = ({ tabs, activeTab, onTabChange, className }: StickyTabBarProps) => {
   return (
-    <div className={cn('sticky top-[52px] z-30 bg-background', className)}>
-      <div className="flex items-center gap-6 px-5 border-b border-border">
+    <div className={cn('sticky top-[49px] z-30 bg-background border-b border-border', className)}>
+      <div className="flex">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.key;
           return (
@@ -25,7 +25,7 @@ const StickyTabBar = ({ tabs, activeTab, onTabChange, className }: StickyTabBarP
               key={tab.key}
               onClick={() => onTabChange(tab.key)}
               className={cn(
-                'flex items-center gap-2 py-3.5 text-sm font-bold transition-colors relative',
+                'flex-1 flex items-center justify-center gap-2 py-3.5 text-sm font-bold transition-colors relative',
                 isActive
                   ? 'text-foreground'
                   : 'text-muted-foreground/60 hover:text-muted-foreground'

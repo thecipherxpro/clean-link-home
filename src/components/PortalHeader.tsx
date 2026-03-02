@@ -49,8 +49,8 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
-        <div className="flex items-center justify-between px-5 py-3 bg-white">
+      <header className="sticky top-0 z-40 bg-background border-b border-border">
+        <div className="flex items-center justify-between px-5 py-3">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {showBack && !isHome ?
             <button
