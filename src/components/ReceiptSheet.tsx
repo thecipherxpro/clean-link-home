@@ -11,6 +11,7 @@ import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { formatTime12h } from '@/lib/utils';
 import { Circle, Square, Clock, MapPin } from 'lucide-react';
+import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
 
 interface ReceiptSheetProps {
   open: boolean;
@@ -40,9 +41,10 @@ interface ReceiptSheetProps {
     } | null;
   } | null;
   personName: string;
+  isProvider?: boolean;
 }
 
-const ReceiptSheet = ({ open, onOpenChange, booking, personName }: ReceiptSheetProps) => {
+const ReceiptSheet = ({ open, onOpenChange, booking, personName, isProvider }: ReceiptSheetProps) => {
   const { language } = useLanguage();
 
   if (!booking) return null;

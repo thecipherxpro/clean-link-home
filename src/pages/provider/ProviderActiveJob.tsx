@@ -18,6 +18,7 @@ import {
   MapPin, Package, Calendar, Timer, AlertCircle, Home, FileText, ListChecks,
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
+import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
 import {
   MobileSheet,
   MobileSheetContent,
@@ -515,6 +516,20 @@ const ProviderActiveJob = () => {
             <div className="flex justify-between text-sm font-bold">
               <span className="text-foreground">{language === 'pt' ? 'Preço Total' : 'Total Price'}</span>
               <span className="text-primary">€{Number(booking.total_price).toFixed(2)}</span>
+            </div>
+
+            {/* Provider Earnings */}
+            <Separator className="my-2" />
+            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              {language === 'pt' ? 'Os seus ganhos' : 'Your earnings'}
+            </p>
+            <div className="flex justify-between text-xs">
+              <span className="text-destructive">{language === 'pt' ? 'Taxa da plataforma (15%)' : 'Platform fee (15%)'}</span>
+              <span className="text-destructive">-€{calcPlatformFee(Number(booking.total_price)).toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between text-sm font-bold mt-1">
+              <span className="text-emerald-600 dark:text-emerald-400">{language === 'pt' ? 'Você ganha' : 'You earn'}</span>
+              <span className="text-emerald-600 dark:text-emerald-400">€{calcProviderEarnings(Number(booking.total_price)).toFixed(2)}</span>
             </div>
           </TabsContent>
 
