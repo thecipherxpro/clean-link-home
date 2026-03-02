@@ -18,7 +18,7 @@ import { cn, formatTime12h } from '@/lib/utils';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 import { calcProviderEarnings } from '@/lib/earnings';
 
-const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
+const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'] as const;
 
 const ProviderActive = () => {
   const { language } = useLanguage();
@@ -138,8 +138,8 @@ const ProviderActive = () => {
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-4 text-center">
-            <DollarSign className="h-5 w-5 text-emerald-500 mx-auto mb-1.5" />
-            <p className="text-2xl font-black text-emerald-600">€{totalActiveEarnings.toFixed(2)}</p>
+            <DollarSign className="h-5 w-5 text-primary mx-auto mb-1.5" />
+            <p className="text-2xl font-black text-primary">€{totalActiveEarnings.toFixed(2)}</p>
             <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
               {language === 'pt' ? 'Ganhos pendentes' : 'Pending Earnings'}
             </p>
@@ -251,7 +251,7 @@ const ActiveJobCard = ({
             </Badge>
           </div>
           <div className="flex flex-col items-end shrink-0 ml-3">
-            <p className="text-lg font-black text-emerald-600">€{earnings.toFixed(2)}</p>
+            <p className="text-lg font-black text-primary">€{earnings.toFixed(2)}</p>
             <p className="text-[10px] text-muted-foreground">{language === 'pt' ? 'ganhos' : 'earnings'}</p>
           </div>
         </div>

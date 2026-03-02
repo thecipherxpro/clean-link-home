@@ -26,6 +26,7 @@ import CustomerChat from "./pages/customer/CustomerChat";
 import CustomerProfile from "./pages/customer/CustomerProfile";
 import CustomerAddresses from "./pages/customer/CustomerAddresses";
 import CustomerSettings from "./pages/customer/CustomerSettings";
+import CustomerActive from "./pages/customer/CustomerActive";
 
 // Provider
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
@@ -37,6 +38,7 @@ import ProviderSettings from "./pages/provider/ProviderSettings";
 import ProviderPublicProfile from "./pages/provider/ProviderPublicProfile";
 import ProviderChat from "./pages/provider/ProviderChat";
 import ProviderActiveJob from "./pages/provider/ProviderActiveJob";
+import ProviderActive from "./pages/provider/ProviderActive";
 
 // Admin
 import AdminLayout from "./pages/admin/AdminLayout";
