@@ -342,6 +342,14 @@ const BookingDetail = () => {
           </div>
         </div>
       </div>
+
+      {/* Receipt Bottom Sheet */}
+      <ReceiptSheet
+        open={receiptOpen}
+        onOpenChange={setReceiptOpen}
+        booking={booking}
+        personName={personName}
+      />
     </div>
   );
 };
