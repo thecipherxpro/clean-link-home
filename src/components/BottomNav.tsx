@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import {
   Home, CalendarPlus, CalendarDays, MessageCircle, User,
-  LayoutDashboard, Briefcase, Wallet, Users, Tags, BarChart3
+  LayoutDashboard, Briefcase, Wallet, Users, Tags, BarChart3, Zap,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -17,23 +17,23 @@ interface NavItem {
 const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { role } = useAuth();
 
   const customerItems: NavItem[] = [
     { icon: Home, label: t('home'), path: '/customer' },
     { icon: CalendarPlus, label: t('book'), path: '/customer/book' },
+    { icon: Zap, label: language === 'pt' ? 'Ativos' : 'Active', path: '/customer/active' },
     { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings' },
-    { icon: MessageCircle, label: t('chat'), path: '/customer/chat' },
     { icon: User, label: t('profile'), path: '/customer/profile' },
   ];
 
   const providerItems: NavItem[] = [
     { icon: LayoutDashboard, label: t('dashboard'), path: '/provider' },
     { icon: Briefcase, label: t('jobs'), path: '/provider/jobs' },
+    { icon: Zap, label: language === 'pt' ? 'Ativos' : 'Active', path: '/provider/active' },
     { icon: CalendarDays, label: t('bookings'), path: '/provider/bookings' },
     { icon: Wallet, label: t('wallet'), path: '/provider/wallet' },
-    { icon: User, label: t('profile'), path: '/provider/profile' },
   ];
 
   const adminItems: NavItem[] = [
