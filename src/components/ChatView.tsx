@@ -200,7 +200,7 @@ const ChatView = () => {
                 <div className={`max-w-[75%] rounded-2xl px-4 py-2 ${isMine ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`}>
                   <p className="text-sm">{msg.content}</p>
                   <p className={`text-[10px] mt-0.5 ${isMine ? 'text-primary-foreground/60' : 'text-muted-foreground'}`}>
-                    {format(new Date(msg.created_at), 'HH:mm')}
+                    {format(new Date(msg.created_at), 'h:mm a')}
                   </p>
                 </div>
               </div>
@@ -258,7 +258,7 @@ const ChatView = () => {
                   <p className="text-sm text-muted-foreground truncate">{convo.lastMessage || t('no_messages_yet')}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  {convo.lastAt && <span className="text-[10px] text-muted-foreground">{format(new Date(convo.lastAt), 'HH:mm')}</span>}
+                  {convo.lastAt && <span className="text-[10px] text-muted-foreground">{format(new Date(convo.lastAt), 'h:mm a')}</span>}
                   {convo.unread > 0 && (
                     <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground px-1">{convo.unread}</span>
                   )}

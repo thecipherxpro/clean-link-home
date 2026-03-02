@@ -18,6 +18,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { formatTime12h } from '@/lib/utils';
 import {
   Calendar, Clock, MapPin, Package, FileText, Hash, Timer, User,
   CheckCircle, XCircle, Loader2, Home, Building2, BedDouble, PawPrint,
@@ -412,7 +413,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                 label={language === 'pt' ? 'Data' : 'Date'}
                 value={format(parseISO(currentBooking.scheduled_date), 'EEEE, MMM d, yyyy', { locale: language === 'pt' ? ptLocale : undefined })}
               />
-              <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={currentBooking.scheduled_time} />
+              <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={formatTime12h(currentBooking.scheduled_time)} />
               <DetailRow icon={Timer} label={language === 'pt' ? 'Duração' : 'Duration'} value={formatDuration(currentBooking.total_time_minutes)} />
 
               {extras.length > 0 && (
@@ -549,7 +550,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
               <DetailRow
                 icon={CalendarClock}
                 label={language === 'pt' ? 'Criado em' : 'Created'}
-                value={format(parseISO(currentBooking.created_at), "MMM d, yyyy 'at' HH:mm", { locale: language === 'pt' ? ptLocale : undefined })}
+                value={format(parseISO(currentBooking.created_at), "MMM d, yyyy 'at' h:mm a", { locale: language === 'pt' ? ptLocale : undefined })}
                 muted
               />
             </div>

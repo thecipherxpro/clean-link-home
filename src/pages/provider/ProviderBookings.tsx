@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Calendar, MapPin, Clock, ChevronRight, Play } from 'lucide-react';
 import bookingIcon from '@/assets/booking-icon.svg';
 import { format, parseISO } from 'date-fns';
-import { cn } from '@/lib/utils';
+import { cn, formatTime12h } from '@/lib/utils';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 
@@ -165,7 +165,7 @@ const ProviderBookings = () => {
                     </div>
                     <div className="flex items-center gap-1.5 rounded-lg bg-muted px-2.5 py-1">
                       <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="text-xs font-medium text-muted-foreground">{booking.scheduled_time}</span>
+                      <span className="text-xs font-medium text-muted-foreground">{formatTime12h(booking.scheduled_time)}</span>
                     </div>
                     {addr && (
                       <div className="flex items-center gap-1.5 rounded-lg bg-muted px-2.5 py-1">

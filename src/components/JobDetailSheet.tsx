@@ -16,7 +16,7 @@ import {
   Home, Building2, PawPrint, BedDouble, Send, CheckCircle,
   Lock, Hash, CalendarClock, Navigation,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt } from 'date-fns/locale';
 
@@ -122,7 +122,7 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
   const formatCreatedAt = (ts: string) => {
     try {
       const d = parseISO(ts);
-      return format(d, "MMM d, yyyy 'at' HH:mm", { locale: language === 'pt' ? pt : undefined });
+      return format(d, "MMM d, yyyy 'at' h:mm a", { locale: language === 'pt' ? pt : undefined });
     } catch { return ts; }
   };
 
@@ -225,7 +225,7 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
             <Section label={language === 'pt' ? 'Detalhes da Reserva' : 'Booking Details'}>
               <div className="space-y-3">
                 <DetailRow icon={Calendar} label={language === 'pt' ? 'Data' : 'Date'} value={formatScheduledDate(job.scheduled_date)} />
-                <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={job.scheduled_time} />
+                <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={formatTime12h(job.scheduled_time)} />
                 <DetailRow icon={Timer} label={language === 'pt' ? 'Duração' : 'Duration'} value={formatDuration(job.total_time_minutes)} />
 
                 {extras.length > 0 && (
