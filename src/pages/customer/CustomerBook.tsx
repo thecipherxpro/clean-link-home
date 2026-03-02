@@ -290,16 +290,17 @@ const CustomerBook = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Select value={selectedTime} onValueChange={setSelectedTime}>
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue placeholder={t('scheduled_time')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {timeSlots.map(slot => (
-                        <SelectItem key={slot} value={slot}>{slot}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                    <Input
+                      type="time"
+                      value={selectedTime}
+                      onChange={e => setSelectedTime(e.target.value)}
+                      className="rounded-xl pl-10"
+                      min="08:00"
+                      max="18:00"
+                    />
+                  </div>
                 </div>
 
                 <div className="space-y-1.5">
@@ -341,7 +342,7 @@ const CustomerBook = () => {
                   )}
                   <div className="p-4">
                     <p className="text-xs text-muted-foreground uppercase tracking-wide">{t('date_time')}</p>
-                    <p className="font-medium text-foreground">{format(selectedDate, 'PPP')} · {selectedTime}</p>
+                    <p className="font-medium text-foreground">{format(selectedDate, 'PPP')} · {formatTime12h(selectedTime)}</p>
                   </div>
                   {notes.trim() && (
                     <div className="p-4">
