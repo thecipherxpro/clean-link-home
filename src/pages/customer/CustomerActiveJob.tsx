@@ -239,13 +239,6 @@ const CustomerActiveJob = () => {
             </div>
           )}
 
-          {/* Status Stepper */}
-          <div className="pb-5">
-            <JobStatusStepper currentStatus={booking.status} />
-          </div>
-
-          <Separator />
-
           {/* Timer (when job_started) */}
           {booking.status === 'job_started' && remaining !== null && (
             <>
@@ -311,8 +304,8 @@ const CustomerActiveJob = () => {
                       {providerProfile.first_name} {providerProfile.last_name}
                     </p>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-1.5 py-[2px] rounded">
-                        {pt ? 'Prestador' : 'Service Provider'}
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-1.5 py-[2px] rounded">
+                        {pt ? 'Prestador' : 'Provider'}
                       </span>
                       <span className="text-[13px] text-muted-foreground flex items-center gap-0.5">
                         <span className="text-amber-400">★</span> 4.5 <span className="text-[11px] text-muted-foreground/70">(10 {pt ? 'avaliações' : 'reviews'})</span>

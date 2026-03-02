@@ -22,41 +22,51 @@ const JobStatusStepper = ({ currentStatus, className }: JobStatusStepperProps) =
   const currentIdx = STATUS_ORDER.indexOf(currentStatus as any);
 
   return (
-    <div className={cn('flex items-center justify-between gap-1', className)}>
+    <div className={cn('flex flex-col', className)}>
       {STEPS.map((step, i) => {
         const isCompleted = currentIdx > i;
         const isCurrent = currentIdx === i;
+        const isLast = i === STEPS.length - 1;
+
         return (
-          <div key={step.status} className="flex flex-col items-center flex-1 min-w-0">
-            <div className="flex items-center w-full">
-              {i > 0 && (
-                <div className={cn(
-                  'flex-1 h-0.5 rounded-full transition-colors',
-                  isCompleted ? 'bg-primary' : 'bg-border'
-                )} />
-              )}
+          <div key={step.status} className="flex items-stretch">
+            {/* Left column: dot + line */}
+            <div className="flex flex-col items-center w-6 shrink-0">
+              {/* Dot / check */}
               <div className={cn(
-                'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all',
-                isCompleted ? 'bg-primary text-primary-foreground' :
-                isCurrent ? 'bg-primary text-primary-foreground ring-4 ring-primary/20' :
-                'bg-muted text-muted-foreground'
+                'flex items-center justify-center rounded-full shrink-0 transition-all',
+                isCompleted
+                  ? 'h-5 w-5 bg-foreground'
+                  : isCurrent
+                    ? 'h-5 w-5 bg-foreground ring-[3px] ring-foreground/20'
+                    : 'h-3 w-3 mt-1 border-2 border-muted-foreground/40 bg-background'
               )}>
-                {isCompleted ? <Check className="h-3.5 w-3.5" /> : i + 1}
+                {isCompleted && <Check className="h-3 w-3 text-background" strokeWidth={3} />}
+                {isCurrent && <div className="h-1.5 w-1.5 rounded-full bg-background" />}
               </div>
-              {i < STEPS.length - 1 && (
+              {/* Vertical line */}
+              {!isLast && (
                 <div className={cn(
-                  'flex-1 h-0.5 rounded-full transition-colors',
-                  isCompleted ? 'bg-primary' : 'bg-border'
+                  'w-0.5 flex-1 min-h-[28px]',
+                  isCompleted ? 'bg-foreground' : 'bg-border'
                 )} />
               )}
             </div>
-            <span className={cn(
-              'text-[9px] font-medium mt-1 text-center leading-tight truncate w-full',
-              isCurrent ? 'text-primary font-bold' :
-              isCompleted ? 'text-primary/70' : 'text-muted-foreground'
+
+            {/* Right column: label */}
+            <div className={cn(
+              'ml-3 pb-5',
+              isLast && 'pb-0'
             )}>
-              {language === 'pt' ? step.pt : step.en}
-            </span>
+              <p className={cn(
+                'text-sm leading-tight',
+                isCompleted || isCurrent
+                  ? 'font-bold text-foreground'
+                  : 'font-medium text-muted-foreground'
+              )}>
+                {language === 'pt' ? step.pt : step.en}
+              </p>
+            </div>
           </div>
         );
       })}
