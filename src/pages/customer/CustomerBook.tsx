@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import { cn, formatTime12h } from '@/lib/utils';
@@ -24,10 +24,7 @@ type ExtraRow = Tables<'extras'>;
 
 const STEPS = ['select_address', 'select_package', 'select_extras', 'select_date_time', 'review_booking'] as const;
 
-const timeSlots = Array.from({ length: 11 }, (_, i) => {
-  const hour = 8 + i;
-  return `${String(hour).padStart(2, '0')}:00`;
-});
+// Removed timeSlots dropdown — using native time input instead
 
 const bedroomToPackageType = (beds: number): string => {
   if (beds === 0) return 'bachelor';
