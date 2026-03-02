@@ -95,6 +95,25 @@ const ReceiptSheet = ({ open, onOpenChange, booking, personName, isProvider }: R
             <p className="text-2xl font-black text-foreground">€{Number(booking.total_price).toFixed(2)}</p>
           </div>
 
+          {/* Provider Earnings */}
+          {isProvider && (
+            <>
+              <Separator className="my-4" />
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
+                {pt ? 'Os seus ganhos' : 'Your earnings'}
+              </p>
+              <ReceiptLine label={pt ? 'Total da reserva' : 'Booking total'} value={`€${Number(booking.total_price).toFixed(2)}`} />
+              <div className="flex justify-between mt-1">
+                <p className="text-sm text-destructive">{pt ? 'Taxa da plataforma (15%)' : 'Platform fee (15%)'}</p>
+                <p className="text-sm text-destructive">-€{calcPlatformFee(Number(booking.total_price)).toFixed(2)}</p>
+              </div>
+              <div className="flex justify-between mt-2">
+                <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">{pt ? 'Você ganha' : 'You earn'}</p>
+                <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">€{calcProviderEarnings(Number(booking.total_price)).toFixed(2)}</p>
+              </div>
+            </>
+          )}
+
           <Separator className="my-4" />
 
           {/* Line items */}
