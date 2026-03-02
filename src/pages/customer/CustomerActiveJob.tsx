@@ -177,8 +177,8 @@ const CustomerActiveJob = () => {
   };
 
   const tabs = [
-    { key: 'details', label: pt ? 'Detalhes' : 'Details', icon: <Home className="h-4 w-4" /> },
-    { key: 'service', label: pt ? 'Serviço' : 'Service', icon: <LayoutGrid className="h-4 w-4" /> },
+    { key: 'details', label: pt ? 'Detalhes' : 'Details', icon: <span className="text-lg">🏠</span> },
+    { key: 'service', label: pt ? 'Serviço' : 'Service', icon: <span className="text-lg">🧱</span> },
   ];
 
   if (loading) {
