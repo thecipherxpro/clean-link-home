@@ -82,10 +82,10 @@ const CustomerHome = () => {
   );
 
   const quickAccess = [
-  { img: quickBookImg, label: t('book_now'), path: '/customer/book', bg: 'bg-primary/10' },
-  { img: quickBookingsImg, label: t('bookings'), path: '/customer/bookings', bg: 'bg-chart-2/10' },
-  { img: quickChatImg, label: t('chat'), path: '/customer/chat', bg: 'bg-chart-4/10' },
-  { img: quickAddressesImg, label: t('my_addresses'), path: '/customer/addresses', bg: 'bg-accent' }];
+  { img: quickBookImg, label: t('book_now'), path: '/customer/book', bg: 'bg-[hsl(270,95%,95%)]' },
+  { img: quickBookingsImg, label: t('bookings'), path: '/customer/bookings', bg: 'bg-[hsl(152,60%,92%)]' },
+  { img: quickChatImg, label: t('chat'), path: '/customer/chat', bg: 'bg-[hsl(30,100%,93%)]' },
+  { img: quickAddressesImg, label: t('my_addresses'), path: '/customer/addresses', bg: 'bg-[hsl(210,80%,93%)]' }];
 
 
   return (
