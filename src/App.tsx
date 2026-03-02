@@ -81,11 +81,13 @@ const App = () => (
               <Route path="/customer/addresses" element={<ProtectedRoute allowedRoles={['customer']}><CustomerAddresses /></ProtectedRoute>} />
               <Route path="/customer/settings" element={<ProtectedRoute allowedRoles={['customer']}><CustomerSettings /></ProtectedRoute>} />
               <Route path="/customer/booking/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><BookingDetail /></ProtectedRoute>} />
+              <Route path="/customer/active" element={<ProtectedRoute allowedRoles={['customer']}><CustomerActive /></ProtectedRoute>} />
 
               {/* Provider routes */}
               <Route path="/provider" element={<ProtectedRoute allowedRoles={['provider']}><ProviderDashboard /></ProtectedRoute>} />
               <Route path="/provider/jobs" element={<ProtectedRoute allowedRoles={['provider']}><ProviderJobs /></ProtectedRoute>} />
               <Route path="/provider/bookings" element={<ProtectedRoute allowedRoles={['provider']}><ProviderBookings /></ProtectedRoute>} />
+              <Route path="/provider/active" element={<ProtectedRoute allowedRoles={['provider']}><ProviderActive /></ProtectedRoute>} />
               <Route path="/provider/wallet" element={<ProtectedRoute allowedRoles={['provider']}><ProviderWallet /></ProtectedRoute>} />
               <Route path="/provider/profile" element={<ProtectedRoute allowedRoles={['provider']}><ProviderProfile /></ProtectedRoute>} />
               <Route path="/provider/chat" element={<ProtectedRoute allowedRoles={['provider']}><ProviderChat /></ProtectedRoute>} />
