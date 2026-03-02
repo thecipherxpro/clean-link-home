@@ -89,8 +89,7 @@ const CustomerBookings = () => {
   };
 
   const openDetail = (booking: BookingWithRelations) => {
-    setSelectedBooking(booking);
-    setSheetOpen(true);
+    navigate(`/customer/booking/${booking.id}`);
   };
 
   return (
