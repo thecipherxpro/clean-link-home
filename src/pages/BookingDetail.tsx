@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
-import { cn } from '@/lib/utils';
+import { cn, formatTime12h } from '@/lib/utils';
 import { statusConfig } from '@/lib/booking-types';
 
 interface BookingFull {
@@ -168,7 +168,7 @@ const BookingDetail = () => {
           {/* Date + Price */}
           <p className="text-base text-foreground font-medium mt-1">
             {format(parseISO(booking.scheduled_date), 'MMM d', { locale: language === 'pt' ? ptLocale : undefined })}{' '}
-            {booking.scheduled_time}
+            {formatTime12h(booking.scheduled_time)}
           </p>
           <p className="text-base font-bold text-foreground">€{Number(booking.total_price).toFixed(2)}</p>
 
@@ -210,7 +210,7 @@ const BookingDetail = () => {
               <AddressTimelineRow
                 icon={<Circle className="h-3.5 w-3.5 text-foreground fill-foreground" />}
                 address={`${addr.street}, ${addr.city}${addr.postal_code ? `, ${addr.postal_code}` : ''}`}
-                time={booking.scheduled_time}
+                time={formatTime12h(booking.scheduled_time)}
                 isLast={false}
               />
               {addr.property_type && (
@@ -226,7 +226,7 @@ const BookingDetail = () => {
                   ? (language === 'pt' ? 'Serviço concluído' : 'Service completed')
                   : (language === 'pt' ? 'Em andamento' : 'In progress')}
                 time={booking.status === 'completed' && booking.job_started_at
-                  ? format(parseISO(booking.job_started_at), 'HH:mm')
+                  ? format(parseISO(booking.job_started_at), 'h:mm a')
                   : undefined}
                 isLast={true}
               />
@@ -243,7 +243,7 @@ const BookingDetail = () => {
               label={language === 'pt' ? 'Data' : 'Date'}
               value={format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy', { locale: language === 'pt' ? ptLocale : undefined })}
             />
-            <InfoRow label={language === 'pt' ? 'Hora' : 'Time'} value={booking.scheduled_time} />
+            <InfoRow label={language === 'pt' ? 'Hora' : 'Time'} value={formatTime12h(booking.scheduled_time)} />
             <InfoRow label={language === 'pt' ? 'Duração' : 'Duration'} value={formatDuration(booking.total_time_minutes)} />
             {booking.extra_time_minutes > 0 && (
               <InfoRow label={language === 'pt' ? 'Tempo extra' : 'Extra time'} value={`+${booking.extra_time_minutes}m`} />
@@ -335,7 +335,7 @@ const BookingDetail = () => {
             <InfoRow label={language === 'pt' ? 'Referência' : 'Booking ID'} value={booking.id.slice(0, 8).toUpperCase()} />
             <InfoRow
               label={language === 'pt' ? 'Criado em' : 'Created'}
-              value={format(parseISO(booking.created_at), "MMM d, yyyy 'at' HH:mm", { locale: language === 'pt' ? ptLocale : undefined })}
+              value={format(parseISO(booking.created_at), "MMM d, yyyy 'at' h:mm a", { locale: language === 'pt' ? ptLocale : undefined })}
             />
           </div>
         </div>

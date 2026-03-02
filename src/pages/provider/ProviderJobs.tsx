@@ -19,6 +19,7 @@ import JobDetailSheet from '@/components/JobDetailSheet';
 import { useToast } from '@/hooks/use-toast';
 import { Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2, Send, ChevronRight } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
+import { formatTime12h } from '@/lib/utils';
 
 type Booking = Tables<'bookings'>;
 
@@ -223,7 +224,7 @@ const JobCard = ({ job, language, t, applied, onTap }: JobCardProps) => {
 
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
         <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {job.scheduled_date}</span>
-        <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {job.scheduled_time}</span>
+        <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {formatTime12h(job.scheduled_time)}</span>
       </div>
 
       {applied && (

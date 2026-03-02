@@ -8,6 +8,7 @@ import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
+import { formatTime12h } from '@/lib/utils';
 import type { Tables } from '@/integrations/supabase/types';
 import quickBookImg from '@/assets/quick-book.png';
 import quickBookingsImg from '@/assets/quick-bookings.png';
@@ -126,7 +127,7 @@ const CustomerHome = () => {
                   <Calendar className="h-3 w-3" />
                   <span>{activeBooking.scheduled_date}</span>
                   <Clock className="h-3 w-3 ml-1" />
-                  <span>{activeBooking.scheduled_time}</span>
+                  <span>{formatTime12h(activeBooking.scheduled_time)}</span>
                 </div>
               </div>
               <div className="flex flex-col items-center gap-1">
@@ -228,7 +229,7 @@ const CustomerHome = () => {
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Clock className="h-3.5 w-3.5 text-primary/60 shrink-0" />
-                        <span>{b.scheduled_time}</span>
+                        <span>{formatTime12h(b.scheduled_time)}</span>
                       </div>
                       {b.addresses && (
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">

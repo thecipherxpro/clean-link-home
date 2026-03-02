@@ -10,10 +10,10 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
-import { cn } from '@/lib/utils';
+import { cn, formatTime12h } from '@/lib/utils';
 import { format } from 'date-fns';
 import { CalendarIcon, MapPin, Package, Sparkles, Clock, Check, ChevronRight, ArrowLeft } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
@@ -24,10 +24,7 @@ type ExtraRow = Tables<'extras'>;
 
 const STEPS = ['select_address', 'select_package', 'select_extras', 'select_date_time', 'review_booking'] as const;
 
-const timeSlots = Array.from({ length: 11 }, (_, i) => {
-  const hour = 8 + i;
-  return `${String(hour).padStart(2, '0')}:00`;
-});
+// Removed timeSlots dropdown — using native time input instead
 
 const bedroomToPackageType = (beds: number): string => {
   if (beds === 0) return 'bachelor';
@@ -293,16 +290,17 @@ const CustomerBook = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Select value={selectedTime} onValueChange={setSelectedTime}>
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue placeholder={t('scheduled_time')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {timeSlots.map(slot => (
-                        <SelectItem key={slot} value={slot}>{slot}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                    <Input
+                      type="time"
+                      value={selectedTime}
+                      onChange={e => setSelectedTime(e.target.value)}
+                      className="rounded-xl pl-10"
+                      min="08:00"
+                      max="18:00"
+                    />
+                  </div>
                 </div>
 
                 <div className="space-y-1.5">
@@ -344,7 +342,7 @@ const CustomerBook = () => {
                   )}
                   <div className="p-4">
                     <p className="text-xs text-muted-foreground uppercase tracking-wide">{t('date_time')}</p>
-                    <p className="font-medium text-foreground">{format(selectedDate, 'PPP')} · {selectedTime}</p>
+                    <p className="font-medium text-foreground">{format(selectedDate, 'PPP')} · {formatTime12h(selectedTime)}</p>
                   </div>
                   {notes.trim() && (
                     <div className="p-4">
