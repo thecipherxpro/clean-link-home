@@ -16,12 +16,20 @@ export default {
 		fontFamily: {
 			sans: [
 				'Uber Move Text',
+				'Uber Move',
 				'-apple-system',
 				'BlinkMacSystemFont',
 				'Segoe UI',
 				'Roboto',
 				'Helvetica',
 				'Arial',
+				'sans-serif'
+			],
+			display: [
+				'Uber Move',
+				'Uber Move Text',
+				'-apple-system',
+				'BlinkMacSystemFont',
 				'sans-serif'
 			],
 		},
