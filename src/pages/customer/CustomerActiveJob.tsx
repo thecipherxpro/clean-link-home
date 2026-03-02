@@ -19,6 +19,8 @@ import {
   PawPrint, StickyNote, BedDouble, Building2, FileText,
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
+import iconChat from '@/assets/icon-chat.svg';
+import iconCall from '@/assets/icon-call.svg';
 
 interface BookingFull {
   id: string;
@@ -295,38 +297,39 @@ const CustomerActiveJob = () => {
           {/* Provider Section — exact reference layout */}
           {providerProfile && (
             <>
-              <div className="pt-6 pb-5">
-                <div className="flex items-start">
+              <div className="pt-5 pb-5">
+                <div className="flex items-center">
                   <UserAvatar
                     firstName={providerProfile.first_name}
                     lastName={providerProfile.last_name}
                     avatarUrl={providerProfile.avatar_url}
-                    size="lg"
+                    size="md"
+                    className="h-14 w-14 text-lg"
                   />
-                  <div className="flex-1 min-w-0 ml-4 pt-1">
-                    <p className="text-xl font-black tracking-[-0.03em] text-foreground truncate leading-tight">
+                  <div className="flex-1 min-w-0 ml-3.5">
+                    <p className="text-lg font-black tracking-[-0.03em] text-foreground truncate leading-tight">
                       {providerProfile.first_name} {providerProfile.last_name}
                     </p>
-                    <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-2 py-[3px] rounded">
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-1.5 py-[2px] rounded">
                         {pt ? 'Prestador' : 'Service Provider'}
                       </span>
-                      <span className="text-sm text-muted-foreground flex items-center gap-1">
-                        <span className="text-amber-400">★</span> 4.5 <span className="text-xs text-muted-foreground/70">(10 {pt ? 'avaliações' : 'reviews'})</span>
+                      <span className="text-[13px] text-muted-foreground flex items-center gap-0.5">
+                        <span className="text-amber-400">★</span> 4.5 <span className="text-[11px] text-muted-foreground/70">(10 {pt ? 'avaliações' : 'reviews'})</span>
                       </span>
                     </div>
                   </div>
-                  <div className="flex flex-col gap-2 shrink-0 ml-3 pt-0.5">
+                  <div className="flex flex-col gap-2 shrink-0 ml-3">
                     <button
                       onClick={() => navigate('/customer/chat')}
-                      className="h-11 w-11 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
+                      className="h-10 w-10 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
                     >
-                      <MessageCircle className="h-[22px] w-[22px]" />
+                      <img src={iconChat} alt="Chat" className="h-5 w-5" />
                     </button>
                     {providerProfile.phone && (
                       <a href={`tel:${providerProfile.phone}`}>
-                        <span className="h-11 w-11 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">
-                          <Phone className="h-[22px] w-[22px]" />
+                        <span className="h-10 w-10 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">
+                          <img src={iconCall} alt="Call" className="h-5 w-5" />
                         </span>
                       </a>
                     )}
