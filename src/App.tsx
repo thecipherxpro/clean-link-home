@@ -27,6 +27,7 @@ import CustomerProfile from "./pages/customer/CustomerProfile";
 import CustomerAddresses from "./pages/customer/CustomerAddresses";
 import CustomerSettings from "./pages/customer/CustomerSettings";
 import CustomerActive from "./pages/customer/CustomerActive";
+import CustomerPostedJobs from "./pages/customer/CustomerPostedJobs";
 
 // Provider
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
@@ -82,6 +83,7 @@ const App = () => (
               <Route path="/customer/settings" element={<ProtectedRoute allowedRoles={['customer']}><CustomerSettings /></ProtectedRoute>} />
               <Route path="/customer/booking/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><BookingDetail /></ProtectedRoute>} />
               <Route path="/customer/active" element={<ProtectedRoute allowedRoles={['customer']}><CustomerActive /></ProtectedRoute>} />
+              <Route path="/customer/posted-jobs" element={<ProtectedRoute allowedRoles={['customer']}><CustomerPostedJobs /></ProtectedRoute>} />
 
               {/* Provider routes */}
               <Route path="/provider" element={<ProtectedRoute allowedRoles={['provider']}><ProviderDashboard /></ProtectedRoute>} />
