@@ -82,14 +82,13 @@ const ProviderDashboard = () => {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="flex flex-col rounded-2xl bg-card overflow-hidden text-left transition-all active:scale-[0.97]"
+                className="relative rounded-2xl overflow-hidden text-left transition-all active:scale-[0.97] aspect-[4/3]"
               >
-                <div className="w-full aspect-[4/3] overflow-hidden rounded-2xl">
-                  <img src={item.img} alt={item.label} className="h-full w-full object-cover" />
-                </div>
-                <div className="flex items-center gap-1 px-1 pt-2.5 pb-1">
-                  <p className="text-sm font-bold text-foreground">{item.label}</p>
-                  <ArrowRight className="h-4 w-4 text-foreground" />
+                <img src={item.img} alt={item.label} className="absolute inset-0 h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between px-3 pb-3">
+                  <p className="text-sm font-bold text-white">{item.label}</p>
+                  <ArrowRight className="h-4 w-4 text-white" />
                 </div>
               </button>
             ))}
