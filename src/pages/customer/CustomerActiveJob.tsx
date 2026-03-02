@@ -292,79 +292,75 @@ const CustomerActiveJob = () => {
             </>
           )}
 
-          {/* Provider Section — Uber-style card */}
+          {/* Provider Section — exact reference layout */}
           {providerProfile && (
             <>
-              <div className="py-5">
-                <div className="flex items-start gap-4">
+              <div className="pt-6 pb-5">
+                <div className="flex items-start">
                   <UserAvatar
                     firstName={providerProfile.first_name}
                     lastName={providerProfile.last_name}
                     avatarUrl={providerProfile.avatar_url}
                     size="lg"
                   />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-lg font-black tracking-tight text-foreground truncate">
+                  <div className="flex-1 min-w-0 ml-4 pt-1">
+                    <p className="text-xl font-black tracking-[-0.03em] text-foreground truncate leading-tight">
                       {providerProfile.first_name} {providerProfile.last_name}
                     </p>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-2 py-0.5 rounded">
+                    <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-2 py-[3px] rounded">
                         {pt ? 'Prestador' : 'Service Provider'}
                       </span>
-                      <span className="text-sm text-muted-foreground flex items-center gap-0.5">
-                        ⭐ 4.5 <span className="text-xs">(10 {pt ? 'avaliações' : 'reviews'})</span>
+                      <span className="text-sm text-muted-foreground flex items-center gap-1">
+                        <span className="text-amber-400">★</span> 4.5 <span className="text-xs text-muted-foreground/70">(10 {pt ? 'avaliações' : 'reviews'})</span>
                       </span>
                     </div>
                   </div>
-                  {/* Action icons — right side */}
-                  <div className="flex flex-col gap-2.5 shrink-0">
+                  <div className="flex flex-col gap-2 shrink-0 ml-3 pt-0.5">
                     <button
                       onClick={() => navigate('/customer/chat')}
-                      className="h-10 w-10 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
+                      className="h-11 w-11 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
                     >
-                      <MessageCircle className="h-5 w-5" />
+                      <MessageCircle className="h-[22px] w-[22px]" />
                     </button>
                     {providerProfile.phone && (
                       <a href={`tel:${providerProfile.phone}`}>
-                        <span className="h-10 w-10 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">
-                          <Phone className="h-5 w-5" />
+                        <span className="h-11 w-11 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">
+                          <Phone className="h-[22px] w-[22px]" />
                         </span>
                       </a>
                     )}
                   </div>
                 </div>
               </div>
-              <Separator />
             </>
           )}
 
-          {/* Address + Map — Uber style */}
+          {/* Address + Map — exact reference layout */}
           {addr && (
             <>
-              <div className="py-5">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <p className="text-base font-black tracking-tight text-foreground">{addr.street}</p>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                      {addr.city}{addr.postal_code ? `, ${addr.postal_code}` : ''}
-                      {addr.state_province ? `, ${addr.state_province}` : ''}
-                      {addr.country ? `, ${addr.country}` : ''}
+              <div className="pb-5">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1 min-w-0 pr-3">
+                    <p className="text-[17px] font-black tracking-[-0.03em] text-foreground leading-snug">{addr.street}</p>
+                    <p className="text-[15px] text-muted-foreground mt-0.5 leading-snug">
+                      {addr.city}{addr.state_province ? `, ${addr.state_province}` : ''}{addr.country ? `, ${addr.country}` : ''}{addr.postal_code ? `, ${addr.postal_code}` : ''}
                     </p>
                   </div>
                   <a
                     href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${addr.street}, ${addr.city}`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-10 w-10 rounded-full border border-border flex items-center justify-center text-primary shrink-0 hover:bg-muted transition-colors"
+                    className="h-11 w-11 rounded-lg border border-primary/40 flex items-center justify-center text-primary shrink-0 hover:bg-primary/5 transition-colors mt-0.5"
                   >
                     <MapPin className="h-5 w-5" />
                   </a>
                 </div>
-                <div className="rounded-xl overflow-hidden border border-border">
+                <div className="rounded-xl overflow-hidden mt-4">
                   <iframe
                     title="Map"
                     width="100%"
-                    height="180"
+                    height="200"
                     style={{ border: 0 }}
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
