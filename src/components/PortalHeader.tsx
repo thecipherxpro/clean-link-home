@@ -57,7 +57,7 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
               onClick={handleBack}
               className="flex h-9 w-9 shrink-0 items-center justify-center border border-border transition-colors rounded-full bg-primary text-sidebar">
               
-                <ArrowLeft className="bg-primary-foreground text-slate-50 w-[18px] h-[18px]" />
+                <ArrowLeft className="text-slate-50 w-[18px] h-[18px] bg-black/0" />
               </button> :
             null}
             <h1 className="truncate text-lg font-bold text-foreground">{title}</h1>
