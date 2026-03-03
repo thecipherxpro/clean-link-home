@@ -80,11 +80,11 @@ const CustomerHome = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-28 overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-background pb-28 overflow-x-hidden">
       <DashboardGreeting sticky />
 
       {/* Stats + Active Banner */}
-      <div className="px-5 pt-3 space-y-4">
+      <div className="px-5 pt-4 space-y-4">
         <div className="flex gap-3">
           <button
             onClick={() => navigate('/customer/bookings')}

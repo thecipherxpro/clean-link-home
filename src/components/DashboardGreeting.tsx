@@ -50,39 +50,41 @@ const DashboardGreeting = ({ className, sticky }: DashboardGreetingProps) => {
     <>
       <div
         className={cn(
-          'relative',
-          sticky && 'sticky top-0 z-40',
+          sticky && 'sticky top-0 z-50 bg-card',
           className
         )}
       >
-        <div className="flex items-center justify-between px-5 py-4 bg-card">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-muted-foreground">{t('welcome' as any)},</p>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground truncate mt-0.5">
-            {fullName}
-          </h1>
-          {roleLabel && (
-            <span className={cn('mt-1.5 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider', chipColor)}>
-              {roleLabel}
-            </span>
+        <div className="relative flex items-center justify-between border-b border-border/60 bg-card px-5 py-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-muted-foreground">{t('welcome' as any)},</p>
+            <h1 className="mt-0.5 truncate text-2xl font-bold tracking-tight text-foreground">
+              {fullName}
+            </h1>
+            {roleLabel && (
+              <span className={cn('mt-1.5 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider', chipColor)}>
+                {roleLabel}
+              </span>
+            )}
+          </div>
+          <button
+            onClick={() => setSheetOpen(true)}
+            className="ml-4 shrink-0 rounded-full ring-2 ring-border transition-all hover:ring-primary/30 active:scale-95"
+          >
+            <UserAvatar
+              firstName={profile?.first_name}
+              lastName={profile?.last_name}
+              avatarUrl={profile?.avatar_url}
+              size="lg"
+              className="h-14 w-14 text-lg"
+            />
+          </button>
+          {sticky && (
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-2 bg-gradient-to-b from-card from-50% to-transparent"
+              aria-hidden="true"
+            />
           )}
         </div>
-        <button
-          onClick={() => setSheetOpen(true)}
-          className="ml-4 shrink-0 rounded-full ring-2 ring-border transition-all hover:ring-primary/30 active:scale-95"
-        >
-          <UserAvatar
-            firstName={profile?.first_name}
-            lastName={profile?.last_name}
-            avatarUrl={profile?.avatar_url}
-            size="lg"
-            className="h-14 w-14 text-lg"
-          />
-        </button>
-        </div>
-        {sticky && (
-          <div className="absolute bottom-0 left-0 right-0 h-3 -mb-3 bg-gradient-to-b from-card to-transparent pointer-events-none" />
-        )}
       </div>
 
       <MobileSheet open={sheetOpen} onOpenChange={setSheetOpen}>
