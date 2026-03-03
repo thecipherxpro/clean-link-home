@@ -63,7 +63,7 @@ const CustomerHome = () => {
     load();
   }, [user]);
 
-  const activeBooking = recent.find((b) => ACTIVE_STATUSES.includes(b.status));
+  const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
   const quickAccess = [
     { img: quickBookImg, label: t('book_now'), path: '/customer/book', bg: 'bg-[hsl(270,95%,95%)]' },
@@ -191,7 +191,7 @@ const CustomerHome = () => {
               >
                 {recent.map((b) => {
                   const pkgName = b.packages ? (pt ? b.packages.name_pt : b.packages.name_en) : '';
-                  const isActive = ACTIVE_STATUSES.includes(b.status);
+                  const isActive = (ACTIVE_STATUSES as readonly string[]).includes(b.status);
                   const detailPath = isActive
                     ? `/customer/active-job/${b.id}`
                     : `/customer/booking/${b.id}`;
