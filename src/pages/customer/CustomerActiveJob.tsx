@@ -367,7 +367,11 @@ const CustomerActiveJob = () => {
 
               {/* Status Stepper — Uber vertical timeline */}
               <div className="px-5 pt-5 pb-1">
-                <JobStatusStepper currentStatus={booking.status} />
+                <JobStatusStepper
+                  currentStatus={booking.status}
+                  scheduledTime={booking.scheduled_time}
+                  totalTimeMinutes={booking.total_time_minutes + booking.extra_time_minutes}
+                />
               </div>
               <Separator />
             </>
