@@ -4,10 +4,9 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
-import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight, Repeat } from 'lucide-react';
+import { Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
 import { formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
@@ -40,7 +39,7 @@ const statusColor = (status: string) => {
 
 const CustomerHome = () => {
   const { t, language } = useLanguage();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const navigate = useNavigate();
   const pt = language === 'pt';
   const [recent, setRecent] = useState<BookingWithPkg[]>([]);
@@ -64,6 +63,7 @@ const CustomerHome = () => {
   }, [user]);
 
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
+  const firstName = profile?.first_name || '';
 
   const quickAccess = [
     { img: quickBookImg, label: t('book_now'), path: '/customer/book', bg: 'bg-[hsl(270,95%,95%)]' },
@@ -81,28 +81,43 @@ const CustomerHome = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen bg-background pb-28">
       <PortalHeader title={t('app_name' as any)} />
-      <DashboardGreeting />
 
-      <div className="px-5 space-y-5">
-        {/* Quick Stats */}
+      {/* Compact inline greeting — no duplicate avatar */}
+      <div className="px-5 pt-4 pb-1">
+        <p className="text-sm text-muted-foreground">{t('welcome' as any)},</p>
+        <h2 className="text-xl font-bold tracking-tight text-foreground truncate">
+          {firstName}
+        </h2>
+      </div>
+
+      <div className="px-5 space-y-4">
+        {/* Quick Stats — tappable */}
         <div className="flex gap-3">
-          <div className="flex-1 rounded-2xl border border-border bg-card p-4 text-center">
+          <button
+            onClick={() => navigate('/customer/bookings')}
+            className="flex-1 rounded-2xl border border-border bg-card p-3.5 text-center transition-all active:scale-[0.97]"
+            aria-label={`${totalCount} ${t('total_bookings' as any)}`}
+          >
             <p className="text-2xl font-bold text-foreground">{totalCount}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{t('total_bookings' as any)}</p>
-          </div>
-          <div className="flex-1 rounded-2xl border border-border bg-card p-4 text-center">
+            <p className="text-[11px] text-muted-foreground mt-0.5">{t('total_bookings' as any)}</p>
+          </button>
+          <button
+            onClick={() => activeBooking ? navigate(`/customer/active-job/${activeBooking.id}`) : navigate('/customer/bookings')}
+            className="flex-1 rounded-2xl border border-border bg-card p-3.5 text-center transition-all active:scale-[0.97]"
+            aria-label={`${activeCount} ${t('active_now' as any)}`}
+          >
             <p className="text-2xl font-bold text-primary">{activeCount}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{t('active_now' as any)}</p>
-          </div>
+            <p className="text-[11px] text-muted-foreground mt-0.5">{t('active_now' as any)}</p>
+          </button>
         </div>
 
-        {/* Active Booking Banner — routes to active job tracker */}
+        {/* Active Booking Banner */}
         {activeBooking && (
           <button
             onClick={() => navigate(`/customer/active-job/${activeBooking.id}`)}
-            className="w-full rounded-2xl bg-primary p-4 text-left text-primary-foreground transition-transform active:scale-[0.98]"
+            className="w-full rounded-2xl bg-primary p-4 text-left text-primary-foreground transition-transform active:scale-[0.98] shadow-md"
           >
             <div className="flex items-center justify-between">
               <div>
@@ -130,38 +145,39 @@ const CustomerHome = () => {
           </button>
         )}
 
-        {/* Quick Access Carousel */}
+        {/* Quick Access Carousel — heading attached */}
         <div>
           <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
-        </div>
-        <div className="-mx-5">
-          <div
-            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pl-5 pr-3 pb-2 touch-pan-x"
-            style={{ WebkitOverflowScrolling: 'touch' }}
-            data-no-swipe
-          >
-            {quickAccess.map((item) => (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className={`w-[75vw] min-w-[260px] max-w-[340px] snap-start shrink-0 flex rounded-2xl overflow-hidden ${item.bg} text-left transition-all active:scale-[0.98]`}
-              >
-                <div className={`flex flex-col justify-between p-4 flex-1 min-w-0 ${item.bg}`}>
-                  <p className="text-lg font-bold text-foreground leading-snug">{item.label}</p>
-                  <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-sm">
-                    {item.label} <ArrowRight className="ml-1 h-3 w-3" />
-                  </span>
-                </div>
-                <div className="w-[45%] shrink-0">
-                  <img src={item.img} alt={item.label} className="h-full w-full object-cover" />
-                </div>
-              </button>
-            ))}
-            <div className="shrink-0 w-1" aria-hidden="true" />
+          <div className="-mx-5">
+            <div
+              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pl-5 pr-3 pb-1 touch-pan-x"
+              style={{ WebkitOverflowScrolling: 'touch' }}
+              data-no-swipe
+            >
+              {quickAccess.map((item) => (
+                <button
+                  key={item.path}
+                  onClick={() => navigate(item.path)}
+                  aria-label={item.label}
+                  className={`w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0 flex rounded-2xl overflow-hidden ${item.bg} text-left transition-all active:scale-[0.97]`}
+                >
+                  <div className={`flex flex-col justify-between p-4 flex-1 min-w-0 ${item.bg}`}>
+                    <p className="text-base font-bold text-foreground leading-snug">{item.label}</p>
+                    <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
+                      {item.label} <ArrowRight className="ml-1 h-3 w-3" />
+                    </span>
+                  </div>
+                  <div className="w-[42%] shrink-0">
+                    <img src={item.img} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  </div>
+                </button>
+              ))}
+              <div className="shrink-0 w-2" aria-hidden="true" />
+            </div>
           </div>
         </div>
 
-        {/* Recent Bookings Carousel */}
+        {/* Recent Bookings */}
         <div>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-base font-semibold text-foreground">{t('recent_bookings' as any)}</h3>
@@ -199,10 +215,11 @@ const CustomerHome = () => {
                   return (
                     <button
                       key={b.id}
-                      className="w-[72vw] min-w-[240px] max-w-[300px] snap-start shrink-0 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
+                      className="w-[70vw] min-w-[230px] max-w-[290px] snap-start shrink-0 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.97]"
                       onClick={() => navigate(detailPath)}
+                      aria-label={`${pkgName} - ${formatDate(b.scheduled_date)}`}
                     >
-                      <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-start justify-between mb-2.5">
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-sm text-foreground truncate">{pkgName}</p>
                           <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -213,8 +230,8 @@ const CustomerHome = () => {
                           {t(`status_${b.status}` as any)}
                         </Badge>
                       </div>
-                      <div className="h-px bg-border mb-3" />
-                      <div className="space-y-2">
+                      <div className="h-px bg-border mb-2.5" />
+                      <div className="space-y-1.5">
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Calendar className="h-3.5 w-3.5 text-primary/60 shrink-0" />
                           <span>{formatDate(b.scheduled_date)}</span>
@@ -230,14 +247,14 @@ const CustomerHome = () => {
                           </div>
                         )}
                       </div>
-                      <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
+                      <div className="flex items-center justify-between mt-2.5 pt-2.5 border-t border-border">
                         <span className="text-sm font-bold text-foreground">€{b.total_price.toFixed(2)}</span>
                         <ChevronRight className="h-4 w-4 text-muted-foreground" />
                       </div>
                     </button>
                   );
                 })}
-                <div className="shrink-0 w-1" aria-hidden="true" />
+                <div className="shrink-0 w-2" aria-hidden="true" />
               </div>
             </div>
           )}
