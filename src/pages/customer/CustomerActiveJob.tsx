@@ -393,8 +393,6 @@ const CustomerActiveJob = () => {
               </div>
             </>
           )}
-            </>
-          )}
 
           {/* Schedule — Start & End Time */}
           <div className="py-5">
