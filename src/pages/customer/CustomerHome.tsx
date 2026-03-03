@@ -139,34 +139,33 @@ const CustomerHome = () => {
         {/* Quick Access Carousel */}
         <div>
           <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
-          <div className="-mx-5">
-            <div
-              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pl-5 pr-3 pb-1 touch-pan-x"
-              style={{ WebkitOverflowScrolling: 'touch' }}
-              data-no-swipe
-            >
-              {quickAccess.map((item) => (
-                <button
-                  key={item.path}
-                  onClick={() => navigate(item.path)}
-                  aria-label={item.label}
-                  className={`w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0 flex rounded-2xl overflow-hidden ${item.bg} text-left transition-all active:scale-[0.97]`}
-                >
-                  <div className={`flex flex-col justify-between p-4 flex-1 min-w-0 ${item.bg}`}>
-                    <p className="text-base font-bold text-foreground leading-snug">{item.label}</p>
-                    <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
-                      {item.label} <ArrowRight className="ml-1 h-3 w-3" />
-                    </span>
-                  </div>
-                  <div className="w-[42%] shrink-0">
-                    <img src={item.img} alt="" className="h-full w-full object-cover" loading="lazy" />
-                  </div>
-                </button>
-              ))}
-              <div className="shrink-0 w-2" aria-hidden="true" />
-            </div>
-          </div>
         </div>
+      </div>
+      <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 pb-1 touch-pan-x"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+        data-no-swipe
+      >
+        {quickAccess.map((item) => (
+          <button
+            key={item.path}
+            onClick={() => navigate(item.path)}
+            aria-label={item.label}
+            className={`w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0 flex rounded-2xl overflow-hidden ${item.bg} text-left transition-all active:scale-[0.97]`}
+          >
+            <div className={`flex flex-col justify-between p-4 flex-1 min-w-0 ${item.bg}`}>
+              <p className="text-base font-bold text-foreground leading-snug">{item.label}</p>
+              <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
+                {item.label} <ArrowRight className="ml-1 h-3 w-3" />
+              </span>
+            </div>
+            <div className="w-[42%] shrink-0">
+              <img src={item.img} alt="" className="h-full w-full object-cover" loading="lazy" />
+            </div>
+          </button>
+        ))}
+        <div className="shrink-0 w-2" aria-hidden="true" />
+      </div>
+      <div className="px-5 space-y-4 mt-4">
 
         {/* Recent Bookings */}
         <div>
