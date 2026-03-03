@@ -24,10 +24,9 @@ const BookingPriceBar = ({ totalPrice, totalTime, discount, visible }: Props) =>
     <AnimatePresence>
       {visible && totalPrice > 0 && (
         <motion.div
-          initial={{ y: 80, opacity: 0 }}
+          initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 80, opacity: 0 }}
-          className="fixed bottom-[72px] left-0 right-0 z-30 px-4 pb-2"
+          exit={{ y: 20, opacity: 0 }}
         >
           <div className="rounded-2xl bg-card border border-border shadow-lg px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2 text-muted-foreground">
