@@ -37,6 +37,7 @@ interface BookingFull {
   extras: any;
   provider_id: string | null;
   created_at: string;
+  updated_at: string;
   addresses: {
     label: string; street: string; city: string; postal_code?: string;
     state_province?: string | null; country?: string | null;
