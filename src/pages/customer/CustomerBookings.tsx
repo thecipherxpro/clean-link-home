@@ -12,9 +12,13 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { MobileAlertSheet } from '@/components/ui/mobile-alert-sheet';
 import {
+  MobileSheet, MobileSheetContent, MobileSheetHeader, MobileSheetTitle,
+  MobileSheetDescription, MobileSheetBody, MobileSheetFooter,
+} from '@/components/ui/mobile-sheet';
+import {
   Calendar, Clock, MapPin, Timer, ChevronRight, Users, Briefcase,
   CheckCircle2, XCircle, Eye, Sparkles, Play, ArrowRight, Zap,
-  Package, Repeat,
+  Package, Repeat, Pause,
 } from 'lucide-react';
 import { format, parseISO, isAfter, isBefore, isToday } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
@@ -40,8 +44,24 @@ interface Applicant {
   };
 }
 
-type TabKey = 'active' | 'posted' | 'upcoming' | 'history';
-const tabOrder: TabKey[] = ['active', 'posted', 'upcoming', 'history'];
+type TabKey = 'active' | 'posted' | 'upcoming' | 'history' | 'schedules';
+const tabOrder: TabKey[] = ['active', 'posted', 'upcoming', 'history', 'schedules'];
+
+interface ScheduleWithRelations {
+  id: string;
+  frequency: string;
+  status: string;
+  preferred_time: string;
+  preferred_day: number;
+  start_date: string;
+  end_date: string | null;
+  total_price_per_visit: number;
+  discount_percent: number;
+  notes: string | null;
+  extras: any;
+  packages?: { name_en: string; name_pt: string } | null;
+  addresses?: { label: string; city: string; street: string } | null;
+}
 
 const CustomerBookings = () => {
   const { t, language } = useLanguage();
@@ -52,6 +72,12 @@ const CustomerBookings = () => {
   const [bookings, setBookings] = useState<BookingWithRelations[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<TabKey>('active');
+
+  // Schedules state
+  const [schedules, setSchedules] = useState<ScheduleWithRelations[]>([]);
+  const [schedulesLoading, setSchedulesLoading] = useState(true);
+  const [selectedSchedule, setSelectedSchedule] = useState<ScheduleWithRelations | null>(null);
+  const [cancelSheet, setCancelSheet] = useState<{ open: boolean; id: string }>({ open: false, id: '' });
 
   // Posted jobs state
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -84,6 +110,20 @@ const CustomerBookings = () => {
   }, [user]);
 
   useEffect(() => { fetchBookings(); }, [fetchBookings]);
+
+  // Fetch schedules
+  const fetchSchedules = useCallback(async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from('recurring_schedules')
+      .select('*, packages(name_en, name_pt), addresses(label, city, street)')
+      .eq('customer_id', user.id)
+      .order('created_at', { ascending: false });
+    setSchedules((data as ScheduleWithRelations[]) || []);
+    setSchedulesLoading(false);
+  }, [user]);
+
+  useEffect(() => { fetchSchedules(); }, [fetchSchedules]);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -123,7 +163,46 @@ const CustomerBookings = () => {
     { key: 'posted' as const, label: pt ? 'Publicados' : 'Posted', icon: <Briefcase className="h-4 w-4" /> },
     { key: 'upcoming' as const, label: pt ? 'Próximas' : 'Upcoming', icon: <Calendar className="h-4 w-4" /> },
     { key: 'history' as const, label: pt ? 'Histórico' : 'History', icon: <Clock className="h-4 w-4" /> },
+    { key: 'schedules' as const, label: pt ? 'Agendas' : 'Schedules', icon: <Repeat className="h-4 w-4" /> },
   ];
+
+  // Schedule helpers
+  const freqLabel = (f: string) => {
+    const map: Record<string, { en: string; pt: string }> = {
+      weekly: { en: 'Weekly', pt: 'Semanal' },
+      biweekly: { en: 'Bi-weekly', pt: 'Quinzenal' },
+      monthly: { en: 'Monthly', pt: 'Mensal' },
+    };
+    return map[f]?.[pt ? 'pt' : 'en'] || f;
+  };
+
+  const scheduleStatusBadge = (s: string) => {
+    if (s === 'active') return { color: 'bg-chart-2/15 text-chart-2', label: pt ? 'Ativo' : 'Active' };
+    if (s === 'paused') return { color: 'bg-chart-4/15 text-chart-4', label: pt ? 'Pausado' : 'Paused' };
+    return { color: 'bg-destructive/15 text-destructive', label: pt ? 'Cancelado' : 'Cancelled' };
+  };
+
+  const toggleSchedulePause = async (id: string, current: string) => {
+    const newStatus = current === 'active' ? 'paused' : 'active';
+    await supabase.from('recurring_schedules').update({ status: newStatus }).eq('id', id);
+    setSchedules(prev => prev.map(s => s.id === id ? { ...s, status: newStatus } : s));
+    if (selectedSchedule?.id === id) setSelectedSchedule(prev => prev ? { ...prev, status: newStatus } : null);
+    toast.success(pt ? 'Agenda atualizada' : 'Schedule updated');
+  };
+
+  const handleCancelSchedule = async () => {
+    await supabase.from('recurring_schedules').update({ status: 'cancelled' }).eq('id', cancelSheet.id);
+    setSchedules(prev => prev.map(s => s.id === cancelSheet.id ? { ...s, status: 'cancelled' } : s));
+    if (selectedSchedule?.id === cancelSheet.id) setSelectedSchedule(prev => prev ? { ...prev, status: 'cancelled' } : null);
+    toast.success(pt ? 'Agenda cancelada' : 'Schedule cancelled');
+  };
+
+  const dayLabel = (day: number) => {
+    const days = pt
+      ? ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+      : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return days[day] || '';
+  };
 
   const statusLabel = (status: string) => {
     const key = `status_${status}` as any;
@@ -243,6 +322,7 @@ const CustomerBookings = () => {
             const count = tb.key === 'active' ? activeBookings.length
               : tb.key === 'posted' ? postedBookings.length
               : tb.key === 'upcoming' ? upcomingAccepted.length
+              : tb.key === 'schedules' ? schedules.length
               : historyBookings.length;
             return (
               <button
@@ -589,6 +669,206 @@ const CustomerBookings = () => {
         )}
       </div>
 
+        {/* ══════ SCHEDULES TAB ══════ */}
+        {tab === 'schedules' && (
+          <div className="px-5">
+            {schedulesLoading ? (
+              <LoadingSkeleton />
+            ) : schedules.length === 0 ? (
+              <EmptyState
+                icon={<Repeat className="h-9 w-9 text-muted-foreground/40" />}
+                title={pt ? 'Sem agendas recorrentes' : 'No recurring schedules'}
+                subtitle={pt ? 'Crie uma reserva recorrente para ver aqui' : 'Create a recurring booking to see it here'}
+                actionLabel={pt ? 'Agendar serviço' : 'Book a Service'}
+                onAction={() => navigate('/customer/book')}
+              />
+            ) : (
+              <div className="space-y-3">
+                {schedules.map(s => {
+                  const sb = scheduleStatusBadge(s.status);
+                  const pkgName = s.packages ? (pt ? s.packages.name_pt : s.packages.name_en) : '';
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => setSelectedSchedule(s)}
+                      className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-base font-black text-foreground tracking-tight truncate">{pkgName}</p>
+                          <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                            <Badge variant="secondary" className={cn('rounded-full text-[10px] font-bold px-2.5 py-0.5 border-0', sb.color)}>
+                              {sb.label}
+                            </Badge>
+                            <Badge variant="secondary" className="rounded-full text-[10px] font-bold px-2.5 py-0.5 border-0 bg-primary/10 text-primary">
+                              <Repeat className="h-2.5 w-2.5 mr-0.5" />
+                              {freqLabel(s.frequency)}
+                            </Badge>
+                            {s.discount_percent > 0 && (
+                              <Badge variant="secondary" className="rounded-full text-[10px] font-bold px-2 py-0.5 border-0 bg-chart-2/15 text-chart-2">
+                                -{s.discount_percent}%
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end shrink-0 ml-3">
+                          <p className="text-lg font-black text-foreground">€{Number(s.total_price_per_visit).toFixed(2)}</p>
+                          <ChevronRight className="h-4 w-4 text-muted-foreground/40 mt-1" />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground mt-2">
+                        <span className="flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5 text-primary/60" />
+                          {format(parseISO(s.start_date), 'MMM d', { locale: pt ? ptLocale : undefined })}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <Clock className="h-3.5 w-3.5 text-primary/60" />
+                          {formatTime12h(s.preferred_time)}
+                        </span>
+                        {s.addresses && (
+                          <span className="flex items-center gap-1.5 truncate">
+                            <MapPin className="h-3.5 w-3.5 text-primary/60 shrink-0" />
+                            <span className="truncate">{s.addresses.label}</span>
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+      {/* Schedule Detail Bottom Sheet */}
+      <MobileSheet open={!!selectedSchedule} onOpenChange={(open) => { if (!open) setSelectedSchedule(null); }}>
+        <MobileSheetContent>
+          <MobileSheetHeader>
+            <MobileSheetTitle>
+              {selectedSchedule?.packages ? (pt ? selectedSchedule.packages.name_pt : selectedSchedule.packages.name_en) : ''}
+            </MobileSheetTitle>
+            <MobileSheetDescription>
+              {pt ? 'Detalhes da agenda recorrente' : 'Recurring schedule details'}
+            </MobileSheetDescription>
+          </MobileSheetHeader>
+          {selectedSchedule && (
+            <>
+              <MobileSheetBody>
+                <div className="space-y-4">
+                  {/* Status & Frequency */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {(() => { const sb = scheduleStatusBadge(selectedSchedule.status); return (
+                      <Badge variant="secondary" className={cn('rounded-full text-xs font-bold px-3 py-1 border-0', sb.color)}>
+                        {sb.label}
+                      </Badge>
+                    ); })()}
+                    <Badge variant="secondary" className="rounded-full text-xs font-bold px-3 py-1 border-0 bg-primary/10 text-primary">
+                      <Repeat className="h-3 w-3 mr-1" />
+                      {freqLabel(selectedSchedule.frequency)}
+                    </Badge>
+                    {selectedSchedule.discount_percent > 0 && (
+                      <Badge variant="secondary" className="rounded-full text-xs font-bold px-3 py-1 border-0 bg-chart-2/15 text-chart-2">
+                        -{selectedSchedule.discount_percent}% {pt ? 'desconto' : 'discount'}
+                      </Badge>
+                    )}
+                  </div>
+
+                  {/* Price */}
+                  <div className="rounded-xl bg-muted/50 p-4">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
+                      {pt ? 'Preço por visita' : 'Price per visit'}
+                    </p>
+                    <p className="text-2xl font-black text-foreground">€{Number(selectedSchedule.total_price_per_visit).toFixed(2)}</p>
+                  </div>
+
+                  {/* Details */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3 text-sm">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                        <Calendar className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">{pt ? 'Dia preferido' : 'Preferred day'}</p>
+                        <p className="font-bold text-foreground">{dayLabel(selectedSchedule.preferred_day)}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-sm">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                        <Clock className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">{pt ? 'Hora preferida' : 'Preferred time'}</p>
+                        <p className="font-bold text-foreground">{formatTime12h(selectedSchedule.preferred_time)}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-sm">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                        <Calendar className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">{pt ? 'Início' : 'Start date'}</p>
+                        <p className="font-bold text-foreground">
+                          {format(parseISO(selectedSchedule.start_date), 'PPP', { locale: pt ? ptLocale : undefined })}
+                        </p>
+                      </div>
+                    </div>
+                    {selectedSchedule.end_date && (
+                      <div className="flex items-center gap-3 text-sm">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted">
+                          <Calendar className="h-4 w-4 text-muted-foreground" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">{pt ? 'Fim' : 'End date'}</p>
+                          <p className="font-bold text-foreground">
+                            {format(parseISO(selectedSchedule.end_date), 'PPP', { locale: pt ? ptLocale : undefined })}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    {selectedSchedule.addresses && (
+                      <div className="flex items-center gap-3 text-sm">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                          <MapPin className="h-4 w-4 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">{pt ? 'Endereço' : 'Address'}</p>
+                          <p className="font-bold text-foreground">{selectedSchedule.addresses.label}</p>
+                          <p className="text-xs text-muted-foreground">{selectedSchedule.addresses.street}, {selectedSchedule.addresses.city}</p>
+                        </div>
+                      </div>
+                    )}
+                    {selectedSchedule.notes && (
+                      <div className="rounded-xl border border-border p-3">
+                        <p className="text-xs font-bold text-muted-foreground mb-1">{pt ? 'Notas' : 'Notes'}</p>
+                        <p className="text-sm text-foreground">{selectedSchedule.notes}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </MobileSheetBody>
+              {selectedSchedule.status !== 'cancelled' && (
+                <MobileSheetFooter>
+                  <button
+                    onClick={() => toggleSchedulePause(selectedSchedule.id, selectedSchedule.status)}
+                    className="w-full flex items-center justify-center gap-2 rounded-2xl border border-border py-3.5 text-sm font-bold text-foreground transition-all active:scale-95"
+                  >
+                    {selectedSchedule.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    {selectedSchedule.status === 'active' ? (pt ? 'Pausar agenda' : 'Pause schedule') : (pt ? 'Retomar agenda' : 'Resume schedule')}
+                  </button>
+                  <button
+                    onClick={() => { setCancelSheet({ open: true, id: selectedSchedule.id }); setSelectedSchedule(null); }}
+                    className="w-full flex items-center justify-center gap-2 rounded-2xl border border-destructive/30 py-3.5 text-sm font-bold text-destructive transition-all active:scale-95"
+                  >
+                    <XCircle className="h-4 w-4" />
+                    {pt ? 'Cancelar agenda' : 'Cancel schedule'}
+                  </button>
+                </MobileSheetFooter>
+              )}
+            </>
+          )}
+        </MobileSheetContent>
+      </MobileSheet>
+
       {/* Confirm sheets */}
       <MobileAlertSheet
         open={acceptSheet.open}
@@ -611,6 +891,16 @@ const CustomerBookings = () => {
         actionLabel={pt ? 'Sim, rejeitar' : 'Yes, reject'}
         cancelLabel={pt ? 'Cancelar' : 'Cancel'}
         onAction={handleReject}
+        destructive
+      />
+      <MobileAlertSheet
+        open={cancelSheet.open}
+        onOpenChange={(open) => setCancelSheet(prev => ({ ...prev, open }))}
+        title={pt ? 'Cancelar agenda?' : 'Cancel schedule?'}
+        description={pt ? 'Isto cancelará todas as futuras limpezas desta agenda.' : 'This will cancel all future cleanings from this schedule.'}
+        actionLabel={pt ? 'Sim, cancelar' : 'Yes, cancel'}
+        cancelLabel={pt ? 'Voltar' : 'Go back'}
+        onAction={handleCancelSchedule}
         destructive
       />
 
