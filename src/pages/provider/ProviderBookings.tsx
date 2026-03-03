@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
 import {
   Calendar, MapPin, Clock, ChevronRight, Play, Timer,
-  Package, ArrowRight, CheckCircle, DollarSign, Briefcase,
+  Package, ArrowRight, CheckCircle, DollarSign, Briefcase, Zap,
 } from 'lucide-react';
 import { format, parseISO, isToday } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
@@ -83,10 +83,10 @@ const ProviderBookings = () => {
     .filter(b => b.status === 'completed')
     .reduce((sum, b) => sum + calcProviderEarnings(Number(b.total_price)), 0);
 
-  const tabs: { key: TabFilter; label: string; count: number }[] = [
-    { key: 'active', label: language === 'pt' ? 'Ativos' : 'Active', count: activeCount },
-    { key: 'completed', label: language === 'pt' ? 'Concluídos' : 'Completed', count: completedCount },
-    { key: 'all', label: language === 'pt' ? 'Todos' : 'All', count: bookings.length },
+  const tabs: { key: TabFilter; label: string; count: number; icon: React.ReactNode }[] = [
+    { key: 'active', label: language === 'pt' ? 'Ativos' : 'Active', count: activeCount, icon: <Zap className="h-4 w-4" /> },
+    { key: 'completed', label: language === 'pt' ? 'Concluídos' : 'Completed', count: completedCount, icon: <CheckCircle className="h-4 w-4" /> },
+    { key: 'all', label: language === 'pt' ? 'Todos' : 'All', count: bookings.length, icon: <Briefcase className="h-4 w-4" /> },
   ];
 
   const statusLabel = (status: string) => {
@@ -107,8 +107,8 @@ const ProviderBookings = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <PortalHeader title={t('bookings')} />
+    <div className="min-h-[100dvh] bg-background pb-28 overflow-x-hidden">
+      <PortalHeader title={t('bookings')} showBack />
 
       <div className="px-5 pt-3" {...swipeHandlers}>
         {/* Active Job Hero */}
@@ -174,24 +174,25 @@ const ProviderBookings = () => {
           </div>
         </div>
 
-        {/* Tab Pills */}
-        <div className="flex rounded-2xl bg-muted p-1 gap-1 mb-5">
+        {/* Tab Pills — scrollable, matching customer style */}
+        <div className="flex gap-2 overflow-x-auto scrollbar-none pb-1 mb-5">
           {tabs.map(tb => (
             <button
               key={tb.key}
               onClick={() => setTab(tb.key)}
               className={cn(
-                'flex-1 rounded-xl px-3 py-2.5 text-sm font-bold transition-all',
+                'flex items-center gap-1.5 shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all',
                 tab === tb.key
-                  ? 'bg-card text-foreground shadow-sm'
-                  : 'text-muted-foreground'
+                  ? 'bg-foreground text-background'
+                  : 'bg-muted text-muted-foreground'
               )}
             >
+              {tb.icon}
               {tb.label}
               {tb.count > 0 && (
                 <span className={cn(
-                  'ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold',
-                  tab === tb.key ? 'bg-primary text-primary-foreground' : 'bg-muted-foreground/20 text-muted-foreground'
+                  'ml-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-black min-w-[18px] text-center',
+                  tab === tb.key ? 'bg-background text-foreground' : 'bg-foreground/10 text-foreground/60'
                 )}>
                   {tb.count}
                 </span>
