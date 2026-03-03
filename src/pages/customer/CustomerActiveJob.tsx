@@ -91,13 +91,38 @@ const CustomerActiveJob = () => {
       .then(({ data }) => setProviderProfile(data || null));
   }, [booking?.provider_id]);
 
+  // Build status timestamps from booking data
+  useEffect(() => {
+    if (!booking) return;
+    const ts: Record<string, string> = {};
+    // We use created_at as the accepted time, updated_at as the current status time
+    if (booking.status === 'accepted' || booking.created_at) {
+      ts['accepted'] = booking.created_at;
+    }
+    if (booking.job_started_at) {
+      ts['job_started'] = booking.job_started_at;
+    }
+    // Use updated_at for the current status
+    if (booking.status && booking.updated_at) {
+      ts[booking.status] = booking.updated_at;
+    }
+    setStatusTimestamps(prev => ({ ...prev, ...ts }));
+  }, [booking?.status, booking?.created_at, booking?.job_started_at, booking?.updated_at]);
+
   // Realtime subscription
   useEffect(() => {
     if (!bookingId) return;
     const channel = supabase
       .channel(`customer-active-${bookingId}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${bookingId}` },
-        (payload) => { setBooking(prev => prev ? { ...prev, ...payload.new } as any : prev); })
+        (payload) => {
+          const newData = payload.new as any;
+          setBooking(prev => prev ? { ...prev, ...newData } as any : prev);
+          // Capture real timestamp for this status change
+          if (newData.status) {
+            setStatusTimestamps(prev => ({ ...prev, [newData.status]: new Date().toISOString() }));
+          }
+        })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'extra_time_requests', filter: `booking_id=eq.${bookingId}` },
         () => { checkPendingRequests(); })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'extra_time_requests', filter: `booking_id=eq.${bookingId}` },
@@ -366,16 +391,8 @@ const CustomerActiveJob = () => {
                   />
                 </div>
               </div>
-
-              {/* Status Stepper — Uber vertical timeline */}
-              <div className="px-5 pt-5 pb-1">
-                <JobStatusStepper
-                  currentStatus={booking.status}
-                  scheduledTime={booking.scheduled_time}
-                  totalTimeMinutes={booking.total_time_minutes + booking.extra_time_minutes}
-                />
-              </div>
-              <Separator />
+            </>
+          )}
             </>
           )}
 
