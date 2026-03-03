@@ -50,11 +50,12 @@ const DashboardGreeting = ({ className, sticky }: DashboardGreetingProps) => {
     <>
       <div
         className={cn(
-          'flex items-center justify-between px-5 py-4',
-          sticky && 'sticky top-0 z-40 bg-card border-b border-border',
+          'relative',
+          sticky && 'sticky top-0 z-40',
           className
         )}
       >
+        <div className="flex items-center justify-between px-5 py-4 bg-card">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">{t('welcome' as any)},</p>
           <h1 className="text-2xl font-bold tracking-tight text-foreground truncate mt-0.5">
@@ -78,6 +79,10 @@ const DashboardGreeting = ({ className, sticky }: DashboardGreetingProps) => {
             className="h-14 w-14 text-lg"
           />
         </button>
+        </div>
+        {sticky && (
+          <div className="absolute bottom-0 left-0 right-0 h-3 -mb-3 bg-gradient-to-b from-card to-transparent pointer-events-none" />
+        )}
       </div>
 
       <MobileSheet open={sheetOpen} onOpenChange={setSheetOpen}>
