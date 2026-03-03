@@ -271,9 +271,19 @@ const CustomerBook = () => {
           </AnimatePresence>
         )}
 
-        {/* Navigation Buttons */}
+      </div>
+
+      {/* Sticky Bottom: Price Bar + Navigation */}
+      <div className="fixed bottom-[72px] left-0 right-0 z-30 px-4 pb-2 space-y-2">
+        <BookingPriceBar
+          totalPrice={totalPrice()}
+          totalTime={totalTime()}
+          discount={discount}
+          visible={step >= 1 && step <= 3 && !!selectedPackage}
+        />
+
         {!loading && (
-          <div className="mt-6 flex gap-3">
+          <div className="flex gap-3">
             {step > 0 && (
               <Button
                 variant="outline"
@@ -304,14 +314,6 @@ const CustomerBook = () => {
           </div>
         )}
       </div>
-
-      {/* Floating Price Bar (visible on steps 1-3) */}
-      <BookingPriceBar
-        totalPrice={totalPrice()}
-        totalTime={totalTime()}
-        discount={discount}
-        visible={step >= 1 && step <= 3 && !!selectedPackage}
-      />
 
       <BottomNav />
     </div>
