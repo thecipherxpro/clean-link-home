@@ -111,6 +111,20 @@ const CustomerBookings = () => {
 
   useEffect(() => { fetchBookings(); }, [fetchBookings]);
 
+  // Fetch schedules
+  const fetchSchedules = useCallback(async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from('recurring_schedules')
+      .select('*, packages(name_en, name_pt), addresses(label, city, street)')
+      .eq('customer_id', user.id)
+      .order('created_at', { ascending: false });
+    setSchedules((data as ScheduleWithRelations[]) || []);
+    setSchedulesLoading(false);
+  }, [user]);
+
+  useEffect(() => { fetchSchedules(); }, [fetchSchedules]);
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
