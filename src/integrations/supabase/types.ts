@@ -93,6 +93,7 @@ export type Database = {
           notes: string | null
           package_id: string
           provider_id: string | null
+          schedule_id: string | null
           scheduled_date: string
           scheduled_time: string
           status: Database["public"]["Enums"]["booking_status"]
@@ -112,6 +113,7 @@ export type Database = {
           notes?: string | null
           package_id: string
           provider_id?: string | null
+          schedule_id?: string | null
           scheduled_date: string
           scheduled_time: string
           status?: Database["public"]["Enums"]["booking_status"]
@@ -131,6 +133,7 @@ export type Database = {
           notes?: string | null
           package_id?: string
           provider_id?: string | null
+          schedule_id?: string | null
           scheduled_date?: string
           scheduled_time?: string
           status?: Database["public"]["Enums"]["booking_status"]
@@ -151,6 +154,13 @@ export type Database = {
             columns: ["package_id"]
             isOneToOne: false
             referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_schedules"
             referencedColumns: ["id"]
           },
         ]
@@ -404,6 +414,87 @@ export type Database = {
         }
         Relationships: []
       }
+      recurring_schedules: {
+        Row: {
+          address_id: string
+          created_at: string
+          customer_id: string
+          discount_percent: number
+          end_date: string | null
+          extras: Json | null
+          frequency: Database["public"]["Enums"]["schedule_frequency"]
+          id: string
+          last_generated_date: string | null
+          notes: string | null
+          package_id: string
+          preferred_day: number
+          preferred_provider_id: string | null
+          preferred_provider_status: string
+          preferred_time: string
+          start_date: string
+          status: Database["public"]["Enums"]["schedule_status"]
+          total_price_per_visit: number
+          updated_at: string
+        }
+        Insert: {
+          address_id: string
+          created_at?: string
+          customer_id: string
+          discount_percent?: number
+          end_date?: string | null
+          extras?: Json | null
+          frequency: Database["public"]["Enums"]["schedule_frequency"]
+          id?: string
+          last_generated_date?: string | null
+          notes?: string | null
+          package_id: string
+          preferred_day: number
+          preferred_provider_id?: string | null
+          preferred_provider_status?: string
+          preferred_time: string
+          start_date: string
+          status?: Database["public"]["Enums"]["schedule_status"]
+          total_price_per_visit: number
+          updated_at?: string
+        }
+        Update: {
+          address_id?: string
+          created_at?: string
+          customer_id?: string
+          discount_percent?: number
+          end_date?: string | null
+          extras?: Json | null
+          frequency?: Database["public"]["Enums"]["schedule_frequency"]
+          id?: string
+          last_generated_date?: string | null
+          notes?: string | null
+          package_id?: string
+          preferred_day?: number
+          preferred_provider_id?: string | null
+          preferred_provider_status?: string
+          preferred_time?: string
+          start_date?: string
+          status?: Database["public"]["Enums"]["schedule_status"]
+          total_price_per_visit?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_schedules_address_id_fkey"
+            columns: ["address_id"]
+            isOneToOne: false
+            referencedRelation: "addresses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_schedules_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transactions: {
         Row: {
           amount: number
@@ -525,6 +616,8 @@ export type Database = {
       gender_type: "male" | "female" | "other"
       package_type: "bachelor" | "1bed" | "2bed" | "3bed" | "4bed"
       property_type: "apartment" | "house"
+      schedule_frequency: "weekly" | "biweekly" | "monthly"
+      schedule_status: "active" | "paused" | "cancelled"
       transaction_type: "earning" | "withdrawal" | "refund"
     }
     CompositeTypes: {
@@ -671,6 +764,8 @@ export const Constants = {
       gender_type: ["male", "female", "other"],
       package_type: ["bachelor", "1bed", "2bed", "3bed", "4bed"],
       property_type: ["apartment", "house"],
+      schedule_frequency: ["weekly", "biweekly", "monthly"],
+      schedule_status: ["active", "paused", "cancelled"],
       transaction_type: ["earning", "withdrawal", "refund"],
     },
   },
