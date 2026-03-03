@@ -516,15 +516,83 @@ const CustomerActiveJob = () => {
         </div>
       )}
 
-      {/* Service Tab — placeholder for next design */}
+      {/* Service Tab */}
       {activeTab === 'service' && (
-        <div className="px-5 pt-5">
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <LayoutGrid className="h-10 w-10 text-muted-foreground/30 mb-3" />
-            <p className="text-muted-foreground font-medium">
-              {pt ? 'Design do serviço em breve' : 'Service tab design coming soon'}
+        <div className="px-5 pt-5 space-y-0">
+          {/* Status Stepper with real timestamps */}
+          <div className="pb-1">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">
+              {pt ? 'Progresso' : 'Progress'}
             </p>
+            <JobStatusStepper
+              currentStatus={booking.status}
+              timestamps={statusTimestamps}
+            />
           </div>
+          <Separator />
+
+          {/* Cleaning Services Included */}
+          <div className="py-5">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">
+              {pt ? 'Serviços Incluídos' : 'Services Included'}
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { icon: SprayCan, en: 'Surface Cleaning', pt: 'Limpeza de Superfícies' },
+                { icon: Droplets, en: 'Bathroom Sanitizing', pt: 'Sanitização de Banheiro' },
+                { icon: CookingPot, en: 'Kitchen Cleaning', pt: 'Limpeza de Cozinha' },
+                { icon: Wind, en: 'Dusting & Vacuuming', pt: 'Aspirar e Tirar Pó' },
+                { icon: Trash2, en: 'Trash Removal', pt: 'Remoção de Lixo' },
+                { icon: Shirt, en: 'Bed Making', pt: 'Fazer Camas' },
+              ].map((svc) => (
+                <div key={svc.en} className="flex items-center gap-2.5 p-3 rounded-xl bg-card border border-border">
+                  <svc.icon className="h-4.5 w-4.5 text-primary shrink-0" strokeWidth={2} />
+                  <span className="text-sm font-semibold text-foreground leading-tight">{pt ? svc.pt : svc.en}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Extras if any */}
+          {booking.extras && Array.isArray(booking.extras) && booking.extras.length > 0 && (
+            <>
+              <Separator />
+              <div className="py-5">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">
+                  <Sparkles className="h-3 w-3 inline mr-1" />
+                  {pt ? 'Extras' : 'Add-ons'}
+                </p>
+                <div className="space-y-2">
+                  {(booking.extras as any[]).map((extra: any, idx: number) => (
+                    <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-card border border-border">
+                      <span className="text-sm font-semibold text-foreground">
+                        {pt ? extra.name_pt : extra.name_en || extra.name}
+                      </span>
+                      <span className="text-xs font-bold text-muted-foreground">{extra.time_minutes}min</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Package Info */}
+          {booking.packages && (
+            <>
+              <Separator />
+              <div className="py-5">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                  {pt ? 'Pacote' : 'Package'}
+                </p>
+                <p className="text-base font-bold text-foreground">
+                  {pt ? booking.packages.name_pt : booking.packages.name_en}
+                </p>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  {formatDuration(booking.packages.base_time_minutes)} · €{booking.total_price.toFixed(2)}
+                </p>
+              </div>
+            </>
+          )}
         </div>
       )}
 
