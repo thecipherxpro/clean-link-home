@@ -84,7 +84,7 @@ const CustomerHome = () => {
       <DashboardGreeting sticky />
 
       {/* Stats + Active Banner */}
-      <div className="px-5 space-y-4">
+      <div className="px-5 pt-3 space-y-4">
         <div className="flex gap-3">
           <button
             onClick={() => navigate('/customer/bookings')}
