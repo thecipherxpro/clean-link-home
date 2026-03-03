@@ -7,7 +7,7 @@ import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
-import { formatTime12h } from '@/lib/utils';
+import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import type { Tables } from '@/integrations/supabase/types';
@@ -63,6 +63,8 @@ const CustomerHome = () => {
   }, [user]);
 
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
+  const carouselTrackClass = 'flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pl-5 pr-3 touch-pan-x';
+  const carouselCardClass = 'w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0';
 
   const quickAccess = [
     { img: quickBookImg, label: t('book_now'), path: '/customer/book', bg: 'bg-[hsl(270,95%,95%)]' },
@@ -92,15 +94,15 @@ const CustomerHome = () => {
             aria-label={`${totalCount} ${t('total_bookings' as any)}`}
           >
             <p className="text-2xl font-bold text-foreground">{totalCount}</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">{t('total_bookings' as any)}</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">{t('total_bookings' as any)}</p>
           </button>
           <button
-            onClick={() => activeBooking ? navigate(`/customer/active-job/${activeBooking.id}`) : navigate('/customer/bookings')}
+            onClick={() => (activeBooking ? navigate(`/customer/active-job/${activeBooking.id}`) : navigate('/customer/bookings'))}
             className="flex-1 rounded-2xl border border-border bg-card p-3.5 text-center transition-all active:scale-[0.97]"
             aria-label={`${activeCount} ${t('active_now' as any)}`}
           >
             <p className="text-2xl font-bold text-primary">{activeCount}</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">{t('active_now' as any)}</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">{t('active_now' as any)}</p>
           </button>
         </div>
 
@@ -108,26 +110,26 @@ const CustomerHome = () => {
         {activeBooking && (
           <button
             onClick={() => navigate(`/customer/active-job/${activeBooking.id}`)}
-            className="w-full rounded-2xl bg-primary p-4 text-left text-primary-foreground transition-transform active:scale-[0.98] shadow-md"
+            className="w-full rounded-2xl bg-primary p-4 text-left text-primary-foreground shadow-md transition-transform active:scale-[0.98]"
           >
             <div className="flex items-center justify-between">
               <div>
-                <div className="flex items-center gap-1.5 mb-1">
+                <div className="mb-1 flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5" />
                   <p className="text-xs font-medium opacity-80">{t('active_booking' as any)}</p>
                 </div>
                 <p className="text-base font-bold">
                   {activeBooking.packages ? (pt ? activeBooking.packages.name_pt : activeBooking.packages.name_en) : ''}
                 </p>
-                <div className="flex items-center gap-2 text-xs opacity-80 mt-1">
+                <div className="mt-1 flex items-center gap-2 text-xs opacity-80">
                   <Calendar className="h-3 w-3" />
                   <span>{formatDate(activeBooking.scheduled_date)}</span>
-                  <Clock className="h-3 w-3 ml-1" />
+                  <Clock className="ml-1 h-3 w-3" />
                   <span>{formatTime12h(activeBooking.scheduled_time)}</span>
                 </div>
               </div>
               <div className="flex flex-col items-center gap-1">
-                <Badge className="bg-primary-foreground/20 text-primary-foreground border-0 text-[10px]">
+                <Badge className="border-0 bg-primary-foreground/20 text-[10px] text-primary-foreground">
                   {t(`status_${activeBooking.status}` as any)}
                 </Badge>
                 <ChevronRight className="h-5 w-5 opacity-60" />
@@ -136,40 +138,40 @@ const CustomerHome = () => {
           </button>
         )}
 
-        {/* Quick Access Carousel */}
         <div>
           <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
         </div>
       </div>
-      <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 pb-1 touch-pan-x"
-        style={{ WebkitOverflowScrolling: 'touch' }}
-        data-no-swipe
-      >
-        {quickAccess.map((item) => (
-          <button
-            key={item.path}
-            onClick={() => navigate(item.path)}
-            aria-label={item.label}
-            className={`w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0 flex rounded-2xl overflow-hidden ${item.bg} text-left transition-all active:scale-[0.97]`}
-          >
-            <div className={`flex flex-col justify-between p-4 flex-1 min-w-0 ${item.bg}`}>
-              <p className="text-base font-bold text-foreground leading-snug">{item.label}</p>
-              <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
-                {item.label} <ArrowRight className="ml-1 h-3 w-3" />
-              </span>
-            </div>
-            <div className="w-[42%] shrink-0">
-              <img src={item.img} alt="" className="h-full w-full object-cover" loading="lazy" />
-            </div>
-          </button>
-        ))}
-        <div className="shrink-0 w-2" aria-hidden="true" />
-      </div>
-      <div className="px-5 space-y-4 mt-4">
 
+      {/* Quick Access Carousel */}
+      <div className="-mx-5">
+        <div className={cn(carouselTrackClass, 'pb-1')} style={{ WebkitOverflowScrolling: 'touch' }} data-no-swipe>
+          {quickAccess.map((item) => (
+            <button
+              key={item.path}
+              onClick={() => navigate(item.path)}
+              aria-label={item.label}
+              className={cn(carouselCardClass, `flex overflow-hidden rounded-2xl ${item.bg} text-left transition-all active:scale-[0.97]`)}
+            >
+              <div className={cn(item.bg, 'flex min-w-0 flex-1 flex-col justify-between p-4')}>
+                <p className="text-base font-bold leading-snug text-foreground">{item.label}</p>
+                <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
+                  {item.label} <ArrowRight className="ml-1 h-3 w-3" />
+                </span>
+              </div>
+              <div className="w-[42%] shrink-0">
+                <img src={item.img} alt="" className="h-full w-full object-cover" loading="lazy" />
+              </div>
+            </button>
+          ))}
+          <div className="w-2 shrink-0" aria-hidden="true" />
+        </div>
+      </div>
+
+      <div className="mt-4 px-5 space-y-4">
         {/* Recent Bookings */}
         <div>
-          <div className="flex items-center justify-between mb-3">
+          <div className="mb-3 flex items-center justify-between">
             <h3 className="text-base font-semibold text-foreground">{t('recent_bookings' as any)}</h3>
             {recent.length > 0 && (
               <button onClick={() => navigate('/customer/bookings')} className="flex items-center gap-1 text-xs font-medium text-primary">
@@ -188,67 +190,70 @@ const CustomerHome = () => {
               </button>
             </div>
           ) : (
-            </div>
-            <div
-              ref={scrollRef}
-              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 pb-2 touch-pan-x -mx-5"
-              style={{ WebkitOverflowScrolling: 'touch' }}
-              data-no-swipe
-            >
-              {recent.map((b) => {
-                const pkgName = b.packages ? (pt ? b.packages.name_pt : b.packages.name_en) : '';
-                const isActive = (ACTIVE_STATUSES as readonly string[]).includes(b.status);
-                const detailPath = isActive
-                  ? `/customer/active-job/${b.id}`
-                  : `/customer/booking/${b.id}`;
+            <div className="-mx-5">
+              <div
+                ref={scrollRef}
+                className={cn(carouselTrackClass, 'pb-2')}
+                style={{ WebkitOverflowScrolling: 'touch' }}
+                data-no-swipe
+              >
+                {recent.map((b) => {
+                  const pkgName = b.packages ? (pt ? b.packages.name_pt : b.packages.name_en) : '';
+                  const isActive = (ACTIVE_STATUSES as readonly string[]).includes(b.status);
+                  const detailPath = isActive ? `/customer/active-job/${b.id}` : `/customer/booking/${b.id}`;
 
-                return (
-                  <button
-                    key={b.id}
-                    className="w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.97]"
-                    onClick={() => navigate(detailPath)}
-                    aria-label={`${pkgName} - ${formatDate(b.scheduled_date)}`}
-                  >
-                    <div className="flex items-start justify-between mb-2.5">
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-sm text-foreground truncate">{pkgName}</p>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
-                          #{b.id.slice(0, 8).toUpperCase()}
-                        </p>
-                      </div>
-                      <Badge className={`${statusColor(b.status)} border-0 text-[10px] font-medium shrink-0 ml-2`}>
-                        {t(`status_${b.status}` as any)}
-                      </Badge>
-                    </div>
-                    <div className="h-px bg-border mb-2.5" />
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Calendar className="h-3.5 w-3.5 text-primary/60 shrink-0" />
-                        <span>{formatDate(b.scheduled_date)}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="h-3.5 w-3.5 text-primary/60 shrink-0" />
-                        <span>{formatTime12h(b.scheduled_time)}</span>
-                      </div>
-                      {b.addresses && (
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <MapPin className="h-3.5 w-3.5 text-primary/60 shrink-0" />
-                          <span className="truncate">{b.addresses.label} · {b.addresses.city}</span>
-                        </div>
+                  return (
+                    <button
+                      key={b.id}
+                      className={cn(
+                        carouselCardClass,
+                        'rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.97]',
                       )}
-                    </div>
-                    <div className="flex items-center justify-between mt-2.5 pt-2.5 border-t border-border">
-                      <span className="text-sm font-bold text-foreground">€{b.total_price.toFixed(2)}</span>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                  </button>
-                );
-              })}
-              <div className="shrink-0 w-2" aria-hidden="true" />
+                      onClick={() => navigate(detailPath)}
+                      aria-label={`${pkgName} - ${formatDate(b.scheduled_date)}`}
+                    >
+                      <div className="mb-2.5 flex items-start justify-between">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-foreground">{pkgName}</p>
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">#{b.id.slice(0, 8).toUpperCase()}</p>
+                        </div>
+                        <Badge className={`${statusColor(b.status)} ml-2 shrink-0 border-0 text-[10px] font-medium`}>
+                          {t(`status_${b.status}` as any)}
+                        </Badge>
+                      </div>
+                      <div className="mb-2.5 h-px bg-border" />
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Calendar className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+                          <span>{formatDate(b.scheduled_date)}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Clock className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+                          <span>{formatTime12h(b.scheduled_time)}</span>
+                        </div>
+                        {b.addresses && (
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+                            <span className="truncate">
+                              {b.addresses.label} · {b.addresses.city}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-between border-t border-border pt-2.5">
+                        <span className="text-sm font-bold text-foreground">€{b.total_price.toFixed(2)}</span>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                    </button>
+                  );
+                })}
+                <div className="w-2 shrink-0" aria-hidden="true" />
+              </div>
             </div>
           )}
         </div>
       </div>
+
       <BottomNav />
     </div>
   );
