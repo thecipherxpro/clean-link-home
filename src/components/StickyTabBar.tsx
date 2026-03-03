@@ -16,7 +16,7 @@ interface StickyTabBarProps {
 
 const StickyTabBar = ({ tabs, activeTab, onTabChange, className }: StickyTabBarProps) => {
   return (
-    <div className={cn('sticky top-[49px] z-30 bg-background border-b border-border', className)}>
+    <div className={cn('sticky top-[49px] z-30 bg-card border-b border-border', className)}>
       <div className="flex">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.key;
