@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import { cn, formatTime12h } from '@/lib/utils';
 import { format } from 'date-fns';
-import { ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronRight, Sparkles, MapPin, Package, Star, CalendarDays, ClipboardCheck } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -27,7 +27,7 @@ type ExtraRow = Tables<'extras'>;
 
 const STEPS = ['address', 'package', 'extras', 'schedule', 'review'] as const;
 
-const STEP_ICONS = ['📍', '📦', '✨', '📅', '✅'];
+const STEP_ICONS = [MapPin, Package, Star, CalendarDays, ClipboardCheck];
 
 const bedroomToPackageType = (beds: number): string => {
   if (beds === 0) return 'bachelor';
@@ -188,22 +188,25 @@ const CustomerBook = () => {
       <div className="px-5 pt-3" {...swipeHandlers}>
         {/* Step Progress Dots */}
         <div className="mb-5 flex items-center justify-center gap-2">
-          {STEPS.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => i < step && setStep(i)}
-              className={cn(
-                'flex items-center justify-center rounded-full transition-all',
-                i === step
-                  ? 'h-9 w-9 bg-primary text-primary-foreground text-sm font-bold shadow-md'
-                  : i < step
-                    ? 'h-7 w-7 bg-primary/20 text-primary text-xs font-bold cursor-pointer'
-                    : 'h-7 w-7 bg-muted text-muted-foreground text-xs'
-              )}
-            >
-              {STEP_ICONS[i]}
-            </button>
-          ))}
+          {STEPS.map((_, i) => {
+            const Icon = STEP_ICONS[i];
+            return (
+              <button
+                key={i}
+                onClick={() => i < step && setStep(i)}
+                className={cn(
+                  'flex items-center justify-center rounded-full transition-all',
+                  i === step
+                    ? 'h-9 w-9 bg-primary text-primary-foreground shadow-md'
+                    : i < step
+                      ? 'h-7 w-7 bg-primary/20 text-primary cursor-pointer'
+                      : 'h-7 w-7 bg-muted text-muted-foreground'
+                )}
+              >
+                <Icon className={cn(i === step ? 'h-4.5 w-4.5' : 'h-3.5 w-3.5')} />
+              </button>
+            );
+          })}
         </div>
 
         {loading ? (
