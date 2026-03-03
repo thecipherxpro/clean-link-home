@@ -1,88 +1,130 @@
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
+import { useState, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { DotLottie } from '@lottiefiles/dotlottie-web';
-import { useEffect, useRef } from 'react';
 import clinlixLogo from '@/assets/clinlix-logo.png';
+import onboarding1 from '@/assets/onboarding-1.jpg';
+import onboarding2 from '@/assets/onboarding-2.jpg';
+import onboarding3 from '@/assets/onboarding-3.jpg';
+
+const slides = [
+  {
+    image: onboarding1,
+    title: 'Professional Cleaners',
+    description: 'Book trusted and verified cleaning professionals with just a few taps.',
+  },
+  {
+    image: onboarding2,
+    title: 'Easy Booking',
+    description: 'Schedule your cleaning at a time that works best for you. Fast and simple.',
+  },
+  {
+    image: onboarding3,
+    title: 'Spotless Results',
+    description: 'Enjoy a sparkling clean home every time. Quality guaranteed.',
+  },
+];
 
 const Home = () => {
   const navigate = useNavigate();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [current, setCurrent] = useState(0);
+  const [direction, setDirection] = useState(1);
 
-  useEffect(() => {
-    if (!canvasRef.current) return;
-    const dotLottie = new DotLottie({
-      canvas: canvasRef.current,
-      src: '/animations/Home_1.lottie',
-      autoplay: true,
-      loop: true,
-    });
-    return () => dotLottie.destroy();
-  }, []);
+  const goNext = useCallback(() => {
+    if (current === slides.length - 1) {
+      navigate('/login');
+    } else {
+      setDirection(1);
+      setCurrent((p) => p + 1);
+    }
+  }, [current, navigate]);
+
+  const skip = () => navigate('/login');
+
+  const variants = {
+    enter: (d: number) => ({ x: d > 0 ? 300 : -300, opacity: 0 }),
+    center: { x: 0, opacity: 1 },
+    exit: (d: number) => ({ x: d > 0 ? -300 : 300, opacity: 0 }),
+  };
+
+  const slide = slides[current];
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-between bg-background px-6 py-12">
-      {/* Logo */}
-      <motion.div
-        className="flex items-center gap-3"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <img src={clinlixLogo} alt="Clinlix" className="h-10 w-10 object-contain" />
-        <span className="text-2xl font-bold text-foreground">Clinlix</span>
-      </motion.div>
+    <div className="flex min-h-screen flex-col bg-background">
+      {/* Top logo */}
+      <div className="flex items-center gap-2 px-5 pt-6 pb-2">
+        <img src={clinlixLogo} alt="Clinlix" className="h-8 w-8 object-contain" />
+        <span className="text-lg font-bold text-foreground">Clinlix</span>
+      </div>
 
-      {/* Illustration */}
-      <motion.div
-        className="w-full max-w-sm mx-auto my-4 flex items-center justify-center"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
-      >
-        <canvas ref={canvasRef} width={600} height={600} className="w-full h-auto max-h-[55vh]" />
-      </motion.div>
+      {/* Image area */}
+      <div className="relative w-full flex-1 min-h-0 overflow-hidden rounded-b-[2rem] mx-auto max-w-md">
+        <AnimatePresence custom={direction} mode="wait">
+          <motion.img
+            key={current}
+            src={slide.image}
+            alt={slide.title}
+            custom={direction}
+            variants={variants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.35, ease: 'easeInOut' }}
+            className="absolute inset-0 h-full w-full object-cover rounded-b-[2rem]"
+          />
+        </AnimatePresence>
+      </div>
 
-      {/* Text + CTA */}
-      <div className="w-full max-w-sm space-y-6 text-center">
-        <motion.div
-          className="space-y-3"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.6 }}
-        >
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
-            Your Home, <span className="text-primary">Spotless</span>
-          </h1>
-          <p className="text-base text-muted-foreground leading-relaxed">
-            Book trusted cleaning professionals in seconds. Quality service, every time.
-          </p>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.5 }}
-        >
-          <Button
-            size="lg"
-            className="w-full h-14 text-base font-semibold rounded-2xl gap-2 shadow-lg"
-            onClick={() => navigate('/login')}
+      {/* Bottom content */}
+      <div className="px-6 pt-8 pb-10 space-y-6 max-w-md mx-auto w-full">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3 }}
+            className="text-center space-y-3"
           >
-            Continue
-            <ArrowRight className="h-5 w-5" />
-          </Button>
-        </motion.div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-primary uppercase">
+              {slide.title}
+            </h1>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {slide.description}
+            </p>
+          </motion.div>
+        </AnimatePresence>
 
-        <motion.p
-          className="text-xs text-muted-foreground"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-        >
-          By continuing, you agree to our Terms & Privacy Policy
-        </motion.p>
+        {/* Dots */}
+        <div className="flex items-center justify-center gap-2">
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => { setDirection(i > current ? 1 : -1); setCurrent(i); }}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                i === current
+                  ? 'w-7 bg-primary'
+                  : 'w-2 bg-muted-foreground/25'
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Skip / Next */}
+        <div className="flex items-center justify-between pt-2">
+          <button
+            onClick={skip}
+            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Skip
+          </button>
+          <button
+            onClick={goNext}
+            className="h-14 w-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+          >
+            <ArrowRight className="h-6 w-6" />
+          </button>
+        </div>
       </div>
     </div>
   );
