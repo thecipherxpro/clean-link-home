@@ -3,7 +3,6 @@ import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import PortalHeader from '@/components/PortalHeader';
 import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
@@ -82,8 +81,7 @@ const CustomerHome = () => {
 
   return (
     <div className="min-h-screen bg-background pb-28">
-      <PortalHeader title={t('app_name' as any)} />
-      <DashboardGreeting />
+      <DashboardGreeting sticky />
 
       <div className="px-5 space-y-4">
         {/* Quick Stats — tappable */}
