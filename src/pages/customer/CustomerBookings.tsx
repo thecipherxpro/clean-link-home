@@ -44,8 +44,24 @@ interface Applicant {
   };
 }
 
-type TabKey = 'active' | 'posted' | 'upcoming' | 'history';
-const tabOrder: TabKey[] = ['active', 'posted', 'upcoming', 'history'];
+type TabKey = 'active' | 'posted' | 'upcoming' | 'history' | 'schedules';
+const tabOrder: TabKey[] = ['active', 'posted', 'upcoming', 'history', 'schedules'];
+
+interface ScheduleWithRelations {
+  id: string;
+  frequency: string;
+  status: string;
+  preferred_time: string;
+  preferred_day: number;
+  start_date: string;
+  end_date: string | null;
+  total_price_per_visit: number;
+  discount_percent: number;
+  notes: string | null;
+  extras: any;
+  packages?: { name_en: string; name_pt: string } | null;
+  addresses?: { label: string; city: string; street: string } | null;
+}
 
 const CustomerBookings = () => {
   const { t, language } = useLanguage();
