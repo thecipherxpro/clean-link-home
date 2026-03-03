@@ -7,7 +7,7 @@ import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
-import { formatTime12h } from '@/lib/utils';
+import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import type { Tables } from '@/integrations/supabase/types';
@@ -63,6 +63,8 @@ const CustomerHome = () => {
   }, [user]);
 
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
+  const carouselTrackClass = 'flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pl-5 pr-3 touch-pan-x';
+  const carouselCardClass = 'w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0';
 
   const quickAccess = [
     { img: quickBookImg, label: t('book_now'), path: '/customer/book', bg: 'bg-[hsl(270,95%,95%)]' },
