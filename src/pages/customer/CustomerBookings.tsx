@@ -12,9 +12,13 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { MobileAlertSheet } from '@/components/ui/mobile-alert-sheet';
 import {
+  MobileSheet, MobileSheetContent, MobileSheetHeader, MobileSheetTitle,
+  MobileSheetDescription, MobileSheetBody, MobileSheetFooter,
+} from '@/components/ui/mobile-sheet';
+import {
   Calendar, Clock, MapPin, Timer, ChevronRight, Users, Briefcase,
   CheckCircle2, XCircle, Eye, Sparkles, Play, ArrowRight, Zap,
-  Package, Repeat,
+  Package, Repeat, Pause,
 } from 'lucide-react';
 import { format, parseISO, isAfter, isBefore, isToday } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
