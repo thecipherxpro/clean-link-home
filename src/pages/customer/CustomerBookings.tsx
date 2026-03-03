@@ -73,6 +73,12 @@ const CustomerBookings = () => {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<TabKey>('active');
 
+  // Schedules state
+  const [schedules, setSchedules] = useState<ScheduleWithRelations[]>([]);
+  const [schedulesLoading, setSchedulesLoading] = useState(true);
+  const [selectedSchedule, setSelectedSchedule] = useState<ScheduleWithRelations | null>(null);
+  const [cancelSheet, setCancelSheet] = useState<{ open: boolean; id: string }>({ open: false, id: '' });
+
   // Posted jobs state
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [applicants, setApplicants] = useState<Record<string, Applicant[]>>({});
