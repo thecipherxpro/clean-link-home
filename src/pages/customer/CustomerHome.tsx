@@ -139,34 +139,33 @@ const CustomerHome = () => {
         {/* Quick Access Carousel */}
         <div>
           <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
-          <div className="-mx-5">
-            <div
-              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pl-5 pr-3 pb-1 touch-pan-x"
-              style={{ WebkitOverflowScrolling: 'touch' }}
-              data-no-swipe
-            >
-              {quickAccess.map((item) => (
-                <button
-                  key={item.path}
-                  onClick={() => navigate(item.path)}
-                  aria-label={item.label}
-                  className={`w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0 flex rounded-2xl overflow-hidden ${item.bg} text-left transition-all active:scale-[0.97]`}
-                >
-                  <div className={`flex flex-col justify-between p-4 flex-1 min-w-0 ${item.bg}`}>
-                    <p className="text-base font-bold text-foreground leading-snug">{item.label}</p>
-                    <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
-                      {item.label} <ArrowRight className="ml-1 h-3 w-3" />
-                    </span>
-                  </div>
-                  <div className="w-[42%] shrink-0">
-                    <img src={item.img} alt="" className="h-full w-full object-cover" loading="lazy" />
-                  </div>
-                </button>
-              ))}
-              <div className="shrink-0 w-2" aria-hidden="true" />
-            </div>
-          </div>
         </div>
+      </div>
+      <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 pb-1 touch-pan-x"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+        data-no-swipe
+      >
+        {quickAccess.map((item) => (
+          <button
+            key={item.path}
+            onClick={() => navigate(item.path)}
+            aria-label={item.label}
+            className={`w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0 flex rounded-2xl overflow-hidden ${item.bg} text-left transition-all active:scale-[0.97]`}
+          >
+            <div className={`flex flex-col justify-between p-4 flex-1 min-w-0 ${item.bg}`}>
+              <p className="text-base font-bold text-foreground leading-snug">{item.label}</p>
+              <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
+                {item.label} <ArrowRight className="ml-1 h-3 w-3" />
+              </span>
+            </div>
+            <div className="w-[42%] shrink-0">
+              <img src={item.img} alt="" className="h-full w-full object-cover" loading="lazy" />
+            </div>
+          </button>
+        ))}
+        <div className="shrink-0 w-2" aria-hidden="true" />
+      </div>
+      <div className="px-5 space-y-4 mt-4">
 
         {/* Recent Bookings */}
         <div>
@@ -189,64 +188,63 @@ const CustomerHome = () => {
               </button>
             </div>
           ) : (
-            <div className="-mx-5">
-              <div
-                ref={scrollRef}
-                className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pl-5 pr-3 pb-2 touch-pan-x"
-                style={{ WebkitOverflowScrolling: 'touch' }}
-                data-no-swipe
-              >
-                {recent.map((b) => {
-                  const pkgName = b.packages ? (pt ? b.packages.name_pt : b.packages.name_en) : '';
-                  const isActive = (ACTIVE_STATUSES as readonly string[]).includes(b.status);
-                  const detailPath = isActive
-                    ? `/customer/active-job/${b.id}`
-                    : `/customer/booking/${b.id}`;
+            </div>
+            <div
+              ref={scrollRef}
+              className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 pb-2 touch-pan-x -mx-5"
+              style={{ WebkitOverflowScrolling: 'touch' }}
+              data-no-swipe
+            >
+              {recent.map((b) => {
+                const pkgName = b.packages ? (pt ? b.packages.name_pt : b.packages.name_en) : '';
+                const isActive = (ACTIVE_STATUSES as readonly string[]).includes(b.status);
+                const detailPath = isActive
+                  ? `/customer/active-job/${b.id}`
+                  : `/customer/booking/${b.id}`;
 
-                  return (
-                    <button
-                      key={b.id}
-                      className="w-[70vw] min-w-[230px] max-w-[290px] snap-start shrink-0 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.97]"
-                      onClick={() => navigate(detailPath)}
-                      aria-label={`${pkgName} - ${formatDate(b.scheduled_date)}`}
-                    >
-                      <div className="flex items-start justify-between mb-2.5">
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-sm text-foreground truncate">{pkgName}</p>
-                          <p className="text-[11px] text-muted-foreground mt-0.5">
-                            #{b.id.slice(0, 8).toUpperCase()}
-                          </p>
-                        </div>
-                        <Badge className={`${statusColor(b.status)} border-0 text-[10px] font-medium shrink-0 ml-2`}>
-                          {t(`status_${b.status}` as any)}
-                        </Badge>
+                return (
+                  <button
+                    key={b.id}
+                    className="w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.97]"
+                    onClick={() => navigate(detailPath)}
+                    aria-label={`${pkgName} - ${formatDate(b.scheduled_date)}`}
+                  >
+                    <div className="flex items-start justify-between mb-2.5">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm text-foreground truncate">{pkgName}</p>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                          #{b.id.slice(0, 8).toUpperCase()}
+                        </p>
                       </div>
-                      <div className="h-px bg-border mb-2.5" />
-                      <div className="space-y-1.5">
+                      <Badge className={`${statusColor(b.status)} border-0 text-[10px] font-medium shrink-0 ml-2`}>
+                        {t(`status_${b.status}` as any)}
+                      </Badge>
+                    </div>
+                    <div className="h-px bg-border mb-2.5" />
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Calendar className="h-3.5 w-3.5 text-primary/60 shrink-0" />
+                        <span>{formatDate(b.scheduled_date)}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Clock className="h-3.5 w-3.5 text-primary/60 shrink-0" />
+                        <span>{formatTime12h(b.scheduled_time)}</span>
+                      </div>
+                      {b.addresses && (
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <Calendar className="h-3.5 w-3.5 text-primary/60 shrink-0" />
-                          <span>{formatDate(b.scheduled_date)}</span>
+                          <MapPin className="h-3.5 w-3.5 text-primary/60 shrink-0" />
+                          <span className="truncate">{b.addresses.label} · {b.addresses.city}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <Clock className="h-3.5 w-3.5 text-primary/60 shrink-0" />
-                          <span>{formatTime12h(b.scheduled_time)}</span>
-                        </div>
-                        {b.addresses && (
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <MapPin className="h-3.5 w-3.5 text-primary/60 shrink-0" />
-                            <span className="truncate">{b.addresses.label} · {b.addresses.city}</span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex items-center justify-between mt-2.5 pt-2.5 border-t border-border">
-                        <span className="text-sm font-bold text-foreground">€{b.total_price.toFixed(2)}</span>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                    </button>
-                  );
-                })}
-                <div className="shrink-0 w-2" aria-hidden="true" />
-              </div>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between mt-2.5 pt-2.5 border-t border-border">
+                      <span className="text-sm font-bold text-foreground">€{b.total_price.toFixed(2)}</span>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                  </button>
+                );
+              })}
+              <div className="shrink-0 w-2" aria-hidden="true" />
             </div>
           )}
         </div>
