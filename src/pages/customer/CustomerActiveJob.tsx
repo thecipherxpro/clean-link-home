@@ -65,6 +65,7 @@ const CustomerActiveJob = () => {
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
+  const [statusTimestamps, setStatusTimestamps] = useState<Record<string, string>>({});
 
   // Timer state
   const [remaining, setRemaining] = useState<number | null>(null);
