@@ -4,6 +4,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
+import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
@@ -39,7 +40,7 @@ const statusColor = (status: string) => {
 
 const CustomerHome = () => {
   const { t, language } = useLanguage();
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const pt = language === 'pt';
   const [recent, setRecent] = useState<BookingWithPkg[]>([]);
@@ -63,7 +64,6 @@ const CustomerHome = () => {
   }, [user]);
 
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
-  const firstName = profile?.first_name || '';
 
   const quickAccess = [
     { img: quickBookImg, label: t('book_now'), path: '/customer/book', bg: 'bg-[hsl(270,95%,95%)]' },
@@ -83,14 +83,7 @@ const CustomerHome = () => {
   return (
     <div className="min-h-screen bg-background pb-28">
       <PortalHeader title={t('app_name' as any)} />
-
-      {/* Compact inline greeting — no duplicate avatar */}
-      <div className="px-5 pt-4 pb-1">
-        <p className="text-sm text-muted-foreground">{t('welcome' as any)},</p>
-        <h2 className="text-xl font-bold tracking-tight text-foreground truncate">
-          {firstName}
-        </h2>
-      </div>
+      <DashboardGreeting />
 
       <div className="px-5 space-y-4">
         {/* Quick Stats — tappable */}
@@ -145,7 +138,7 @@ const CustomerHome = () => {
           </button>
         )}
 
-        {/* Quick Access Carousel — heading attached */}
+        {/* Quick Access Carousel */}
         <div>
           <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
           <div className="-mx-5">
