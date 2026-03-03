@@ -27,7 +27,7 @@ import CustomerProfile from "./pages/customer/CustomerProfile";
 import CustomerAddresses from "./pages/customer/CustomerAddresses";
 import CustomerSettings from "./pages/customer/CustomerSettings";
 import CustomerActiveJob from "./pages/customer/CustomerActiveJob";
-import CustomerSchedules from "./pages/customer/CustomerSchedules";
+// CustomerSchedules is now integrated into CustomerBookings as a tab
 
 // Provider
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
