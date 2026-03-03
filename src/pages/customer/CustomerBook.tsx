@@ -162,6 +162,7 @@ const CustomerBook = () => {
         preferred_day: selectedDate.getDay(),
         preferred_time: selectedTime,
         start_date: format(selectedDate, 'yyyy-MM-dd'),
+        end_date: endDate ? format(endDate, 'yyyy-MM-dd') : null,
         total_price_per_visit: finalPrice,
         discount_percent: discount,
         extras: extrasPayload,
