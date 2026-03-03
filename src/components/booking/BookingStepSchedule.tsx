@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -5,9 +6,9 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { CalendarIcon, Clock, Repeat, Tag, Zap } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { format } from 'date-fns';
+import { CalendarIcon, Clock, Repeat, Tag, Zap, CalendarRange, List } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { format, addDays, addWeeks, addMonths, isBefore, isEqual } from 'date-fns';
 
 type Frequency = 'once' | 'weekly' | 'biweekly' | 'monthly';
 
@@ -33,6 +34,22 @@ const FREQUENCY_OPTIONS: FrequencyOption[] = [
   { key: 'monthly', label_en: 'Monthly', label_pt: 'Mensal', desc_en: 'Once a month', desc_pt: 'Uma vez por mês' },
 ];
 
+/** Generate all cleaning dates between start and end based on frequency */
+const generateCleaningDates = (start: Date, end: Date, freq: Frequency): Date[] => {
+  const dates: Date[] = [];
+  let current = new Date(start);
+  const maxDates = 52; // Safety cap
+
+  while ((isBefore(current, end) || isEqual(current, end)) && dates.length < maxDates) {
+    dates.push(new Date(current));
+    if (freq === 'weekly') current = addWeeks(current, 1);
+    else if (freq === 'biweekly') current = addWeeks(current, 2);
+    else if (freq === 'monthly') current = addMonths(current, 1);
+    else break;
+  }
+  return dates;
+};
+
 interface Props {
   selectedDate?: Date;
   onSelectDate: (date: Date | undefined) => void;
@@ -43,6 +60,8 @@ interface Props {
   frequency: Frequency;
   onChangeFrequency: (f: Frequency) => void;
   basePrice: number;
+  endDate?: Date;
+  onSelectEndDate: (date: Date | undefined) => void;
 }
 
 const BookingStepSchedule = ({
@@ -51,10 +70,17 @@ const BookingStepSchedule = ({
   notes, onChangeNotes,
   frequency, onChangeFrequency,
   basePrice,
+  endDate, onSelectEndDate,
 }: Props) => {
   const { t, language } = useLanguage();
   const pt = language === 'pt';
   const discount = DISCOUNT_MAP[frequency];
+  const isRecurring = frequency !== 'once';
+
+  const cleaningDates = useMemo(() => {
+    if (!isRecurring || !selectedDate || !endDate) return [];
+    return generateCleaningDates(selectedDate, endDate, frequency);
+  }, [selectedDate, endDate, frequency, isRecurring]);
 
   return (
     <motion.div
@@ -120,10 +146,13 @@ const BookingStepSchedule = ({
         )}
       </div>
 
-      {/* Date Picker */}
+      {/* First Cleaning Date */}
       <div>
         <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
-          {t('scheduled_date')}
+          {isRecurring
+            ? (pt ? 'Primeira Limpeza' : 'First Cleaning Date')
+            : t('scheduled_date')
+          }
         </label>
         <Popover>
           <PopoverTrigger asChild>
@@ -151,6 +180,98 @@ const BookingStepSchedule = ({
           </PopoverContent>
         </Popover>
       </div>
+
+      {/* Last Cleaning Date - only for recurring */}
+      <AnimatePresence>
+        {isRecurring && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 block">
+              <CalendarRange className="inline h-3 w-3 mr-1 -mt-0.5" />
+              {pt ? 'Última Limpeza' : 'Last Cleaning Date'}
+            </label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    'w-full justify-start text-left font-normal rounded-xl h-12 border-2',
+                    !endDate && 'text-muted-foreground',
+                    endDate && 'border-primary/30'
+                  )}
+                >
+                  <CalendarRange className="mr-2 h-4 w-4" />
+                  {endDate ? format(endDate, 'EEEE, MMM d, yyyy') : (pt ? 'Selecionar data final' : 'Select end date')}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={endDate}
+                  onSelect={onSelectEndDate}
+                  disabled={date => date < (selectedDate ? addDays(selectedDate, 1) : new Date())}
+                  initialFocus
+                  className="p-3 pointer-events-auto"
+                />
+              </PopoverContent>
+            </Popover>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Cleaning Dates List */}
+      <AnimatePresence>
+        {isRecurring && cleaningDates.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5 flex items-center gap-1">
+              <List className="h-3 w-3" />
+              {pt ? `${cleaningDates.length} Limpezas Agendadas` : `${cleaningDates.length} Scheduled Cleanings`}
+            </label>
+            <div className="rounded-2xl bg-card overflow-hidden max-h-48 overflow-y-auto">
+              {cleaningDates.map((d, i) => (
+                <motion.div
+                  key={d.toISOString()}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.03 }}
+                  className={cn(
+                    'flex items-center gap-3 px-4 py-2.5',
+                    i > 0 && 'border-t border-border'
+                  )}
+                >
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <span className="text-xs font-bold text-primary">{i + 1}</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground">
+                      {format(d, 'EEEE, MMM d, yyyy')}
+                    </p>
+                  </div>
+                  {i === 0 && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                      {pt ? '1ª' : '1st'}
+                    </span>
+                  )}
+                  {i === cleaningDates.length - 1 && i !== 0 && (
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
+                      {pt ? 'Última' : 'Last'}
+                    </span>
+                  )}
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Time Input */}
       <div>
