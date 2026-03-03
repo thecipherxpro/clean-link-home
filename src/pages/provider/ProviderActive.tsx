@@ -64,7 +64,7 @@ const ProviderActive = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-      <PortalHeader title={language === 'pt' ? 'Ativos' : 'Active'} />
+      <PortalHeader title={language === 'pt' ? 'Ativos' : 'Active'} showBack />
 
       <div className="px-5 pt-3">
         {/* Live Job Hero */}
