@@ -24,7 +24,7 @@ interface BookingWithPkg extends Booking {
   addresses?: { label: string; city: string } | null;
 }
 
-const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
+const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'] as const;
 
 const statusColor = (status: string) => {
   switch (status) {
