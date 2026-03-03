@@ -65,6 +65,7 @@ const CustomerBook = () => {
   const [selectedTime, setSelectedTime] = useState('');
   const [notes, setNotes] = useState('');
   const [frequency, setFrequency] = useState<Frequency>('once');
+  const [endDate, setEndDate] = useState<Date>();
   const [posting, setPosting] = useState(false);
 
   const swipeHandlers = useSwipeNavigation({
