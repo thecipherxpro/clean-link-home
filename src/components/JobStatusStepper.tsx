@@ -31,23 +31,23 @@ const JobStatusStepper = ({ currentStatus, className }: JobStatusStepperProps) =
         return (
           <div key={step.status} className="flex items-stretch">
             {/* Left column: dot + line */}
-            <div className="flex flex-col items-center w-6 shrink-0">
+            <div className="flex flex-col items-center w-7 shrink-0">
               {/* Dot / check */}
               <div className={cn(
                 'flex items-center justify-center rounded-full shrink-0 transition-all',
                 isCompleted
-                  ? 'h-5 w-5 bg-foreground'
+                  ? 'h-6 w-6 bg-foreground'
                   : isCurrent
-                    ? 'h-5 w-5 bg-foreground ring-[3px] ring-foreground/20'
-                    : 'h-3 w-3 mt-1 border-2 border-muted-foreground/40 bg-background'
+                    ? 'h-6 w-6 bg-foreground ring-4 ring-foreground/15'
+                    : 'h-3.5 w-3.5 mt-[5px] border-[2.5px] border-muted-foreground/30 bg-background'
               )}>
-                {isCompleted && <Check className="h-3 w-3 text-background" strokeWidth={3} />}
-                {isCurrent && <div className="h-1.5 w-1.5 rounded-full bg-background" />}
+                {isCompleted && <Check className="h-3.5 w-3.5 text-background" strokeWidth={3.5} />}
+                {isCurrent && <div className="h-2 w-2 rounded-full bg-background" />}
               </div>
               {/* Vertical line */}
               {!isLast && (
                 <div className={cn(
-                  'w-0.5 flex-1 min-h-[28px]',
+                  'w-[3px] flex-1 min-h-[32px] rounded-full',
                   isCompleted ? 'bg-foreground' : 'bg-border'
                 )} />
               )}
