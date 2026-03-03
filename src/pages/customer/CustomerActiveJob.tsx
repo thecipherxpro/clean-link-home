@@ -17,6 +17,7 @@ import {
   Phone, Clock, MapPin, Timer, AlertCircle,
   Home, LayoutGrid, Calendar, Play, CheckCircle, MessageCircle,
   PawPrint, StickyNote, BedDouble, Building2, FileText,
+  Sparkles, SprayCan, Shirt, CookingPot, Trash2, Wind, Droplets,
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
 import iconChat from '@/assets/icon-chat.svg';
@@ -36,6 +37,7 @@ interface BookingFull {
   extras: any;
   provider_id: string | null;
   created_at: string;
+  updated_at: string;
   addresses: {
     label: string; street: string; city: string; postal_code?: string;
     state_province?: string | null; country?: string | null;
@@ -64,6 +66,7 @@ const CustomerActiveJob = () => {
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
+  const [statusTimestamps, setStatusTimestamps] = useState<Record<string, string>>({});
 
   // Timer state
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -89,13 +92,38 @@ const CustomerActiveJob = () => {
       .then(({ data }) => setProviderProfile(data || null));
   }, [booking?.provider_id]);
 
+  // Build status timestamps from booking data
+  useEffect(() => {
+    if (!booking) return;
+    const ts: Record<string, string> = {};
+    // We use created_at as the accepted time, updated_at as the current status time
+    if (booking.status === 'accepted' || booking.created_at) {
+      ts['accepted'] = booking.created_at;
+    }
+    if (booking.job_started_at) {
+      ts['job_started'] = booking.job_started_at;
+    }
+    // Use updated_at for the current status
+    if (booking.status && booking.updated_at) {
+      ts[booking.status] = booking.updated_at;
+    }
+    setStatusTimestamps(prev => ({ ...prev, ...ts }));
+  }, [booking?.status, booking?.created_at, booking?.job_started_at, booking?.updated_at]);
+
   // Realtime subscription
   useEffect(() => {
     if (!bookingId) return;
     const channel = supabase
       .channel(`customer-active-${bookingId}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `id=eq.${bookingId}` },
-        (payload) => { setBooking(prev => prev ? { ...prev, ...payload.new } as any : prev); })
+        (payload) => {
+          const newData = payload.new as any;
+          setBooking(prev => prev ? { ...prev, ...newData } as any : prev);
+          // Capture real timestamp for this status change
+          if (newData.status) {
+            setStatusTimestamps(prev => ({ ...prev, [newData.status]: new Date().toISOString() }));
+          }
+        })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'extra_time_requests', filter: `booking_id=eq.${bookingId}` },
         () => { checkPendingRequests(); })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'extra_time_requests', filter: `booking_id=eq.${bookingId}` },
@@ -364,16 +392,6 @@ const CustomerActiveJob = () => {
                   />
                 </div>
               </div>
-
-              {/* Status Stepper — Uber vertical timeline */}
-              <div className="px-5 pt-5 pb-1">
-                <JobStatusStepper
-                  currentStatus={booking.status}
-                  scheduledTime={booking.scheduled_time}
-                  totalTimeMinutes={booking.total_time_minutes + booking.extra_time_minutes}
-                />
-              </div>
-              <Separator />
             </>
           )}
 
@@ -498,15 +516,83 @@ const CustomerActiveJob = () => {
         </div>
       )}
 
-      {/* Service Tab — placeholder for next design */}
+      {/* Service Tab */}
       {activeTab === 'service' && (
-        <div className="px-5 pt-5">
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <LayoutGrid className="h-10 w-10 text-muted-foreground/30 mb-3" />
-            <p className="text-muted-foreground font-medium">
-              {pt ? 'Design do serviço em breve' : 'Service tab design coming soon'}
+        <div className="px-5 pt-5 space-y-0">
+          {/* Status Stepper with real timestamps */}
+          <div className="pb-1">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">
+              {pt ? 'Progresso' : 'Progress'}
             </p>
+            <JobStatusStepper
+              currentStatus={booking.status}
+              timestamps={statusTimestamps}
+            />
           </div>
+          <Separator />
+
+          {/* Cleaning Services Included */}
+          <div className="py-5">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">
+              {pt ? 'Serviços Incluídos' : 'Services Included'}
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { icon: SprayCan, en: 'Surface Cleaning', pt: 'Limpeza de Superfícies' },
+                { icon: Droplets, en: 'Bathroom Sanitizing', pt: 'Sanitização de Banheiro' },
+                { icon: CookingPot, en: 'Kitchen Cleaning', pt: 'Limpeza de Cozinha' },
+                { icon: Wind, en: 'Dusting & Vacuuming', pt: 'Aspirar e Tirar Pó' },
+                { icon: Trash2, en: 'Trash Removal', pt: 'Remoção de Lixo' },
+                { icon: Shirt, en: 'Bed Making', pt: 'Fazer Camas' },
+              ].map((svc) => (
+                <div key={svc.en} className="flex items-center gap-2.5 p-3 rounded-xl bg-card border border-border">
+                  <svc.icon className="h-4.5 w-4.5 text-primary shrink-0" strokeWidth={2} />
+                  <span className="text-sm font-semibold text-foreground leading-tight">{pt ? svc.pt : svc.en}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Extras if any */}
+          {booking.extras && Array.isArray(booking.extras) && booking.extras.length > 0 && (
+            <>
+              <Separator />
+              <div className="py-5">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">
+                  <Sparkles className="h-3 w-3 inline mr-1" />
+                  {pt ? 'Extras' : 'Add-ons'}
+                </p>
+                <div className="space-y-2">
+                  {(booking.extras as any[]).map((extra: any, idx: number) => (
+                    <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-card border border-border">
+                      <span className="text-sm font-semibold text-foreground">
+                        {pt ? extra.name_pt : extra.name_en || extra.name}
+                      </span>
+                      <span className="text-xs font-bold text-muted-foreground">{extra.time_minutes}min</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Package Info */}
+          {booking.packages && (
+            <>
+              <Separator />
+              <div className="py-5">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                  {pt ? 'Pacote' : 'Package'}
+                </p>
+                <p className="text-base font-bold text-foreground">
+                  {pt ? booking.packages.name_pt : booking.packages.name_en}
+                </p>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  {formatDuration(booking.packages.base_time_minutes)} · €{booking.total_price.toFixed(2)}
+                </p>
+              </div>
+            </>
+          )}
         </div>
       )}
 
