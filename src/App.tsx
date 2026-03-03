@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -26,9 +26,8 @@ import CustomerChat from "./pages/customer/CustomerChat";
 import CustomerProfile from "./pages/customer/CustomerProfile";
 import CustomerAddresses from "./pages/customer/CustomerAddresses";
 import CustomerSettings from "./pages/customer/CustomerSettings";
-import CustomerActive from "./pages/customer/CustomerActive";
-import CustomerPostedJobs from "./pages/customer/CustomerPostedJobs";
 import CustomerActiveJob from "./pages/customer/CustomerActiveJob";
+import CustomerSchedules from "./pages/customer/CustomerSchedules";
 
 // Provider
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
@@ -83,9 +82,12 @@ const App = () => (
               <Route path="/customer/addresses" element={<ProtectedRoute allowedRoles={['customer']}><CustomerAddresses /></ProtectedRoute>} />
               <Route path="/customer/settings" element={<ProtectedRoute allowedRoles={['customer']}><CustomerSettings /></ProtectedRoute>} />
               <Route path="/customer/booking/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><BookingDetail /></ProtectedRoute>} />
-              <Route path="/customer/active" element={<ProtectedRoute allowedRoles={['customer']}><CustomerActive /></ProtectedRoute>} />
               <Route path="/customer/active-job/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><CustomerActiveJob /></ProtectedRoute>} />
-              <Route path="/customer/posted-jobs" element={<ProtectedRoute allowedRoles={['customer']}><CustomerPostedJobs /></ProtectedRoute>} />
+              <Route path="/customer/schedules" element={<ProtectedRoute allowedRoles={['customer']}><CustomerSchedules /></ProtectedRoute>} />
+
+              {/* Redirects for old routes */}
+              <Route path="/customer/active" element={<Navigate to="/customer/bookings" replace />} />
+              <Route path="/customer/posted-jobs" element={<Navigate to="/customer/bookings" replace />} />
 
               {/* Provider routes */}
               <Route path="/provider" element={<ProtectedRoute allowedRoles={['provider']}><ProviderDashboard /></ProtectedRoute>} />
