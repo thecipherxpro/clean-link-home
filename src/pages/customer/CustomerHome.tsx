@@ -63,8 +63,6 @@ const CustomerHome = () => {
   }, [user]);
 
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
-  const carouselTrackClass = 'flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pl-5 pr-3 touch-pan-x';
-  const carouselCardClass = 'w-[72vw] min-w-[250px] max-w-[320px] snap-start shrink-0';
 
   const quickAccess = [
     { img: quickBookImg, label: t('book_now'), path: '/customer/book', bg: 'bg-[hsl(270,95%,95%)]' },
@@ -82,11 +80,11 @@ const CustomerHome = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen bg-background pb-28 overflow-x-hidden">
       <DashboardGreeting sticky />
 
+      {/* Stats + Active Banner */}
       <div className="px-5 space-y-4">
-        {/* Quick Stats — tappable */}
         <div className="flex gap-3">
           <button
             onClick={() => navigate('/customer/bookings')}
@@ -106,7 +104,6 @@ const CustomerHome = () => {
           </button>
         </div>
 
-        {/* Active Booking Banner */}
         {activeBooking && (
           <button
             onClick={() => navigate(`/customer/active-job/${activeBooking.id}`)}
@@ -137,21 +134,26 @@ const CustomerHome = () => {
             </div>
           </button>
         )}
-
-        <div>
-          <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
-        </div>
       </div>
 
-      {/* Quick Access Carousel */}
-      <div className="-mx-5">
-        <div className={cn(carouselTrackClass, 'pb-1')} style={{ WebkitOverflowScrolling: 'touch' }} data-no-swipe>
+      {/* Quick Access Section */}
+      <div className="mt-4">
+        <h3 className="mb-3 px-5 text-base font-semibold text-foreground">{t('quick_access')}</h3>
+        <div
+          className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 touch-pan-x pb-1"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+          data-no-swipe
+        >
           {quickAccess.map((item) => (
             <button
               key={item.path}
               onClick={() => navigate(item.path)}
               aria-label={item.label}
-              className={cn(carouselCardClass, `flex overflow-hidden rounded-2xl ${item.bg} text-left transition-all active:scale-[0.97]`)}
+              className={cn(
+                'w-[70vw] min-w-[240px] max-w-[300px] snap-start shrink-0',
+                'flex overflow-hidden rounded-2xl text-left transition-all active:scale-[0.97]',
+                item.bg,
+              )}
             >
               <div className={cn(item.bg, 'flex min-w-0 flex-1 flex-col justify-between p-4')}>
                 <p className="text-base font-bold leading-snug text-foreground">{item.label}</p>
@@ -164,94 +166,87 @@ const CustomerHome = () => {
               </div>
             </button>
           ))}
-          <div className="w-2 shrink-0" aria-hidden="true" />
+          <div className="w-1 shrink-0" aria-hidden="true" />
         </div>
       </div>
 
-      <div className="mt-4 px-5 space-y-4">
-        {/* Recent Bookings */}
-        <div>
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-foreground">{t('recent_bookings' as any)}</h3>
-            {recent.length > 0 && (
-              <button onClick={() => navigate('/customer/bookings')} className="flex items-center gap-1 text-xs font-medium text-primary">
-                {t('see_all' as any)}
-                <ArrowRight className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-
-          {recent.length === 0 ? (
-            <div className="rounded-2xl border border-border bg-card p-8 text-center">
-              <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
-              <p className="text-sm text-muted-foreground">{t('no_bookings')}</p>
-              <button onClick={() => navigate('/customer/book')} className="mt-2 text-sm font-medium text-primary">
-                {t('book_now')}
-              </button>
-            </div>
-          ) : (
-            <div className="-mx-5">
-              <div
-                ref={scrollRef}
-                className={cn(carouselTrackClass, 'pb-2')}
-                style={{ WebkitOverflowScrolling: 'touch' }}
-                data-no-swipe
-              >
-                {recent.map((b) => {
-                  const pkgName = b.packages ? (pt ? b.packages.name_pt : b.packages.name_en) : '';
-                  const isActive = (ACTIVE_STATUSES as readonly string[]).includes(b.status);
-                  const detailPath = isActive ? `/customer/active-job/${b.id}` : `/customer/booking/${b.id}`;
-
-                  return (
-                    <button
-                      key={b.id}
-                      className={cn(
-                        carouselCardClass,
-                        'rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.97]',
-                      )}
-                      onClick={() => navigate(detailPath)}
-                      aria-label={`${pkgName} - ${formatDate(b.scheduled_date)}`}
-                    >
-                      <div className="mb-2.5 flex items-start justify-between">
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-foreground">{pkgName}</p>
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">#{b.id.slice(0, 8).toUpperCase()}</p>
-                        </div>
-                        <Badge className={`${statusColor(b.status)} ml-2 shrink-0 border-0 text-[10px] font-medium`}>
-                          {t(`status_${b.status}` as any)}
-                        </Badge>
-                      </div>
-                      <div className="mb-2.5 h-px bg-border" />
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <Calendar className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-                          <span>{formatDate(b.scheduled_date)}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <Clock className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-                          <span>{formatTime12h(b.scheduled_time)}</span>
-                        </div>
-                        {b.addresses && (
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-                            <span className="truncate">
-                              {b.addresses.label} · {b.addresses.city}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                      <div className="mt-2.5 flex items-center justify-between border-t border-border pt-2.5">
-                        <span className="text-sm font-bold text-foreground">€{b.total_price.toFixed(2)}</span>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                    </button>
-                  );
-                })}
-                <div className="w-2 shrink-0" aria-hidden="true" />
-              </div>
-            </div>
+      {/* Recent Bookings Section */}
+      <div className="mt-4">
+        <div className="mb-3 flex items-center justify-between px-5">
+          <h3 className="text-base font-semibold text-foreground">{t('recent_bookings' as any)}</h3>
+          {recent.length > 0 && (
+            <button onClick={() => navigate('/customer/bookings')} className="flex items-center gap-1 text-xs font-medium text-primary">
+              {t('see_all' as any)}
+              <ArrowRight className="h-3 w-3" />
+            </button>
           )}
         </div>
+
+        {recent.length === 0 ? (
+          <div className="mx-5 rounded-2xl border border-border bg-card p-8 text-center">
+            <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
+            <p className="text-sm text-muted-foreground">{t('no_bookings')}</p>
+            <button onClick={() => navigate('/customer/book')} className="mt-2 text-sm font-medium text-primary">
+              {t('book_now')}
+            </button>
+          </div>
+        ) : (
+          <div
+            ref={scrollRef}
+            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 touch-pan-x pb-2"
+            style={{ WebkitOverflowScrolling: 'touch' }}
+            data-no-swipe
+          >
+            {recent.map((b) => {
+              const pkgName = b.packages ? (pt ? b.packages.name_pt : b.packages.name_en) : '';
+              const isActive = (ACTIVE_STATUSES as readonly string[]).includes(b.status);
+              const detailPath = isActive ? `/customer/active-job/${b.id}` : `/customer/booking/${b.id}`;
+
+              return (
+                <button
+                  key={b.id}
+                  className="w-[70vw] min-w-[240px] max-w-[300px] snap-start shrink-0 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.97]"
+                  onClick={() => navigate(detailPath)}
+                  aria-label={`${pkgName} - ${formatDate(b.scheduled_date)}`}
+                >
+                  <div className="mb-2.5 flex items-start justify-between">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-foreground">{pkgName}</p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">#{b.id.slice(0, 8).toUpperCase()}</p>
+                    </div>
+                    <Badge className={`${statusColor(b.status)} ml-2 shrink-0 border-0 text-[10px] font-medium`}>
+                      {t(`status_${b.status}` as any)}
+                    </Badge>
+                  </div>
+                  <div className="mb-2.5 h-px bg-border" />
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Calendar className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+                      <span>{formatDate(b.scheduled_date)}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+                      <span>{formatTime12h(b.scheduled_time)}</span>
+                    </div>
+                    {b.addresses && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+                        <span className="truncate">
+                          {b.addresses.label} · {b.addresses.city}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between border-t border-border pt-2.5">
+                    <span className="text-sm font-bold text-foreground">€{b.total_price.toFixed(2)}</span>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                </button>
+              );
+            })}
+            <div className="w-1 shrink-0" aria-hidden="true" />
+          </div>
+        )}
       </div>
 
       <BottomNav />
