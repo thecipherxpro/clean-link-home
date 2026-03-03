@@ -163,7 +163,46 @@ const CustomerBookings = () => {
     { key: 'posted' as const, label: pt ? 'Publicados' : 'Posted', icon: <Briefcase className="h-4 w-4" /> },
     { key: 'upcoming' as const, label: pt ? 'Próximas' : 'Upcoming', icon: <Calendar className="h-4 w-4" /> },
     { key: 'history' as const, label: pt ? 'Histórico' : 'History', icon: <Clock className="h-4 w-4" /> },
+    { key: 'schedules' as const, label: pt ? 'Agendas' : 'Schedules', icon: <Repeat className="h-4 w-4" /> },
   ];
+
+  // Schedule helpers
+  const freqLabel = (f: string) => {
+    const map: Record<string, { en: string; pt: string }> = {
+      weekly: { en: 'Weekly', pt: 'Semanal' },
+      biweekly: { en: 'Bi-weekly', pt: 'Quinzenal' },
+      monthly: { en: 'Monthly', pt: 'Mensal' },
+    };
+    return map[f]?.[pt ? 'pt' : 'en'] || f;
+  };
+
+  const scheduleStatusBadge = (s: string) => {
+    if (s === 'active') return { color: 'bg-chart-2/15 text-chart-2', label: pt ? 'Ativo' : 'Active' };
+    if (s === 'paused') return { color: 'bg-chart-4/15 text-chart-4', label: pt ? 'Pausado' : 'Paused' };
+    return { color: 'bg-destructive/15 text-destructive', label: pt ? 'Cancelado' : 'Cancelled' };
+  };
+
+  const toggleSchedulePause = async (id: string, current: string) => {
+    const newStatus = current === 'active' ? 'paused' : 'active';
+    await supabase.from('recurring_schedules').update({ status: newStatus }).eq('id', id);
+    setSchedules(prev => prev.map(s => s.id === id ? { ...s, status: newStatus } : s));
+    if (selectedSchedule?.id === id) setSelectedSchedule(prev => prev ? { ...prev, status: newStatus } : null);
+    toast.success(pt ? 'Agenda atualizada' : 'Schedule updated');
+  };
+
+  const handleCancelSchedule = async () => {
+    await supabase.from('recurring_schedules').update({ status: 'cancelled' }).eq('id', cancelSheet.id);
+    setSchedules(prev => prev.map(s => s.id === cancelSheet.id ? { ...s, status: 'cancelled' } : s));
+    if (selectedSchedule?.id === cancelSheet.id) setSelectedSchedule(prev => prev ? { ...prev, status: 'cancelled' } : null);
+    toast.success(pt ? 'Agenda cancelada' : 'Schedule cancelled');
+  };
+
+  const dayLabel = (day: number) => {
+    const days = pt
+      ? ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+      : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return days[day] || '';
+  };
 
   const statusLabel = (status: string) => {
     const key = `status_${status}` as any;
