@@ -322,6 +322,7 @@ const CustomerBookings = () => {
             const count = tb.key === 'active' ? activeBookings.length
               : tb.key === 'posted' ? postedBookings.length
               : tb.key === 'upcoming' ? upcomingAccepted.length
+              : tb.key === 'schedules' ? schedules.length
               : historyBookings.length;
             return (
               <button
