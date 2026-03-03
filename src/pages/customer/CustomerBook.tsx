@@ -119,7 +119,7 @@ const CustomerBook = () => {
     if (step === 0) return !!selectedAddressId;
     if (step === 1) return !!selectedPackage;
     if (step === 2) return true;
-    if (step === 3) return !!selectedDate && !!selectedTime;
+    if (step === 3) return !!selectedDate && !!selectedTime && (frequency === 'once' || !!endDate);
     return true;
   };
 
@@ -252,6 +252,8 @@ const CustomerBook = () => {
                 frequency={frequency}
                 onChangeFrequency={setFrequency}
                 basePrice={totalPrice()}
+                endDate={endDate}
+                onSelectEndDate={setEndDate}
               />
             )}
             {step === 4 && selectedPackage && selectedAddress && selectedDate && (
