@@ -65,6 +65,7 @@ const CustomerBook = () => {
   const [selectedTime, setSelectedTime] = useState('');
   const [notes, setNotes] = useState('');
   const [frequency, setFrequency] = useState<Frequency>('once');
+  const [endDate, setEndDate] = useState<Date>();
   const [posting, setPosting] = useState(false);
 
   const swipeHandlers = useSwipeNavigation({
@@ -118,7 +119,7 @@ const CustomerBook = () => {
     if (step === 0) return !!selectedAddressId;
     if (step === 1) return !!selectedPackage;
     if (step === 2) return true;
-    if (step === 3) return !!selectedDate && !!selectedTime;
+    if (step === 3) return !!selectedDate && !!selectedTime && (frequency === 'once' || !!endDate);
     return true;
   };
 
@@ -161,6 +162,7 @@ const CustomerBook = () => {
         preferred_day: selectedDate.getDay(),
         preferred_time: selectedTime,
         start_date: format(selectedDate, 'yyyy-MM-dd'),
+        end_date: endDate ? format(endDate, 'yyyy-MM-dd') : null,
         total_price_per_visit: finalPrice,
         discount_percent: discount,
         extras: extrasPayload,
@@ -251,6 +253,8 @@ const CustomerBook = () => {
                 frequency={frequency}
                 onChangeFrequency={setFrequency}
                 basePrice={totalPrice()}
+                endDate={endDate}
+                onSelectEndDate={setEndDate}
               />
             )}
             {step === 4 && selectedPackage && selectedAddress && selectedDate && (
