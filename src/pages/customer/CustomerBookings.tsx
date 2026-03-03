@@ -669,6 +669,206 @@ const CustomerBookings = () => {
         )}
       </div>
 
+        {/* ══════ SCHEDULES TAB ══════ */}
+        {tab === 'schedules' && (
+          <div className="px-5">
+            {schedulesLoading ? (
+              <LoadingSkeleton />
+            ) : schedules.length === 0 ? (
+              <EmptyState
+                icon={<Repeat className="h-9 w-9 text-muted-foreground/40" />}
+                title={pt ? 'Sem agendas recorrentes' : 'No recurring schedules'}
+                subtitle={pt ? 'Crie uma reserva recorrente para ver aqui' : 'Create a recurring booking to see it here'}
+                actionLabel={pt ? 'Agendar serviço' : 'Book a Service'}
+                onAction={() => navigate('/customer/book')}
+              />
+            ) : (
+              <div className="space-y-3">
+                {schedules.map(s => {
+                  const sb = scheduleStatusBadge(s.status);
+                  const pkgName = s.packages ? (pt ? s.packages.name_pt : s.packages.name_en) : '';
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => setSelectedSchedule(s)}
+                      className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
+                    >
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-base font-black text-foreground tracking-tight truncate">{pkgName}</p>
+                          <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                            <Badge variant="secondary" className={cn('rounded-full text-[10px] font-bold px-2.5 py-0.5 border-0', sb.color)}>
+                              {sb.label}
+                            </Badge>
+                            <Badge variant="secondary" className="rounded-full text-[10px] font-bold px-2.5 py-0.5 border-0 bg-primary/10 text-primary">
+                              <Repeat className="h-2.5 w-2.5 mr-0.5" />
+                              {freqLabel(s.frequency)}
+                            </Badge>
+                            {s.discount_percent > 0 && (
+                              <Badge variant="secondary" className="rounded-full text-[10px] font-bold px-2 py-0.5 border-0 bg-chart-2/15 text-chart-2">
+                                -{s.discount_percent}%
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end shrink-0 ml-3">
+                          <p className="text-lg font-black text-foreground">€{Number(s.total_price_per_visit).toFixed(2)}</p>
+                          <ChevronRight className="h-4 w-4 text-muted-foreground/40 mt-1" />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground mt-2">
+                        <span className="flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5 text-primary/60" />
+                          {format(parseISO(s.start_date), 'MMM d', { locale: pt ? ptLocale : undefined })}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <Clock className="h-3.5 w-3.5 text-primary/60" />
+                          {formatTime12h(s.preferred_time)}
+                        </span>
+                        {s.addresses && (
+                          <span className="flex items-center gap-1.5 truncate">
+                            <MapPin className="h-3.5 w-3.5 text-primary/60 shrink-0" />
+                            <span className="truncate">{s.addresses.label}</span>
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+      {/* Schedule Detail Bottom Sheet */}
+      <MobileSheet open={!!selectedSchedule} onOpenChange={(open) => { if (!open) setSelectedSchedule(null); }}>
+        <MobileSheetContent>
+          <MobileSheetHeader>
+            <MobileSheetTitle>
+              {selectedSchedule?.packages ? (pt ? selectedSchedule.packages.name_pt : selectedSchedule.packages.name_en) : ''}
+            </MobileSheetTitle>
+            <MobileSheetDescription>
+              {pt ? 'Detalhes da agenda recorrente' : 'Recurring schedule details'}
+            </MobileSheetDescription>
+          </MobileSheetHeader>
+          {selectedSchedule && (
+            <>
+              <MobileSheetBody>
+                <div className="space-y-4">
+                  {/* Status & Frequency */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {(() => { const sb = scheduleStatusBadge(selectedSchedule.status); return (
+                      <Badge variant="secondary" className={cn('rounded-full text-xs font-bold px-3 py-1 border-0', sb.color)}>
+                        {sb.label}
+                      </Badge>
+                    ); })()}
+                    <Badge variant="secondary" className="rounded-full text-xs font-bold px-3 py-1 border-0 bg-primary/10 text-primary">
+                      <Repeat className="h-3 w-3 mr-1" />
+                      {freqLabel(selectedSchedule.frequency)}
+                    </Badge>
+                    {selectedSchedule.discount_percent > 0 && (
+                      <Badge variant="secondary" className="rounded-full text-xs font-bold px-3 py-1 border-0 bg-chart-2/15 text-chart-2">
+                        -{selectedSchedule.discount_percent}% {pt ? 'desconto' : 'discount'}
+                      </Badge>
+                    )}
+                  </div>
+
+                  {/* Price */}
+                  <div className="rounded-xl bg-muted/50 p-4">
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
+                      {pt ? 'Preço por visita' : 'Price per visit'}
+                    </p>
+                    <p className="text-2xl font-black text-foreground">€{Number(selectedSchedule.total_price_per_visit).toFixed(2)}</p>
+                  </div>
+
+                  {/* Details */}
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3 text-sm">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                        <Calendar className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">{pt ? 'Dia preferido' : 'Preferred day'}</p>
+                        <p className="font-bold text-foreground">{dayLabel(selectedSchedule.preferred_day)}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-sm">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                        <Clock className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">{pt ? 'Hora preferida' : 'Preferred time'}</p>
+                        <p className="font-bold text-foreground">{formatTime12h(selectedSchedule.preferred_time)}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-sm">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                        <Calendar className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">{pt ? 'Início' : 'Start date'}</p>
+                        <p className="font-bold text-foreground">
+                          {format(parseISO(selectedSchedule.start_date), 'PPP', { locale: pt ? ptLocale : undefined })}
+                        </p>
+                      </div>
+                    </div>
+                    {selectedSchedule.end_date && (
+                      <div className="flex items-center gap-3 text-sm">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted">
+                          <Calendar className="h-4 w-4 text-muted-foreground" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">{pt ? 'Fim' : 'End date'}</p>
+                          <p className="font-bold text-foreground">
+                            {format(parseISO(selectedSchedule.end_date), 'PPP', { locale: pt ? ptLocale : undefined })}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    {selectedSchedule.addresses && (
+                      <div className="flex items-center gap-3 text-sm">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                          <MapPin className="h-4 w-4 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">{pt ? 'Endereço' : 'Address'}</p>
+                          <p className="font-bold text-foreground">{selectedSchedule.addresses.label}</p>
+                          <p className="text-xs text-muted-foreground">{selectedSchedule.addresses.street}, {selectedSchedule.addresses.city}</p>
+                        </div>
+                      </div>
+                    )}
+                    {selectedSchedule.notes && (
+                      <div className="rounded-xl border border-border p-3">
+                        <p className="text-xs font-bold text-muted-foreground mb-1">{pt ? 'Notas' : 'Notes'}</p>
+                        <p className="text-sm text-foreground">{selectedSchedule.notes}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </MobileSheetBody>
+              {selectedSchedule.status !== 'cancelled' && (
+                <MobileSheetFooter>
+                  <button
+                    onClick={() => toggleSchedulePause(selectedSchedule.id, selectedSchedule.status)}
+                    className="w-full flex items-center justify-center gap-2 rounded-2xl border border-border py-3.5 text-sm font-bold text-foreground transition-all active:scale-95"
+                  >
+                    {selectedSchedule.status === 'active' ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    {selectedSchedule.status === 'active' ? (pt ? 'Pausar agenda' : 'Pause schedule') : (pt ? 'Retomar agenda' : 'Resume schedule')}
+                  </button>
+                  <button
+                    onClick={() => { setCancelSheet({ open: true, id: selectedSchedule.id }); setSelectedSchedule(null); }}
+                    className="w-full flex items-center justify-center gap-2 rounded-2xl border border-destructive/30 py-3.5 text-sm font-bold text-destructive transition-all active:scale-95"
+                  >
+                    <XCircle className="h-4 w-4" />
+                    {pt ? 'Cancelar agenda' : 'Cancel schedule'}
+                  </button>
+                </MobileSheetFooter>
+              )}
+            </>
+          )}
+        </MobileSheetContent>
+      </MobileSheet>
+
       {/* Confirm sheets */}
       <MobileAlertSheet
         open={acceptSheet.open}
@@ -691,6 +891,16 @@ const CustomerBookings = () => {
         actionLabel={pt ? 'Sim, rejeitar' : 'Yes, reject'}
         cancelLabel={pt ? 'Cancelar' : 'Cancel'}
         onAction={handleReject}
+        destructive
+      />
+      <MobileAlertSheet
+        open={cancelSheet.open}
+        onOpenChange={(open) => setCancelSheet(prev => ({ ...prev, open }))}
+        title={pt ? 'Cancelar agenda?' : 'Cancel schedule?'}
+        description={pt ? 'Isto cancelará todas as futuras limpezas desta agenda.' : 'This will cancel all future cleanings from this schedule.'}
+        actionLabel={pt ? 'Sim, cancelar' : 'Yes, cancel'}
+        cancelLabel={pt ? 'Voltar' : 'Go back'}
+        onAction={handleCancelSchedule}
         destructive
       />
 
