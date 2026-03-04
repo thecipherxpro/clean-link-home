@@ -81,7 +81,7 @@ const CustomerHome = () => {
 
   return (
     <div className="min-h-[100dvh] bg-background pb-28 overflow-x-hidden">
-      <DashboardGreeting sticky />
+      <DashboardGreeting />
 
       {/* Stats + Active Banner */}
       <div className="px-5 pt-4 space-y-4">
