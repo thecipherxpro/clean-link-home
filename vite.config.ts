@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
+import { versionPlugin } from "./plugins/version-plugin";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -36,8 +37,8 @@ export default defineConfig(({ mode }) => {
       react(),
       mode === "development" && componentTagger(),
       VitePWA({
-        registerType: "autoUpdate",
-        includeAssets: ["favicon.ico", "favicon.png", "icons/apple-touch-icon.png"],
+        registerType: "prompt",
+        includeAssets: ["favicon.ico", "favicon.png", "icons/apple-touch-icon.png", "offline.html"],
         manifest: {
           name: "Clinlix",
           short_name: "Clinlix",
@@ -76,24 +77,69 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          navigateFallbackDenylist: [/^\/~oauth/],
-          globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+          navigateFallback: "/index.html",
+          navigateFallbackDenylist: [/^\/~oauth/, /^\/meta\.json/],
+          globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}"],
+          cleanupOutdatedCaches: true,
+          skipWaiting: false,
+          clientsClaim: true,
           runtimeCaching: [
             {
-              urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
+              urlPattern: /^https:\/\/.*\.supabase\.co\/auth\/.*/i,
+              handler: "NetworkOnly",
+              options: {
+                cacheName: "supabase-auth",
+              },
+            },
+            {
+              urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/.*/i,
               handler: "NetworkFirst",
               options: {
                 cacheName: "supabase-api",
                 expiration: {
-                  maxEntries: 50,
+                  maxEntries: 100,
                   maxAgeSeconds: 60 * 60 * 24,
                 },
                 networkTimeoutSeconds: 10,
               },
             },
+            {
+              urlPattern: /^https:\/\/.*\.supabase\.co\/storage\/.*/i,
+              handler: "CacheFirst",
+              options: {
+                cacheName: "supabase-storage",
+                expiration: {
+                  maxEntries: 200,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+              },
+            },
+            {
+              urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/i,
+              handler: "CacheFirst",
+              options: {
+                cacheName: "images",
+                expiration: {
+                  maxEntries: 100,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+              },
+            },
+            {
+              urlPattern: /\.(?:woff|woff2|ttf|otf)$/i,
+              handler: "CacheFirst",
+              options: {
+                cacheName: "fonts",
+                expiration: {
+                  maxEntries: 20,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+              },
+            },
           ],
         },
       }),
+      versionPlugin(),
     ].filter(Boolean),
     resolve: {
       alias: {
