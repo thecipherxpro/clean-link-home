@@ -3,6 +3,7 @@ import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import clinlixLogo from '@/assets/clinlix-logo.png';
+import LanguageToggle from '@/components/LanguageToggle';
 import onboarding1 from '@/assets/onboarding-1.jpg';
 import onboarding2 from '@/assets/onboarding-2.jpg';
 import onboarding3 from '@/assets/onboarding-3.jpg';
