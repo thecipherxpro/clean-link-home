@@ -43,10 +43,7 @@ const DashboardGreeting = () => {
 
   return (
     <>
-      <div
-        className="sticky top-0 z-50 safe-top px-5 py-4"
-        style={{ background: 'linear-gradient(to bottom, hsl(var(--background)) 60%, transparent)' }}
-      >
+      <div className="sticky top-0 z-50 safe-top bg-background px-5 py-4">
         <div className="flex items-center justify-between">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted-foreground">{t('welcome' as any)},</p>
