@@ -20,12 +20,7 @@ const roleColors: Record<string, string> = {
   admin: 'bg-destructive text-destructive-foreground',
 };
 
-interface DashboardGreetingProps {
-  className?: string;
-  sticky?: boolean;
-}
-
-const DashboardGreeting = ({ className, sticky }: DashboardGreetingProps) => {
+const DashboardGreeting = () => {
   const { profile, role, signOut } = useAuth();
   const { t, language, setLanguage } = useLanguage();
   const navigate = useNavigate();

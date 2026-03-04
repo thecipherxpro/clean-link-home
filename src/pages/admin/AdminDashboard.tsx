@@ -37,7 +37,7 @@ const AdminDashboard = () => {
 
   return (
     <div>
-      <DashboardGreeting className="px-0 pt-0 pb-4" />
+      <DashboardGreeting />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((card, i) => (
           <div key={i} className="rounded-2xl border border-border bg-card p-5">
