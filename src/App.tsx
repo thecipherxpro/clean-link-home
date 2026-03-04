@@ -9,8 +9,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 
 import Home from "./pages/Home";
 import Index from "./pages/Index";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
+import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
 import ProviderOnboarding from "./pages/ProviderOnboarding";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -63,8 +62,9 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/redirect" element={<Index />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/login" element={<Navigate to="/auth" replace />} />
+              <Route path="/signup" element={<Navigate to="/auth" replace />} />
               <Route path="/onboarding" element={<Onboarding />} />
               <Route path="/provider-onboarding" element={<ProviderOnboarding />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />

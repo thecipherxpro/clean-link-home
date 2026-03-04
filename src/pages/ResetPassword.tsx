@@ -52,7 +52,7 @@ const ResetPassword = () => {
               <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-primary" />
               <h1 className="text-2xl font-bold text-foreground mb-2">{t('success')}</h1>
               <p className="text-muted-foreground mb-6">Your password has been updated.</p>
-              <Button onClick={() => navigate('/login')} className="rounded-xl">
+              <Button onClick={() => navigate('/auth')} className="rounded-xl">
                 {t('login')}
               </Button>
             </div>

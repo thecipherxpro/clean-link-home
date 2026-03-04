@@ -122,7 +122,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await supabase.auth.signOut();
     setProfile(null);
     setRole(null);
-    setInitialized(false);
+    setUser(null);
+    setSession(null);
+    // Keep initialized=true so Home.tsx doesn't show infinite loading
   };
 
   const refreshProfile = async () => {

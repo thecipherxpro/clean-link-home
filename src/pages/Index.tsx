@@ -13,12 +13,12 @@ const Index = () => {
     if (loading || !initialized) return;
 
     if (!user) {
-      navigate('/login', { replace: true });
+      navigate('/auth', { replace: true });
       return;
     }
 
     if (!role) {
-      navigate('/login', { replace: true });
+      navigate('/auth', { replace: true });
       return;
     }
 
