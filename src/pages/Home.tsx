@@ -52,13 +52,16 @@ const Home = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      {/* Top logo */}
-      <div className="flex items-center justify-between px-5 pt-6 pb-2">
-        <div className="flex items-center gap-2">
-          <img src={clinlixLogo} alt="Clinlix" className="h-8 w-8 object-contain" />
-          <span className="text-lg font-bold text-foreground">Clinlix</span>
+      {/* Sticky header card */}
+      <div className="sticky top-0 z-50">
+        <div className="flex items-center justify-between bg-card px-5 py-4">
+          <div className="flex items-center gap-2">
+            <img src={clinlixLogo} alt="Clinlix" className="h-8 w-8 object-contain" />
+            <span className="text-lg font-bold text-foreground">Clinlix</span>
+          </div>
+          <LanguageToggle />
         </div>
-        <LanguageToggle />
+        <div className="pointer-events-none h-6 bg-gradient-to-b from-card to-transparent" aria-hidden="true" />
       </div>
 
       {/* Image area */}
