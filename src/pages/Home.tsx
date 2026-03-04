@@ -55,14 +55,14 @@ const Home = () => {
 
   const goNext = useCallback(() => {
     if (current === slides.length - 1) {
-      navigate('/login');
+      navigate('/auth');
     } else {
       setDirection(1);
       setCurrent((p) => p + 1);
     }
   }, [current, navigate]);
 
-  const skip = () => navigate('/login');
+  const skip = () => navigate('/auth');
 
   const variants = {
     enter: (d: number) => ({ x: d > 0 ? 300 : -300, opacity: 0 }),
