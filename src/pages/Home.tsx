@@ -72,7 +72,25 @@ const Home = () => {
 
   const slide = slides[current];
 
-  return (
+  // Show loading while checking auth
+  if (loading || !initialized) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background gap-4">
+        <img src={clinlixLogo} alt="Clinlix" className="h-14 w-14 rounded-2xl object-contain animate-pulse" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // If user is authenticated, the useEffect will redirect — don't render onboarding
+  if (user && role) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background gap-4">
+        <img src={clinlixLogo} alt="Clinlix" className="h-14 w-14 rounded-2xl object-contain animate-pulse" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
     <div className="flex min-h-screen flex-col bg-background">
       {/* Sticky header card */}
       <div className="sticky top-0 z-50">
