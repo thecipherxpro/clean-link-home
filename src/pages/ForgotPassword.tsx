@@ -36,7 +36,7 @@ const ForgotPassword = () => {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <div className="flex items-center justify-between px-5 pt-6">
-        <button onClick={() => navigate('/login')} className="flex h-9 w-9 items-center justify-center rounded-xl bg-card border border-border">
+        <button onClick={() => navigate('/auth')} className="flex h-9 w-9 items-center justify-center rounded-xl bg-card border border-border">
           <ArrowLeft className="h-4 w-4" />
         </button>
         <LanguageToggle />
@@ -49,7 +49,7 @@ const ForgotPassword = () => {
               <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-primary" />
               <h1 className="text-2xl font-bold text-foreground mb-2">{t('reset_password')}</h1>
               <p className="text-muted-foreground mb-6">Check your email for a password reset link.</p>
-              <Button variant="outline" onClick={() => navigate('/login')} className="rounded-xl">
+              <Button variant="outline" onClick={() => navigate('/auth')} className="rounded-xl">
                 {t('back')} {t('login')}
               </Button>
             </div>
