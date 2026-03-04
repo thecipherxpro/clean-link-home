@@ -94,7 +94,7 @@ const ProviderDashboard = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-background pb-28 overflow-x-hidden">
+    <div className="min-h-[100dvh] bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]" style={{ overflowX: 'clip' }}>
       <DashboardGreeting />
 
       {/* Stats + Active Banner */}
