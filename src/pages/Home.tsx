@@ -30,8 +30,28 @@ const slides = [
 
 const Home = () => {
   const navigate = useNavigate();
+  const { user, role, profile, loading, initialized } = useAuth();
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState(1);
+
+  // Redirect authenticated users to their dashboard
+  useEffect(() => {
+    if (loading || !initialized) return;
+    if (!user || !role) return;
+
+    if (profile && !profile.onboarding_completed) {
+      if (role === 'provider') {
+        navigate('/provider-onboarding', { replace: true });
+      } else {
+        navigate('/onboarding', { replace: true });
+      }
+      return;
+    }
+
+    if (role === 'admin') navigate('/admin', { replace: true });
+    else if (role === 'provider') navigate('/provider', { replace: true });
+    else navigate('/customer', { replace: true });
+  }, [user, role, profile, loading, initialized, navigate]);
 
   const goNext = useCallback(() => {
     if (current === slides.length - 1) {
