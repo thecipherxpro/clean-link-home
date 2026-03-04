@@ -134,22 +134,22 @@ const CustomerHome = () => {
           </button>
         </div>
 
-        {/* Quick Actions — Icon Grid */}
+        {/* Quick Actions — Uber-style 2×2 Grid */}
         <div>
           <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {quickActions.map((item) => {
               const Icon = item.icon;
               return (
                 <button
                   key={item.path}
                   onClick={() => navigate(item.path)}
-                  className="flex flex-col items-center gap-2 rounded-2xl bg-card border border-border p-3.5 transition-all active:scale-[0.95]"
+                  className="flex flex-col items-start rounded-2xl bg-muted/50 p-4 pb-3.5 transition-all active:scale-[0.97]"
                 >
-                  <div className={cn('flex h-11 w-11 items-center justify-center rounded-xl', item.color)}>
-                    <Icon className="h-5 w-5" strokeWidth={2} />
+                  <div className={cn('flex h-14 w-14 items-center justify-center rounded-2xl mb-3', item.color)}>
+                    <Icon className="h-7 w-7" strokeWidth={1.8} />
                   </div>
-                  <span className="text-[11px] font-semibold text-foreground leading-tight text-center">
+                  <span className="text-sm font-bold text-foreground font-display tracking-tight">
                     {item.label}
                   </span>
                 </button>
