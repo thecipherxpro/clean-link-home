@@ -6,15 +6,14 @@ import { supabase } from '@/integrations/supabase/client';
 import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
+import {
+  Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight,
+  CalendarPlus, CalendarDays, MessageCircle, MapPinned,
+} from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import type { Tables } from '@/integrations/supabase/types';
-import quickBookImg from '@/assets/quick-book.png';
-import quickBookingsImg from '@/assets/quick-bookings.png';
-import quickChatImg from '@/assets/quick-chat.png';
-import quickAddressesImg from '@/assets/quick-addresses.png';
 
 type Booking = Tables<'bookings'>;
 
@@ -64,11 +63,11 @@ const CustomerHome = () => {
 
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
-  const quickAccess = [
-    { img: quickBookImg, label: t('book_now'), path: '/customer/book', bg: 'bg-[hsl(270,95%,95%)]' },
-    { img: quickBookingsImg, label: t('bookings'), path: '/customer/bookings', bg: 'bg-[hsl(152,60%,92%)]' },
-    { img: quickChatImg, label: t('chat'), path: '/customer/chat', bg: 'bg-[hsl(30,100%,93%)]' },
-    { img: quickAddressesImg, label: t('my_addresses'), path: '/customer/addresses', bg: 'bg-[hsl(210,80%,93%)]' },
+  const quickActions = [
+    { icon: CalendarPlus, label: t('book_now'), path: '/customer/book', color: 'bg-primary/10 text-primary' },
+    { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings', color: 'bg-chart-2/10 text-chart-2' },
+    { icon: MessageCircle, label: t('chat'), path: '/customer/chat', color: 'bg-warning/10 text-warning' },
+    { icon: MapPinned, label: t('my_addresses'), path: '/customer/addresses', color: 'bg-accent text-accent-foreground' },
   ];
 
   const formatDate = (dateStr: string) => {
@@ -83,27 +82,9 @@ const CustomerHome = () => {
     <div className="min-h-[100dvh] bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
       <DashboardGreeting />
 
-      {/* Stats + Active Banner */}
-      <div className="px-5 pt-4 space-y-4">
-        <div className="flex gap-3">
-          <button
-            onClick={() => navigate('/customer/bookings')}
-            className="flex-1 rounded-2xl border border-border bg-card p-3.5 text-center transition-all active:scale-[0.97]"
-            aria-label={`${totalCount} ${t('total_bookings' as any)}`}
-          >
-            <p className="text-2xl font-bold text-foreground">{totalCount}</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">{t('total_bookings' as any)}</p>
-          </button>
-          <button
-            onClick={() => (activeBooking ? navigate(`/customer/active-job/${activeBooking.id}`) : navigate('/customer/bookings'))}
-            className="flex-1 rounded-2xl border border-border bg-card p-3.5 text-center transition-all active:scale-[0.97]"
-            aria-label={`${activeCount} ${t('active_now' as any)}`}
-          >
-            <p className="text-2xl font-bold text-primary">{activeCount}</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">{t('active_now' as any)}</p>
-          </button>
-        </div>
+      <div className="px-5 pt-2 space-y-5">
 
+        {/* Active Job Banner */}
         {activeBooking && (
           <button
             onClick={() => navigate(`/customer/active-job/${activeBooking.id}`)}
@@ -134,119 +115,111 @@ const CustomerHome = () => {
             </div>
           </button>
         )}
-      </div>
 
-      {/* Quick Access Section */}
-      <div className="mt-4">
-        <h3 className="mb-3 px-5 text-base font-semibold text-foreground">{t('quick_access')}</h3>
-        <div
-          className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 touch-pan-x pb-1"
-          style={{ WebkitOverflowScrolling: 'touch' }}
-          data-no-swipe
-        >
-          {quickAccess.map((item) => (
-            <button
-              key={item.path}
-              onClick={() => navigate(item.path)}
-              aria-label={item.label}
-              className={cn(
-                'w-[70vw] min-w-[240px] max-w-[300px] snap-start shrink-0',
-                'flex overflow-hidden rounded-2xl text-left transition-all active:scale-[0.97]',
-                item.bg,
-              )}
-            >
-              <div className={cn(item.bg, 'flex min-w-0 flex-1 flex-col justify-between p-4')}>
-                <p className="text-base font-bold leading-snug text-foreground">{item.label}</p>
-                <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
-                  {item.label} <ArrowRight className="ml-1 h-3 w-3" />
-                </span>
-              </div>
-              <div className="w-[42%] shrink-0">
-                <img src={item.img} alt="" className="h-full w-full object-cover" loading="lazy" />
-              </div>
-            </button>
-          ))}
-          <div className="w-1 shrink-0" aria-hidden="true" />
-        </div>
-      </div>
-
-      {/* Recent Bookings Section */}
-      <div className="mt-4">
-        <div className="mb-3 flex items-center justify-between px-5">
-          <h3 className="text-base font-semibold text-foreground">{t('recent_bookings' as any)}</h3>
-          {recent.length > 0 && (
-            <button onClick={() => navigate('/customer/bookings')} className="flex items-center gap-1 text-xs font-medium text-primary">
-              {t('see_all' as any)}
-              <ArrowRight className="h-3 w-3" />
-            </button>
-          )}
-        </div>
-
-        {recent.length === 0 ? (
-          <div className="mx-5 rounded-2xl border border-border bg-card p-8 text-center">
-            <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
-            <p className="text-sm text-muted-foreground">{t('no_bookings')}</p>
-            <button onClick={() => navigate('/customer/book')} className="mt-2 text-sm font-medium text-primary">
-              {t('book_now')}
-            </button>
-          </div>
-        ) : (
-          <div
-            ref={scrollRef}
-            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 touch-pan-x pb-2"
-            style={{ WebkitOverflowScrolling: 'touch' }}
-            data-no-swipe
+        {/* Stats Row */}
+        <div className="flex gap-3">
+          <button
+            onClick={() => navigate('/customer/bookings')}
+            className="flex-1 rounded-2xl border border-border bg-card p-4 text-center transition-all active:scale-[0.97]"
           >
-            {recent.map((b) => {
-              const pkgName = b.packages ? (pt ? b.packages.name_pt : b.packages.name_en) : '';
-              const isActive = (ACTIVE_STATUSES as readonly string[]).includes(b.status);
-              const detailPath = isActive ? `/customer/active-job/${b.id}` : `/customer/booking/${b.id}`;
+            <p className="text-3xl font-black text-foreground">{totalCount}</p>
+            <p className="mt-1 text-[11px] font-medium text-muted-foreground">{t('total_bookings' as any)}</p>
+          </button>
+          <button
+            onClick={() => (activeBooking ? navigate(`/customer/active-job/${activeBooking.id}`) : navigate('/customer/bookings'))}
+            className="flex-1 rounded-2xl border border-border bg-card p-4 text-center transition-all active:scale-[0.97]"
+          >
+            <p className="text-3xl font-black text-primary">{activeCount}</p>
+            <p className="mt-1 text-[11px] font-medium text-muted-foreground">{t('active_now' as any)}</p>
+          </button>
+        </div>
 
+        {/* Quick Actions — Icon Grid */}
+        <div>
+          <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
+          <div className="grid grid-cols-4 gap-3">
+            {quickActions.map((item) => {
+              const Icon = item.icon;
               return (
                 <button
-                  key={b.id}
-                  className="w-[70vw] min-w-[240px] max-w-[300px] snap-start shrink-0 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.97]"
-                  onClick={() => navigate(detailPath)}
-                  aria-label={`${pkgName} - ${formatDate(b.scheduled_date)}`}
+                  key={item.path}
+                  onClick={() => navigate(item.path)}
+                  className="flex flex-col items-center gap-2 rounded-2xl bg-card border border-border p-3.5 transition-all active:scale-[0.95]"
                 >
-                  <div className="mb-2.5 flex items-start justify-between">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-foreground">{pkgName}</p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">#{b.id.slice(0, 8).toUpperCase()}</p>
-                    </div>
-                    <Badge className={`${statusColor(b.status)} ml-2 shrink-0 border-0 text-[10px] font-medium`}>
-                      {t(`status_${b.status}` as any)}
-                    </Badge>
+                  <div className={cn('flex h-11 w-11 items-center justify-center rounded-xl', item.color)}>
+                    <Icon className="h-5 w-5" strokeWidth={2} />
                   </div>
-                  <div className="mb-2.5 h-px bg-border" />
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Calendar className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-                      <span>{formatDate(b.scheduled_date)}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Clock className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-                      <span>{formatTime12h(b.scheduled_time)}</span>
-                    </div>
-                    {b.addresses && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-                        <span className="truncate">
-                          {b.addresses.label} · {b.addresses.city}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="mt-2.5 flex items-center justify-between border-t border-border pt-2.5">
-                    <span className="text-sm font-bold text-foreground">€{b.total_price.toFixed(2)}</span>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                  </div>
+                  <span className="text-[11px] font-semibold text-foreground leading-tight text-center">
+                    {item.label}
+                  </span>
                 </button>
               );
             })}
-            <div className="w-1 shrink-0" aria-hidden="true" />
           </div>
-        )}
+        </div>
+
+        {/* Recent Bookings */}
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-base font-semibold text-foreground">{t('recent_bookings' as any)}</h3>
+            {recent.length > 0 && (
+              <button onClick={() => navigate('/customer/bookings')} className="flex items-center gap-1 text-xs font-medium text-primary">
+                {t('see_all' as any)}
+                <ArrowRight className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+
+          {recent.length === 0 ? (
+            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+              <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
+              <p className="text-sm text-muted-foreground">{t('no_bookings')}</p>
+              <button onClick={() => navigate('/customer/book')} className="mt-2 text-sm font-medium text-primary">
+                {t('book_now')}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {recent.slice(0, 3).map((b) => {
+                const pkgName = b.packages ? (pt ? b.packages.name_pt : b.packages.name_en) : '';
+                const isActive = (ACTIVE_STATUSES as readonly string[]).includes(b.status);
+                const detailPath = isActive ? `/customer/active-job/${b.id}` : `/customer/booking/${b.id}`;
+
+                return (
+                  <button
+                    key={b.id}
+                    className="w-full flex items-center gap-3.5 rounded-2xl border border-border bg-card p-3.5 text-left transition-all active:scale-[0.98]"
+                    onClick={() => navigate(detailPath)}
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                      <Calendar className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-foreground">{pkgName}</p>
+                      <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+                        <span>{formatDate(b.scheduled_date)}</span>
+                        <span>·</span>
+                        <span>{formatTime12h(b.scheduled_time)}</span>
+                        {b.addresses && (
+                          <>
+                            <span>·</span>
+                            <span className="truncate">{b.addresses.city}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <Badge className={`${statusColor(b.status)} border-0 text-[9px] font-medium`}>
+                        {t(`status_${b.status}` as any)}
+                      </Badge>
+                      <span className="text-xs font-bold text-foreground">€{b.total_price.toFixed(2)}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       <BottomNav />
