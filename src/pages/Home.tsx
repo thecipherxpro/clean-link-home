@@ -3,6 +3,7 @@ import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import clinlixLogo from '@/assets/clinlix-logo.png';
+import LanguageToggle from '@/components/LanguageToggle';
 import onboarding1 from '@/assets/onboarding-1.jpg';
 import onboarding2 from '@/assets/onboarding-2.jpg';
 import onboarding3 from '@/assets/onboarding-3.jpg';
@@ -52,9 +53,12 @@ const Home = () => {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       {/* Top logo */}
-      <div className="flex items-center gap-2 px-5 pt-6 pb-2">
-        <img src={clinlixLogo} alt="Clinlix" className="h-8 w-8 object-contain" />
-        <span className="text-lg font-bold text-foreground">Clinlix</span>
+      <div className="flex items-center justify-between px-5 pt-6 pb-2">
+        <div className="flex items-center gap-2">
+          <img src={clinlixLogo} alt="Clinlix" className="h-8 w-8 object-contain" />
+          <span className="text-lg font-bold text-foreground">Clinlix</span>
+        </div>
+        <LanguageToggle />
       </div>
 
       {/* Image area */}
