@@ -91,6 +91,8 @@ const Home = () => {
       </div>
     );
   }
+
+  return (
     <div className="flex min-h-screen flex-col bg-background">
       {/* Sticky header card */}
       <div className="sticky top-0 z-50">
