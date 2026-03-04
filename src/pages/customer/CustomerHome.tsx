@@ -80,7 +80,7 @@ const CustomerHome = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]" style={{ overflowX: 'clip' }}>
+    <div className="min-h-[100dvh] bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
       <DashboardGreeting />
 
       {/* Stats + Active Banner */}
