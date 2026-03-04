@@ -44,7 +44,7 @@ const DashboardGreeting = () => {
   return (
     <>
       <div className="sticky top-0 z-50 safe-top">
-        <div className="flex items-center justify-between bg-card px-5 py-4">
+        <div className="flex items-center justify-between bg-background px-5 py-4">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted-foreground">{t('welcome' as any)},</p>
             <h1 className="mt-0.5 truncate text-2xl font-bold tracking-tight text-foreground">
@@ -70,7 +70,7 @@ const DashboardGreeting = () => {
           </button>
         </div>
         <div
-          className="pointer-events-none h-6 bg-gradient-to-b from-card to-transparent"
+          className="pointer-events-none h-6 bg-gradient-to-b from-background to-transparent"
           aria-hidden="true"
         />
       </div>
