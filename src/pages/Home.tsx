@@ -1,9 +1,11 @@
 import { useNavigate } from 'react-router-dom';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import clinlixLogo from '@/assets/clinlix-logo.png';
 import LanguageToggle from '@/components/LanguageToggle';
+import { useAuth } from '@/contexts/AuthContext';
 import onboarding1 from '@/assets/onboarding-1.jpg';
 import onboarding2 from '@/assets/onboarding-2.jpg';
 import onboarding3 from '@/assets/onboarding-3.jpg';
@@ -28,8 +30,28 @@ const slides = [
 
 const Home = () => {
   const navigate = useNavigate();
+  const { user, role, profile, loading, initialized } = useAuth();
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState(1);
+
+  // Redirect authenticated users to their dashboard
+  useEffect(() => {
+    if (loading || !initialized) return;
+    if (!user || !role) return;
+
+    if (profile && !profile.onboarding_completed) {
+      if (role === 'provider') {
+        navigate('/provider-onboarding', { replace: true });
+      } else {
+        navigate('/onboarding', { replace: true });
+      }
+      return;
+    }
+
+    if (role === 'admin') navigate('/admin', { replace: true });
+    else if (role === 'provider') navigate('/provider', { replace: true });
+    else navigate('/customer', { replace: true });
+  }, [user, role, profile, loading, initialized, navigate]);
 
   const goNext = useCallback(() => {
     if (current === slides.length - 1) {
@@ -49,6 +71,26 @@ const Home = () => {
   };
 
   const slide = slides[current];
+
+  // Show loading while checking auth
+  if (loading || !initialized) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background gap-4">
+        <img src={clinlixLogo} alt="Clinlix" className="h-14 w-14 rounded-2xl object-contain animate-pulse" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // If user is authenticated, the useEffect will redirect — don't render onboarding
+  if (user && role) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background gap-4">
+        <img src={clinlixLogo} alt="Clinlix" className="h-14 w-14 rounded-2xl object-contain animate-pulse" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
