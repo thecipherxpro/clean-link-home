@@ -135,10 +135,10 @@
   * {
     @apply border-border;
   }
-  html {
-    overflow-x: clip;
-    overscroll-behavior-x: none;
+  html, body {
     -webkit-text-size-adjust: 100%;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -150,10 +150,6 @@
     font-size: 15px;
     line-height: 1.4;
     color: hsl(var(--foreground));
-    overflow-x: clip;
-    overscroll-behavior-x: none;
-    -webkit-overflow-scrolling: touch;
-    /* Allow vertical scroll/touch — only restrict horizontal overscroll */
   }
   h1 {
     font-family: 'Uber Move', 'Uber Move Text', -apple-system, sans-serif;
