@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
       mode === "development" && componentTagger(),
       VitePWA({
         registerType: "autoUpdate",
-        includeAssets: ["favicon.ico"],
+        includeAssets: ["favicon.ico", "favicon.png", "icons/apple-touch-icon.png"],
         manifest: {
           name: "Clinlix",
           short_name: "Clinlix",
@@ -47,6 +47,8 @@ export default defineConfig(({ mode }) => {
           display: "standalone",
           orientation: "portrait",
           start_url: "/",
+          scope: "/",
+          categories: ["lifestyle", "utilities"],
           icons: [
             {
               src: "/favicon.ico",
@@ -54,16 +56,42 @@ export default defineConfig(({ mode }) => {
               type: "image/x-icon",
             },
             {
+              src: "/icons/icon-192.png",
+              sizes: "192x192",
+              type: "image/png",
+              purpose: "any",
+            },
+            {
               src: "/icons/icon-512.png",
               sizes: "512x512",
               type: "image/png",
-              purpose: "any maskable",
+              purpose: "any",
+            },
+            {
+              src: "/icons/icon-512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "maskable",
             },
           ],
         },
         workbox: {
           navigateFallbackDenylist: [/^\/~oauth/],
           globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+          runtimeCaching: [
+            {
+              urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
+              handler: "NetworkFirst",
+              options: {
+                cacheName: "supabase-api",
+                expiration: {
+                  maxEntries: 50,
+                  maxAgeSeconds: 60 * 60 * 24,
+                },
+                networkTimeoutSeconds: 10,
+              },
+            },
+          ],
         },
       }),
     ].filter(Boolean),
