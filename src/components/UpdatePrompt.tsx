@@ -1,0 +1,45 @@
+import { useVersionPolling } from '@/hooks/use-version-polling';
+import { motion, AnimatePresence } from 'framer-motion';
+import { RefreshCw, X } from 'lucide-react';
+
+const UpdatePrompt = () => {
+  const { updateAvailable, applyUpdate, dismissUpdate } = useVersionPolling();
+
+  return (
+    <AnimatePresence>
+      {updateAvailable && (
+        <motion.div
+          initial={{ y: -80, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -80, opacity: 0 }}
+          transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+          className="fixed top-0 left-0 right-0 z-[9999] safe-top"
+        >
+          <div className="mx-4 mt-4 flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-lg">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+              <RefreshCw className="h-5 w-5 text-primary" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-foreground">Update Available</p>
+              <p className="text-xs text-muted-foreground">A new version is ready.</p>
+            </div>
+            <button
+              onClick={applyUpdate}
+              className="shrink-0 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground active:scale-95 transition-transform"
+            >
+              Update
+            </button>
+            <button
+              onClick={dismissUpdate}
+              className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-accent active:scale-95 transition-transform"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default UpdatePrompt;
