@@ -55,17 +55,22 @@ const BottomNav = () => {
               key={item.path}
               onClick={() => navigate(item.path)}
               className={cn(
-                'flex flex-col items-center gap-0.5 px-3 py-1.5 text-[10px] font-medium transition-colors rounded-xl min-w-[56px]',
+                'flex flex-col items-center gap-0.5 py-1.5 text-[10px] font-bold transition-all duration-200 min-w-[56px] relative',
                 isActive
-                  ? 'text-primary'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'text-foreground'
+                  : 'text-muted-foreground/50'
               )}
             >
-              <Icon
-                className="h-6 w-6"
-                strokeWidth={isActive ? 2.5 : 1.5}
-                fill={isActive ? 'currentColor' : 'none'}
-              />
+              <div className={cn(
+                'flex items-center justify-center h-8 w-14 rounded-full transition-all duration-200',
+                isActive && 'bg-primary/10'
+              )}>
+                <Icon
+                  className={cn('h-[22px] w-[22px] transition-all', isActive && 'scale-105')}
+                  strokeWidth={isActive ? 2.5 : 1.7}
+                  fill={isActive ? 'currentColor' : 'none'}
+                />
+              </div>
               <span className="leading-tight">{item.label}</span>
             </button>
           );
