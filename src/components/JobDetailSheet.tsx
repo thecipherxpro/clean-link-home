@@ -8,18 +8,18 @@ import {
 } from '@/components/ui/mobile-sheet';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import UserProfileCard from '@/components/UserProfileCard';
 import { useLanguage } from '@/i18n/LanguageContext';
 import {
   Calendar, Clock, MapPin, Package, FileText, Timer,
   Home, Building2, PawPrint, BedDouble, Send, CheckCircle,
-  Lock, Hash, CalendarClock, Navigation,
+  Lock, Hash, CalendarClock, Navigation, ExternalLink,
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt } from 'date-fns/locale';
 
+/* ── Types ── */
 interface JobAddress {
   label: string;
   street: string;
@@ -77,16 +77,17 @@ interface JobDetailSheetProps {
   onApply: () => void;
 }
 
-const statusColors: Record<string, string> = {
-  posted: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  applied: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-  accepted: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  on_the_way: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  arrived: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400',
-  job_started: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400',
-  in_progress: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
-  completed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
-  cancelled: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+/* ── Status config using design tokens ── */
+const statusConfig: Record<string, { bg: string; text: string }> = {
+  posted: { bg: 'bg-primary/10', text: 'text-primary' },
+  applied: { bg: 'bg-accent', text: 'text-accent-foreground' },
+  accepted: { bg: 'bg-primary/15', text: 'text-primary' },
+  on_the_way: { bg: 'bg-primary/10', text: 'text-primary' },
+  arrived: { bg: 'bg-primary/15', text: 'text-primary' },
+  job_started: { bg: 'bg-accent', text: 'text-accent-foreground' },
+  in_progress: { bg: 'bg-accent', text: 'text-accent-foreground' },
+  completed: { bg: 'bg-primary/10', text: 'text-primary' },
+  cancelled: { bg: 'bg-destructive/10', text: 'text-destructive' },
 };
 
 const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, onApply }: JobDetailSheetProps) => {
@@ -100,6 +101,7 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
   const addr = job.addresses;
   const extras = Array.isArray(job.extras) ? job.extras : [];
   const profile = job.customer_profile;
+  const statusStyle = statusConfig[job.status] || { bg: 'bg-muted', text: 'text-muted-foreground' };
 
   const formatDuration = (mins: number) => {
     const h = Math.floor(mins / 60);
@@ -128,28 +130,47 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
 
   const statusLabel = t(`status_${job.status}` as any) || job.status;
 
+  const openDirections = () => {
+    if (!addr) return;
+    const query = encodeURIComponent(`${addr.street}, ${addr.city}${addr.postal_code ? ` ${addr.postal_code}` : ''}`);
+    window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+  };
+
   return (
     <MobileSheet open={open} onOpenChange={onOpenChange}>
       <MobileSheetContent>
-        {/* ── Header ── */}
+        {/* ── 1. Hero Header ── */}
         <MobileSheetHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Badge className={cn('rounded-full text-[11px] font-semibold border-0', statusColors[job.status] || 'bg-muted text-muted-foreground')}>
-                {statusLabel}
-              </Badge>
-              <MobileSheetTitle className="text-base">{pkgName}</MobileSheetTitle>
+          <div className="space-y-3">
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <Badge className={cn('rounded-full text-[11px] font-bold border-0 px-3 py-1', statusStyle.bg, statusStyle.text)}>
+                  {statusLabel}
+                </Badge>
+                <MobileSheetTitle className="text-xl font-bold tracking-tight">{pkgName}</MobileSheetTitle>
+              </div>
+              <p className="text-2xl font-black text-primary tracking-tight">€{Number(job.total_price).toFixed(2)}</p>
             </div>
-            <p className="text-xl font-extrabold text-primary">€{Number(job.total_price).toFixed(2)}</p>
+            {/* Date / Time chips */}
+            <div className="flex gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-foreground">
+                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                {formatScheduledDate(job.scheduled_date)}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-foreground">
+                <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                {formatTime12h(job.scheduled_time)}
+              </span>
+            </div>
           </div>
         </MobileSheetHeader>
 
         <MobileSheetBody>
-          <div className="space-y-5 pb-4">
+          <div className="space-y-4 pb-4">
 
-            {/* ── Section: Customer ── */}
+            {/* ── 2. Customer Card Section ── */}
             {profile && (
-              <Section label={language === 'pt' ? 'Cliente' : 'Customer'}>
+              <CardSection label={language === 'pt' ? 'Cliente' : 'Customer'}>
                 <UserProfileCard
                   firstName={profile.first_name}
                   lastName={profile.last_name}
@@ -157,83 +178,105 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
                   phone={profile.phone}
                   email={profile.email}
                   isRevealed={isAccepted}
+                  className="border-0 bg-transparent p-0"
                 />
-              </Section>
+              </CardSection>
             )}
 
-            {/* ── Section: Property ── */}
+            {/* ── 3. Property Card Section (with static map replacement) ── */}
             {addr && (
-              <Section label={language === 'pt' ? 'Propriedade' : 'Property'}>
-                <div className="space-y-3">
-                  {/* Map */}
-                  <AddressMap street={addr.street} city={addr.city} postalCode={addr.postal_code} />
-
-                  <DetailRow icon={MapPin} label={language === 'pt' ? 'Endereço' : 'Address'} value={`${addr.street}, ${addr.city}${addr.postal_code ? `, ${addr.postal_code}` : ''}${addr.state_province ? `, ${addr.state_province}` : ''}${addr.country ? ` (${addr.country})` : ''}`} />
-                  <DetailRow
-                    icon={addr.property_type === 'house' ? Home : Building2}
-                    label={language === 'pt' ? 'Tipo' : 'Type'}
-                    value={language === 'pt' ? (addr.property_type === 'house' ? 'Moradia' : 'Apartamento') : (addr.property_type === 'house' ? 'House' : 'Apartment')}
-                  />
-                  <DetailRow icon={BedDouble} label={language === 'pt' ? 'Quartos' : 'Bedrooms'} value={getBedroomLabel(addr.num_bedrooms)} />
-
-                  {addr.has_pets && (
+              <CardSection label={language === 'pt' ? 'Propriedade' : 'Property'}>
+                <div className="space-y-4">
+                  {/* Address card with directions button instead of iframe */}
+                  <div className="rounded-xl bg-muted/50 p-3.5">
                     <div className="flex items-start gap-3">
-                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/30">
-                        <PawPrint className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
+                        <MapPin className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-foreground">{addr.street}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {addr.city}{addr.postal_code ? `, ${addr.postal_code}` : ''}
+                          {addr.state_province ? `, ${addr.state_province}` : ''}
+                        </p>
+                      </div>
+                      <button
+                        onClick={openDirections}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground active:scale-[0.95] transition-transform"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Property details */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <DetailChip
+                      icon={addr.property_type === 'house' ? Home : Building2}
+                      label={language === 'pt' ? (addr.property_type === 'house' ? 'Moradia' : 'Apartamento') : (addr.property_type === 'house' ? 'House' : 'Apartment')}
+                    />
+                    <DetailChip
+                      icon={BedDouble}
+                      label={getBedroomLabel(addr.num_bedrooms)}
+                    />
+                  </div>
+
+                  {/* Pets warning */}
+                  {addr.has_pets && (
+                    <div className="flex items-center gap-3 rounded-xl bg-destructive/5 p-3.5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-destructive/10">
+                        <PawPrint className="h-5 w-5 text-destructive" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-                          {language === 'pt' ? 'Animais' : 'Pets'}
+                        <p className="text-sm font-semibold text-destructive">
+                          {language === 'pt' ? 'Tem animais' : 'Has Pets'}
                         </p>
-                        <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
-                          {language === 'pt' ? 'Esta casa tem animais de estimação' : 'This home has pets'}
-                          {addr.pet_type && ` — ${addr.pet_type}`}
-                          {addr.pet_caged && (language === 'pt' ? ' (contido)' : ' (caged)')}
+                        <p className="text-xs text-muted-foreground">
+                          {addr.pet_type || (language === 'pt' ? 'Tipo não especificado' : 'Type not specified')}
+                          {addr.pet_caged && (language === 'pt' ? ' · Contido' : ' · Caged')}
                         </p>
                       </div>
                     </div>
                   )}
 
-                  {/* Contact info for on-site contact */}
+                  {/* On-site contact */}
                   {addr.is_self === false && addr.contact_name && (
                     <DetailRow icon={Navigation} label={language === 'pt' ? 'Contacto no local' : 'On-site Contact'} value={`${addr.contact_name}${addr.contact_phone ? ` · ${addr.contact_phone}` : ''}`} />
                   )}
 
                   {/* Instructions — locked until accepted */}
                   <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-muted">
-                      {isAccepted ? <FileText className="h-4 w-4 text-primary" /> : <Lock className="h-4 w-4 text-muted-foreground/50" />}
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-muted">
+                      {isAccepted ? <FileText className="h-5 w-5 text-primary" /> : <Lock className="h-5 w-5 text-muted-foreground/40" />}
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                    <div className="min-w-0 pt-1">
+                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
                         {language === 'pt' ? 'Instruções' : 'Instructions'}
                       </p>
                       {isAccepted && addr.instructions ? (
-                        <p className="text-sm font-medium text-foreground">{addr.instructions}</p>
+                        <p className="text-sm font-medium text-foreground mt-0.5">{addr.instructions}</p>
                       ) : (
-                        <p className="text-sm text-muted-foreground/50 italic">
+                        <p className="text-sm text-muted-foreground/40 italic mt-0.5">
                           {language === 'pt' ? 'Visível após aceitação' : 'Visible after acceptance'}
                         </p>
                       )}
                     </div>
                   </div>
                 </div>
-              </Section>
+              </CardSection>
             )}
 
-            {/* ── Section: Booking Details ── */}
-            <Section label={language === 'pt' ? 'Detalhes da Reserva' : 'Booking Details'}>
-              <div className="space-y-3">
-                <DetailRow icon={Calendar} label={language === 'pt' ? 'Data' : 'Date'} value={formatScheduledDate(job.scheduled_date)} />
-                <DetailRow icon={Clock} label={language === 'pt' ? 'Hora' : 'Time'} value={formatTime12h(job.scheduled_time)} />
+            {/* ── 4. Schedule & Extras Card Section ── */}
+            <CardSection label={language === 'pt' ? 'Detalhes da Reserva' : 'Booking Details'}>
+              <div className="space-y-4">
                 <DetailRow icon={Timer} label={language === 'pt' ? 'Duração' : 'Duration'} value={formatDuration(job.total_time_minutes)} />
 
                 {extras.length > 0 && (
                   <div>
-                    <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2 ml-11">Extras</p>
-                    <div className="flex flex-wrap gap-2 ml-11">
+                    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2 ml-[52px]">Extras</p>
+                    <div className="flex flex-wrap gap-2 ml-[52px]">
                       {extras.map((extra: any, i: number) => (
-                        <Badge key={i} variant="outline" className="rounded-full text-xs font-medium px-3 py-1">
+                        <Badge key={i} variant="outline" className="rounded-full text-xs font-semibold px-3 py-1.5 border-border">
                           {typeof extra === 'string' ? extra : extra?.name || `Extra ${i + 1}`}
                         </Badge>
                       ))}
@@ -245,27 +288,28 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
                   <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={job.notes} />
                 )}
               </div>
-            </Section>
+            </CardSection>
 
-            {/* ── Section: Reference ── */}
-            <Section label={language === 'pt' ? 'Referência' : 'Reference'}>
+            {/* ── 5. Reference Card Section ── */}
+            <CardSection label={language === 'pt' ? 'Referência' : 'Reference'}>
               <div className="space-y-3">
                 <DetailRow icon={Hash} label={language === 'pt' ? 'Referência' : 'Booking ID'} value={job.id.slice(0, 8).toUpperCase()} />
                 <DetailRow icon={CalendarClock} label={language === 'pt' ? 'Criado em' : 'Created'} value={formatCreatedAt(job.created_at)} />
               </div>
-            </Section>
+            </CardSection>
           </div>
         </MobileSheetBody>
 
+        {/* ── 6. Sticky Footer with shadow ── */}
         <MobileSheetFooter>
           {applied ? (
-            <Badge variant="secondary" className="w-full justify-center py-3 text-sm bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-xl">
-              <CheckCircle className="h-4 w-4 mr-2" />
+            <div className="flex items-center justify-center gap-2 w-full rounded-2xl bg-primary/10 py-4 text-sm font-bold text-primary">
+              <CheckCircle className="h-5 w-5" />
               {language === 'pt' ? 'Candidatura enviada' : 'Application sent'}
-            </Badge>
+            </div>
           ) : (
-            <Button onClick={onApply} className="w-full rounded-xl gap-2 py-6 text-base font-semibold">
-              <Send className="h-4 w-4" />
+            <Button onClick={onApply} className="w-full rounded-2xl gap-2 py-6 text-base font-bold tracking-tight active:scale-[0.97] transition-transform">
+              <Send className="h-5 w-5" />
               {language === 'pt' ? 'Candidatar-se' : 'Apply for Job'}
             </Button>
           )}
@@ -275,48 +319,35 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
   );
 };
 
-/* ── Section wrapper ── */
-const Section = ({ label, children }: { label: string; children: React.ReactNode }) => (
+/* ── Card Section wrapper (iOS Settings style) ── */
+const CardSection = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
-    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">{label}</p>
-    <Separator className="mb-3" />
-    {children}
+    <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2 px-1">{label}</p>
+    <div className="rounded-2xl border border-border bg-card p-4">
+      {children}
+    </div>
   </div>
 );
 
-/* ── Detail row ── */
+/* ── Detail row with enhanced 10x10 touch targets ── */
 const DetailRow = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: string }) => (
   <div className="flex items-start gap-3">
-    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-      <Icon className="h-4 w-4 text-primary" />
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
+      <Icon className="h-5 w-5 text-primary" />
     </div>
-    <div className="min-w-0">
-      <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
-      <p className="text-sm font-medium text-foreground">{value}</p>
+    <div className="min-w-0 pt-1">
+      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">{label}</p>
+      <p className="text-sm font-medium text-foreground mt-0.5">{value}</p>
     </div>
   </div>
 );
 
-/* ── Address Map (OpenStreetMap via Leaflet CDN) ── */
-const AddressMap = ({ street, city, postalCode }: { street: string; city: string; postalCode?: string }) => {
-  const query = encodeURIComponent(`${street}, ${city}${postalCode ? ` ${postalCode}` : ''}`);
-  const mapSrc = `https://www.google.com/maps?q=${query}&z=15&output=embed`;
-
-  return (
-    <div className="rounded-2xl overflow-hidden border border-border mb-1">
-      <div className="relative w-full h-[180px] bg-muted">
-        <iframe
-          title="Map"
-          width="100%"
-          height="100%"
-          style={{ border: 0 }}
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          src={mapSrc}
-        />
-      </div>
-    </div>
-  );
-};
+/* ── Detail chip (compact property info) ── */
+const DetailChip = ({ icon: Icon, label }: { icon: React.ElementType; label: string }) => (
+  <div className="flex items-center gap-2.5 rounded-xl bg-muted/50 p-3">
+    <Icon className="h-4 w-4 text-muted-foreground" />
+    <span className="text-sm font-semibold text-foreground">{label}</span>
+  </div>
+);
 
 export default JobDetailSheet;
