@@ -9,13 +9,13 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 
 import Home from "./pages/Home";
 import Index from "./pages/Index";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
+import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
 import ProviderOnboarding from "./pages/ProviderOnboarding";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
+import BookingDetail from "./pages/BookingDetail";
 import BookingDetail from "./pages/BookingDetail";
 
 // Customer
