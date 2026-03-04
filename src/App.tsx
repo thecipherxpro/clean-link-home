@@ -16,7 +16,6 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 import BookingDetail from "./pages/BookingDetail";
-import BookingDetail from "./pages/BookingDetail";
 
 // Customer
 import CustomerHome from "./pages/customer/CustomerHome";
