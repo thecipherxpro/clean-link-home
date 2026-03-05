@@ -2,18 +2,29 @@ import { ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Loader2, ArrowDown } from 'lucide-react';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
+import { useRefreshContext } from '@/contexts/RefreshContext';
 import { cn } from '@/lib/utils';
 
 interface PullToRefreshProps {
-  onRefresh: () => Promise<void> | void;
+  onRefresh?: () => Promise<void> | void;
   children: ReactNode;
   className?: string;
   disabled?: boolean;
 }
 
 const PullToRefresh = ({ onRefresh, children, className, disabled }: PullToRefreshProps) => {
+  const ctx = useRefreshContext();
+
+  const handleRefresh = async () => {
+    if (onRefresh) {
+      await onRefresh();
+    } else if (ctx) {
+      await ctx.triggerRefresh();
+    }
+  };
+
   const { pulling, refreshing, pullDistance, progress, containerRef } = usePullToRefresh({
-    onRefresh,
+    onRefresh: handleRefresh,
     disabled,
   });
 
@@ -26,7 +37,7 @@ const PullToRefresh = ({ onRefresh, children, className, disabled }: PullToRefre
       <AnimatePresence>
         {isVisible && (
           <motion.div
-            className="absolute left-0 right-0 z-40 flex items-center justify-center pointer-events-none"
+            className="absolute left-0 right-0 z-[60] flex items-center justify-center pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, height: pullDistance }}
             exit={{ opacity: 0, height: 0 }}
@@ -41,18 +52,14 @@ const PullToRefresh = ({ onRefresh, children, className, disabled }: PullToRefre
               )}
               animate={{
                 scale: refreshing ? 1 : ready ? 1.1 : 0.7 + progress * 0.3,
-                rotate: refreshing ? 360 : ready ? 180 : progress * 180,
+                rotate: refreshing ? 0 : ready ? 180 : progress * 180,
               }}
-              transition={
-                refreshing
-                  ? { rotate: { repeat: Infinity, duration: 0.8, ease: 'linear' } }
-                  : { type: 'spring', stiffness: 300, damping: 20 }
-              }
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
               {refreshing ? (
-                <Loader2 className="h-4.5 w-4.5 animate-spin" />
+                <Loader2 className="h-[18px] w-[18px] animate-spin" />
               ) : (
-                <ArrowDown className="h-4.5 w-4.5" />
+                <ArrowDown className="h-[18px] w-[18px]" />
               )}
             </motion.div>
           </motion.div>
