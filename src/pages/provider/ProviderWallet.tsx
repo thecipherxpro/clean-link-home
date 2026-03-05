@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useRegisterRefresh } from '@/contexts/RefreshContext';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Wallet, ArrowUpRight, ArrowDownLeft, RotateCcw, Briefcase, TrendingUp } from 'lucide-react';
@@ -35,44 +36,42 @@ const ProviderWallet = () => {
 
   const pt = language === 'pt';
 
-  useEffect(() => {
-    const load = async () => {
-      if (!user) return;
+  const load = useCallback(async () => {
+    if (!user) return;
 
-      // Wallet + transactions
-      const { data: wallet } = await supabase
-        .from('wallets')
-        .select('id, balance')
-        .eq('user_id', user.id)
-        .single();
+    const { data: wallet } = await supabase
+      .from('wallets')
+      .select('id, balance')
+      .eq('user_id', user.id)
+      .single();
 
-      if (wallet) {
-        setBalance(Number(wallet.balance));
-        const { data: txns } = await supabase
-          .from('transactions')
-          .select('*')
-          .eq('wallet_id', wallet.id)
-          .order('created_at', { ascending: false })
-          .limit(50);
-        setTransactions((txns as Transaction[]) || []);
-      }
+    if (wallet) {
+      setBalance(Number(wallet.balance));
+      const { data: txns } = await supabase
+        .from('transactions')
+        .select('*')
+        .eq('wallet_id', wallet.id)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      setTransactions((txns as Transaction[]) || []);
+    }
 
-      // Completed bookings stats
-      const { data: completed } = await supabase
-        .from('bookings')
-        .select('total_price')
-        .eq('provider_id', user.id)
-        .eq('status', 'completed');
+    const { data: completed } = await supabase
+      .from('bookings')
+      .select('total_price')
+      .eq('provider_id', user.id)
+      .eq('status', 'completed');
 
-      if (completed) {
-        setCompletedCount(completed.length);
-        setTotalGrossEarned(completed.reduce((s, b) => s + Number(b.total_price), 0));
-      }
+    if (completed) {
+      setCompletedCount(completed.length);
+      setTotalGrossEarned(completed.reduce((s, b) => s + Number(b.total_price), 0));
+    }
 
-      setLoading(false);
-    };
-    load();
+    setLoading(false);
   }, [user]);
+
+  useEffect(() => { load(); }, [load]);
+  useRegisterRefresh(load);
 
   const totalNetEarned = calcProviderEarnings(totalGrossEarned);
   const avgPerJob = completedCount > 0 ? totalNetEarned / completedCount : 0;

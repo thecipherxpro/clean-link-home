@@ -126,9 +126,10 @@ const ProviderJobs = () => {
     }
 
     setLoading(false);
-  };
+  }, [user]);
 
-  useEffect(() => { fetchJobs(); }, [user]);
+  useEffect(() => { fetchJobs(); }, [fetchJobs]);
+  useRegisterRefresh(fetchJobs);
 
   // Derived: unique cities for filter
   const cities = useMemo(() => {
