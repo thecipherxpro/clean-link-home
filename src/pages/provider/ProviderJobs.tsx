@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useRegisterRefresh } from '@/contexts/RefreshContext';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import StickyTabBar from '@/components/StickyTabBar';
@@ -90,7 +91,7 @@ const ProviderJobs = () => {
   const [cityFilter, setCityFilter] = useState('');
   const [showSort, setShowSort] = useState(false);
 
-  const fetchJobs = async () => {
+  const fetchJobs = useCallback(async () => {
     if (!user) return;
 
     const [jobsRes, appsRes] = await Promise.all([
