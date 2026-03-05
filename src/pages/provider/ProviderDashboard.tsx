@@ -12,20 +12,15 @@ import {
   Calendar,
   Clock,
   MapPin,
-  ArrowRight,
   ChevronRight,
   Sparkles,
   MessageSquare,
   Wallet,
 } from 'lucide-react';
-import { cn, formatTime12h } from '@/lib/utils';
+import { formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import type { Tables } from '@/integrations/supabase/types';
-import providerChatImg from '@/assets/provider-quick-chat.png';
-import providerJobsImg from '@/assets/provider-quick-jobs.png';
-import providerBookingsImg from '@/assets/provider-quick-bookings.png';
-import providerWalletImg from '@/assets/provider-quick-wallet.png';
 
 type Booking = Tables<'bookings'>;
 
