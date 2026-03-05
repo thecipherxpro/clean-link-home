@@ -63,9 +63,11 @@ interface JobData {
   extras: any;
   created_at: string;
   customer_id: string;
+  schedule_id?: string | null;
   addresses?: JobAddress | null;
   packages?: JobPackage | null;
   customer_profile?: CustomerProfile | null;
+  recurring_schedules?: { frequency: string } | null;
 }
 
 interface JobDetailSheetProps {
