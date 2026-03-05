@@ -12,6 +12,7 @@ import {
   Calendar,
   Clock,
   MapPin,
+  ArrowRight,
   ChevronRight,
   Sparkles,
   MessageSquare,
