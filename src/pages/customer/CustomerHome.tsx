@@ -8,8 +8,11 @@ import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import {
   Calendar, Clock, MapPin, ChevronRight, Sparkles, ArrowRight,
-  CalendarPlus, CalendarDays, MessageCircle, MapPinned,
 } from 'lucide-react';
+import {
+  IconTotalBookings, IconActiveNow,
+  IconBookNow, IconCalendar, IconChat, IconAddresses,
+} from '@/components/icons/DashboardIcons';
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
@@ -64,10 +67,10 @@ const CustomerHome = () => {
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
   const quickActions = [
-    { icon: CalendarPlus, label: t('book_now'), path: '/customer/book' },
-    { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings' },
-    { icon: MessageCircle, label: t('chat'), path: '/customer/chat' },
-    { icon: MapPinned, label: t('my_addresses'), path: '/customer/addresses' },
+    { icon: IconBookNow, label: t('book_now'), path: '/customer/book' },
+    { icon: IconCalendar, label: t('bookings'), path: '/customer/bookings' },
+    { icon: IconChat, label: t('chat'), path: '/customer/chat' },
+    { icon: IconAddresses, label: t('my_addresses'), path: '/customer/addresses' },
   ];
 
   const formatDate = (dateStr: string) => {
@@ -120,16 +123,18 @@ const CustomerHome = () => {
         <div className="flex gap-3">
           <button
             onClick={() => navigate('/customer/bookings')}
-            className="flex-1 rounded-2xl border border-border bg-card p-4 text-center transition-all active:scale-[0.97]"
+            className="flex-1 rounded-2xl bg-muted/50 p-4 transition-all active:scale-[0.97]"
           >
+            <IconTotalBookings className="h-10 w-10 mb-2" />
             <p className="text-3xl font-black text-foreground">{totalCount}</p>
             <p className="mt-1 text-[11px] font-medium text-muted-foreground">{t('total_bookings' as any)}</p>
           </button>
           <button
             onClick={() => (activeBooking ? navigate(`/customer/active-job/${activeBooking.id}`) : navigate('/customer/bookings'))}
-            className="flex-1 rounded-2xl border border-border bg-card p-4 text-center transition-all active:scale-[0.97]"
+            className="flex-1 rounded-2xl bg-muted/50 p-4 transition-all active:scale-[0.97]"
           >
-            <p className="text-3xl font-black text-primary">{activeCount}</p>
+            <IconActiveNow className="h-10 w-10 mb-2" />
+            <p className="text-3xl font-black text-foreground">{activeCount}</p>
             <p className="mt-1 text-[11px] font-medium text-muted-foreground">{t('active_now' as any)}</p>
           </button>
         </div>
@@ -144,11 +149,9 @@ const CustomerHome = () => {
                 <button
                   key={item.path}
                   onClick={() => navigate(item.path)}
-                  className="flex flex-col items-start rounded-2xl bg-muted/40 p-4 pb-3.5 transition-all active:scale-[0.97]"
+                  className="flex flex-col items-center rounded-2xl bg-muted/50 p-4 pb-3.5 transition-all active:scale-[0.97]"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted mb-3">
-                    <Icon className="h-6 w-6 text-foreground" strokeWidth={2} />
-                  </div>
+                  <Icon className="h-12 w-12 mb-3" />
                   <span className="text-[13px] font-bold text-foreground font-display tracking-tight leading-tight">
                     {item.label}
                   </span>
