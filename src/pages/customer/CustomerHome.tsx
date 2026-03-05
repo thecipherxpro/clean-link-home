@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useRegisterRefresh } from '@/contexts/RefreshContext';
 import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
@@ -49,20 +50,20 @@ const CustomerHome = () => {
   const [activeCount, setActiveCount] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const load = async () => {
-      if (!user) return;
-      const [recentRes, totalRes, activeRes] = await Promise.all([
-        supabase.from('bookings').select('*, packages(name_en, name_pt), addresses(label, city)').eq('customer_id', user.id).order('created_at', { ascending: false }).limit(6),
-        supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('customer_id', user.id),
-        supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('customer_id', user.id).in('status', ACTIVE_STATUSES),
-      ]);
-      setRecent(recentRes.data as BookingWithPkg[] || []);
-      setTotalCount(totalRes.count || 0);
-      setActiveCount(activeRes.count || 0);
-    };
-    load();
+  const load = useCallback(async () => {
+    if (!user) return;
+    const [recentRes, totalRes, activeRes] = await Promise.all([
+      supabase.from('bookings').select('*, packages(name_en, name_pt), addresses(label, city)').eq('customer_id', user.id).order('created_at', { ascending: false }).limit(6),
+      supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('customer_id', user.id),
+      supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('customer_id', user.id).in('status', ACTIVE_STATUSES),
+    ]);
+    setRecent(recentRes.data as BookingWithPkg[] || []);
+    setTotalCount(totalRes.count || 0);
+    setActiveCount(activeRes.count || 0);
   }, [user]);
+
+  useEffect(() => { load(); }, [load]);
+  useRegisterRefresh(load);
 
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
