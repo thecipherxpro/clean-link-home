@@ -13,7 +13,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import {
   Calendar, Clock, MapPin, Package, FileText, Timer,
   Home, Building2, PawPrint, BedDouble, Send, CheckCircle,
-  Lock, Hash, CalendarClock, Navigation, ExternalLink,
+  Lock, Hash, CalendarClock, Navigation, ExternalLink, Repeat,
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
@@ -63,9 +63,11 @@ interface JobData {
   extras: any;
   created_at: string;
   customer_id: string;
+  schedule_id?: string | null;
   addresses?: JobAddress | null;
   packages?: JobPackage | null;
   customer_profile?: CustomerProfile | null;
+  recurring_schedules?: { frequency: string } | null;
 }
 
 interface JobDetailSheetProps {
@@ -101,6 +103,12 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
   const addr = job.addresses;
   const extras = Array.isArray(job.extras) ? job.extras : [];
   const profile = job.customer_profile;
+  const isRecurring = !!job.recurring_schedules?.frequency;
+  const frequencyLabel = isRecurring
+    ? job.recurring_schedules!.frequency === 'weekly' ? (language === 'pt' ? 'Semanal' : 'Weekly')
+    : job.recurring_schedules!.frequency === 'biweekly' ? (language === 'pt' ? 'Quinzenal' : 'Bi-weekly')
+    : (language === 'pt' ? 'Mensal' : 'Monthly')
+    : '';
   const statusStyle = statusConfig[job.status] || { bg: 'bg-muted', text: 'text-muted-foreground' };
 
   const formatDuration = (mins: number) => {
@@ -266,7 +274,24 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
               </CardSection>
             )}
 
-            {/* ── 4. Schedule & Extras Card Section ── */}
+            {/* ── 4. Recurring Schedule (if applicable) ── */}
+            {isRecurring && (
+              <CardSection label={language === 'pt' ? 'Horário Recorrente' : 'Recurring Schedule'}>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent">
+                    <Repeat className="h-5 w-5 text-accent-foreground" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">{frequencyLabel}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {language === 'pt' ? 'Este trabalho faz parte de um horário recorrente' : 'This job is part of a recurring schedule'}
+                    </p>
+                  </div>
+                </div>
+              </CardSection>
+            )}
+
+            {/* ── 5. Schedule & Extras Card Section ── */}
             <CardSection label={language === 'pt' ? 'Detalhes da Reserva' : 'Booking Details'}>
               <div className="space-y-4">
                 <DetailRow icon={Timer} label={language === 'pt' ? 'Duração' : 'Duration'} value={formatDuration(job.total_time_minutes)} />

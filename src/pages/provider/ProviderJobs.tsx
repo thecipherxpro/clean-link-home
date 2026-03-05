@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
+import StickyTabBar from '@/components/StickyTabBar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -17,9 +18,15 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import JobDetailSheet from '@/components/JobDetailSheet';
 import { useToast } from '@/hooks/use-toast';
-import { Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2, Send, ChevronRight } from 'lucide-react';
+import {
+  Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2,
+  Send, ChevronRight, Timer, ArrowUpDown, Repeat, Search,
+  BedDouble, ChevronDown,
+} from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 import { formatTime12h } from '@/lib/utils';
+import { format, parseISO } from 'date-fns';
+import { pt as ptLocale } from 'date-fns/locale';
 
 type Booking = Tables<'bookings'>;
 
@@ -31,17 +38,39 @@ interface CustomerProfile {
 }
 
 interface JobWithDetails extends Booking {
-  addresses?: { label: string; street: string; city: string; postal_code?: string; state_province?: string | null; country?: string | null; property_type: string; num_bedrooms: number; has_pets: boolean; pet_type?: string | null; pet_caged?: boolean | null; instructions?: string | null; contact_name?: string | null; contact_phone?: string | null; is_self?: boolean } | null;
+  addresses?: {
+    label: string; street: string; city: string; postal_code?: string;
+    state_province?: string | null; country?: string | null;
+    property_type: string; num_bedrooms: number; has_pets: boolean;
+    pet_type?: string | null; pet_caged?: boolean | null;
+    instructions?: string | null; contact_name?: string | null;
+    contact_phone?: string | null; is_self?: boolean;
+  } | null;
   packages?: { name_en: string; name_pt: string; base_time_minutes: number } | null;
   customer_profile?: CustomerProfile | null;
+  recurring_schedules?: { frequency: string } | null;
 }
+
+interface MyApplication {
+  id: string;
+  booking_id: string;
+  status: string;
+  message: string | null;
+  created_at: string;
+  booking?: JobWithDetails | null;
+}
+
+type SortKey = 'newest' | 'price_high' | 'price_low';
 
 const ProviderJobs = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
+  const pt = language === 'pt';
 
+  const [tab, setTab] = useState('market');
   const [jobs, setJobs] = useState<JobWithDetails[]>([]);
+  const [myApps, setMyApps] = useState<MyApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedJob, setSelectedJob] = useState<JobWithDetails | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -49,38 +78,76 @@ const ProviderJobs = () => {
   const [message, setMessage] = useState('');
   const [applying, setApplying] = useState(false);
   const [appliedIds, setAppliedIds] = useState<Set<string>>(new Set());
+  const [sortKey, setSortKey] = useState<SortKey>('newest');
+  const [cityFilter, setCityFilter] = useState('');
+  const [showSort, setShowSort] = useState(false);
 
   const fetchJobs = async () => {
     if (!user) return;
-    const { data } = await supabase
-      .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes)')
-      .eq('status', 'posted')
-      .order('created_at', { ascending: false });
 
-    setJobs((data as JobWithDetails[]) || []);
+    const [jobsRes, appsRes] = await Promise.all([
+      supabase
+        .from('bookings')
+        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes), recurring_schedules(frequency)')
+        .eq('status', 'posted')
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('job_applications')
+        .select('id, booking_id, status, message, created_at')
+        .eq('provider_id', user.id)
+        .order('created_at', { ascending: false }),
+    ]);
 
-    const { data: myApps } = await supabase
-      .from('job_applications')
-      .select('booking_id')
-      .eq('provider_id', user.id);
-    setAppliedIds(new Set((myApps || []).map(a => a.booking_id)));
+    setJobs((jobsRes.data as JobWithDetails[]) || []);
+    const apps = appsRes.data || [];
+    setAppliedIds(new Set(apps.map(a => a.booking_id)));
+
+    // Fetch booking details for my applications
+    if (apps.length > 0) {
+      const bookingIds = apps.map(a => a.booking_id);
+      const { data: bookingData } = await supabase
+        .from('bookings')
+        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes), recurring_schedules(frequency)')
+        .in('id', bookingIds);
+
+      const bookingsMap = new Map((bookingData || []).map(b => [b.id, b]));
+      setMyApps(apps.map(a => ({ ...a, booking: (bookingsMap.get(a.booking_id) as JobWithDetails) || null })));
+    } else {
+      setMyApps([]);
+    }
 
     setLoading(false);
   };
 
   useEffect(() => { fetchJobs(); }, [user]);
 
+  // Derived: unique cities for filter
+  const cities = useMemo(() => {
+    const set = new Set<string>();
+    jobs.forEach(j => { if (j.addresses?.city) set.add(j.addresses.city); });
+    return Array.from(set).sort();
+  }, [jobs]);
+
+  // Sorted & filtered jobs
+  const filteredJobs = useMemo(() => {
+    let list = [...jobs];
+    if (cityFilter) list = list.filter(j => j.addresses?.city === cityFilter);
+    switch (sortKey) {
+      case 'price_high': list.sort((a, b) => Number(b.total_price) - Number(a.total_price)); break;
+      case 'price_low': list.sort((a, b) => Number(a.total_price) - Number(b.total_price)); break;
+      default: break; // already sorted by newest
+    }
+    return list;
+  }, [jobs, sortKey, cityFilter]);
+
   const handleApply = async () => {
     if (!user || !selectedJob) return;
     setApplying(true);
-
     const { error } = await supabase.from('job_applications').insert({
       booking_id: selectedJob.id,
       provider_id: user.id,
       message: message.trim() || null,
     });
-
     setApplying(false);
     if (error) {
       toast({ title: t('error'), description: error.message, variant: 'destructive' });
@@ -94,19 +161,12 @@ const ProviderJobs = () => {
   };
 
   const openJobDetail = async (job: JobWithDetails) => {
-    // Fetch customer profile for this booking
     const { data: profileData } = await supabase
       .from('profiles')
       .select('first_name, last_name, avatar_url, phone')
       .eq('user_id', job.customer_id)
       .single();
-
-    const enrichedJob: JobWithDetails = {
-      ...job,
-      customer_profile: profileData || null,
-    };
-
-    setSelectedJob(enrichedJob);
+    setSelectedJob({ ...job, customer_profile: profileData || null });
     setDetailOpen(true);
   };
 
@@ -116,25 +176,187 @@ const ProviderJobs = () => {
     setTimeout(() => setApplySheetOpen(true), 300);
   };
 
+  const tabs = [
+    { key: 'market', label: t('job_market'), icon: <Briefcase className="h-4 w-4" /> },
+    { key: 'applications', label: t('my_applications'), icon: <Send className="h-4 w-4" /> },
+  ];
+
+  const formatDate = (dateStr: string) => {
+    try { return format(parseISO(dateStr), 'MMM d', { locale: pt ? ptLocale : undefined }); }
+    catch { return dateStr; }
+  };
+
+  const formatDuration = (mins: number) => {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h > 0 ? `${h}h${m > 0 ? ` ${m}m` : ''}` : `${m}m`;
+  };
+
+  const getFrequencyLabel = (freq: string) => {
+    switch (freq) {
+      case 'weekly': return t('weekly');
+      case 'biweekly': return t('biweekly');
+      case 'monthly': return t('monthly');
+      default: return freq;
+    }
+  };
+
+  const appStatusStyle = (status: string) => {
+    switch (status) {
+      case 'accepted': return 'bg-primary/10 text-primary';
+      case 'rejected': return 'bg-destructive/10 text-destructive';
+      default: return 'bg-muted text-muted-foreground';
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-screen pb-nav bg-background">
       <PortalHeader title={t('job_market')} showBack />
-      <div className="px-5 pt-2">
-        {loading ? (
-          <div className="space-y-3">
-            {[1,2,3].map(i => <div key={i} className="h-32 rounded-2xl bg-muted animate-pulse" />)}
+      <StickyTabBar tabs={tabs} activeTab={tab} onTabChange={setTab} />
+
+      {/* ── Tab: Job Market ── */}
+      {tab === 'market' && (
+        <div className="px-5 pt-3">
+          {/* Sort & Filter bar */}
+          <div className="flex items-center gap-2 mb-3">
+            {/* Sort */}
+            <button
+              onClick={() => setShowSort(!showSort)}
+              className="flex items-center gap-1.5 rounded-full bg-muted px-3 py-2 text-xs font-semibold text-foreground active:scale-[0.97] transition-transform"
+            >
+              <ArrowUpDown className="h-3.5 w-3.5" />
+              {t(sortKey as any)}
+              <ChevronDown className="h-3 w-3 text-muted-foreground" />
+            </button>
+
+            {/* City filter */}
+            {cities.length > 1 && (
+              <select
+                value={cityFilter}
+                onChange={(e) => setCityFilter(e.target.value)}
+                className="rounded-full bg-muted px-3 py-2 text-xs font-semibold text-foreground border-0 outline-none appearance-none"
+              >
+                <option value="">{t('all_cities')}</option>
+                {cities.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            )}
+
+            <span className="ml-auto text-xs text-muted-foreground">
+              {filteredJobs.length} {pt ? 'trabalhos' : 'jobs'}
+            </span>
           </div>
-        ) : jobs.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-card p-8 text-center">
-            <Briefcase className="mx-auto mb-2 h-10 w-10 text-muted-foreground/40" />
-            <p className="text-sm text-muted-foreground">{t('no_jobs')}</p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {jobs.map(job => <JobCard key={job.id} job={job} language={language} t={t} applied={appliedIds.has(job.id)} onTap={() => openJobDetail(job)} />)}
-          </div>
-        )}
-      </div>
+
+          {/* Sort options dropdown */}
+          {showSort && (
+            <div className="mb-3 rounded-2xl bg-card border border-border overflow-hidden">
+              {(['newest', 'price_high', 'price_low'] as SortKey[]).map(key => (
+                <button
+                  key={key}
+                  onClick={() => { setSortKey(key); setShowSort(false); }}
+                  className={`w-full px-4 py-3 text-left text-sm font-medium transition-colors ${sortKey === key ? 'bg-primary/10 text-primary font-bold' : 'text-foreground'}`}
+                >
+                  {t(key as any)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map(i => <div key={i} className="h-36 rounded-2xl bg-muted animate-pulse" />)}
+            </div>
+          ) : filteredJobs.length === 0 ? (
+            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+              <Briefcase className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
+              <p className="text-sm text-muted-foreground">{t('no_jobs')}</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredJobs.map(job => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  language={language}
+                  t={t}
+                  applied={appliedIds.has(job.id)}
+                  onTap={() => openJobDetail(job)}
+                  formatDate={formatDate}
+                  formatDuration={formatDuration}
+                  getFrequencyLabel={getFrequencyLabel}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── Tab: My Applications ── */}
+      {tab === 'applications' && (
+        <div className="px-5 pt-3">
+          {loading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map(i => <div key={i} className="h-28 rounded-2xl bg-muted animate-pulse" />)}
+            </div>
+          ) : myApps.length === 0 ? (
+            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+              <Send className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
+              <p className="text-sm text-muted-foreground">{t('no_applications_sent')}</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {myApps.map(app => {
+                const b = app.booking;
+                const pkgName = b?.packages ? (pt ? b.packages.name_pt : b.packages.name_en) : '';
+                return (
+                  <button
+                    key={app.id}
+                    onClick={() => b && openJobDetail(b)}
+                    className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-foreground">{pkgName || '—'}</p>
+                        {b?.addresses && (
+                          <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                            <MapPin className="h-3 w-3" /> {b.addresses.city}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Badge className={`${appStatusStyle(app.status)} border-0 text-[10px] font-bold`}>
+                          {t(app.status as any)}
+                        </Badge>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
+                      </div>
+                    </div>
+
+                    {b && (
+                      <>
+                        <div className="my-2.5 h-px bg-border" />
+                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1.5">
+                            <Calendar className="h-3.5 w-3.5 text-primary/60" />
+                            {formatDate(b.scheduled_date)}
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <Clock className="h-3.5 w-3.5 text-primary/60" />
+                            {formatTime12h(b.scheduled_time)}
+                          </span>
+                          <span className="ml-auto font-bold text-foreground">€{Number(b.total_price).toFixed(2)}</span>
+                        </div>
+                      </>
+                    )}
+
+                    <p className="mt-2 text-[10px] text-muted-foreground">
+                      {t('applied_on')}: {format(parseISO(app.created_at), 'MMM d, h:mm a', { locale: pt ? ptLocale : undefined })}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       <JobDetailSheet
         job={selectedJob}
@@ -145,7 +367,6 @@ const ProviderJobs = () => {
         onApply={openApplySheet}
       />
 
-      {/* Apply Message Sheet */}
       <MobileSheet open={applySheetOpen} onOpenChange={setApplySheetOpen}>
         <MobileSheetContent>
           <MobileSheetHeader>
@@ -176,62 +397,94 @@ const ProviderJobs = () => {
   );
 };
 
-/* ── Extracted Job Card ── */
+/* ── Enhanced Job Card ── */
 interface JobCardProps {
   job: JobWithDetails;
   language: string;
   t: (key: any) => string;
   applied: boolean;
   onTap: () => void;
+  formatDate: (d: string) => string;
+  formatDuration: (m: number) => string;
+  getFrequencyLabel: (f: string) => string;
 }
 
-const getBedroomLabel = (num: number, t: (key: any) => string) => {
-  if (num === 0) return t('bachelor');
-  return `${num} ${t('beds')}`;
-};
-
-const JobCard = ({ job, language, t, applied, onTap }: JobCardProps) => {
+const JobCard = ({ job, language, t, applied, onTap, formatDate, formatDuration, getFrequencyLabel }: JobCardProps) => {
   const pkgName = job.packages ? (language === 'pt' ? job.packages.name_pt : job.packages.name_en) : '';
+  const isRecurring = !!job.recurring_schedules?.frequency;
+
   return (
     <button
       onClick={onTap}
       className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
     >
-      <div className="flex items-start justify-between mb-2">
-        <div>
-          <p className="font-semibold text-foreground">{pkgName}</p>
-          {job.addresses && (
-            <p className="text-sm text-muted-foreground flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5" /> {job.addresses.city}
-            </p>
-          )}
+      {/* Header: Package + Price */}
+      <div className="flex items-start justify-between mb-1">
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold text-foreground">{pkgName}</p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">#{job.id.slice(0, 8).toUpperCase()}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <p className="text-lg font-bold text-primary">€{Number(job.total_price).toFixed(2)}</p>
-          <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
-        </div>
+        <p className="text-lg font-bold text-primary shrink-0 ml-2">€{Number(job.total_price).toFixed(2)}</p>
       </div>
 
+      {/* Badges row */}
+      <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+        {isRecurring && (
+          <Badge className="bg-accent text-accent-foreground border-0 text-[10px] font-bold gap-1 rounded-full px-2.5 py-0.5">
+            <Repeat className="h-3 w-3" />
+            {getFrequencyLabel(job.recurring_schedules!.frequency)}
+          </Badge>
+        )}
+        {applied && (
+          <Badge className="bg-primary/10 text-primary border-0 text-[10px] font-bold rounded-full px-2.5 py-0.5">
+            {t('status_applied')}
+          </Badge>
+        )}
+      </div>
+
+      {/* Property info row */}
       {job.addresses && (
-        <div className="flex items-center gap-3 text-xs text-muted-foreground mb-2">
-          {job.addresses.property_type === 'house' ? <Home className="h-3.5 w-3.5" /> : <Building2 className="h-3.5 w-3.5" />}
+        <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+          {job.addresses.property_type === 'house'
+            ? <Home className="h-3.5 w-3.5" />
+            : <Building2 className="h-3.5 w-3.5" />
+          }
           <span>{t(job.addresses.property_type as any)}</span>
-          <span>·</span>
-          <span>{getBedroomLabel(job.addresses.num_bedrooms, t)}</span>
-          {job.addresses.has_pets && <PawPrint className="h-3.5 w-3.5 text-amber-500" />}
+          <span className="text-border">·</span>
+          <BedDouble className="h-3.5 w-3.5" />
+          <span>{job.addresses.num_bedrooms === 0 ? t('bachelor') : `${job.addresses.num_bedrooms} ${t('beds')}`}</span>
+          {job.addresses.has_pets && <PawPrint className="h-3.5 w-3.5 text-warning" />}
         </div>
       )}
 
-      <div className="flex items-center gap-4 text-sm text-muted-foreground">
-        <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {job.scheduled_date}</span>
-        <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {formatTime12h(job.scheduled_time)}</span>
+      <div className="h-px bg-border mb-2.5" />
+
+      {/* Schedule info */}
+      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <Calendar className="h-3.5 w-3.5 text-primary/60" />
+          {formatDate(job.scheduled_date)}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Clock className="h-3.5 w-3.5 text-primary/60" />
+          {formatTime12h(job.scheduled_time)}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Timer className="h-3.5 w-3.5 text-primary/60" />
+          {formatDuration(job.total_time_minutes)}
+        </span>
+        {job.addresses && (
+          <span className="flex items-center gap-1.5 ml-auto truncate">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+            {job.addresses.city}
+          </span>
+        )}
       </div>
 
-      {applied && (
-        <Badge variant="secondary" className="mt-2 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400">
-          {t('status_applied')}
-        </Badge>
-      )}
+      {/* Chevron */}
+      <div className="flex justify-end mt-2">
+        <ChevronRight className="h-4 w-4 text-muted-foreground/30" />
+      </div>
     </button>
   );
 };
