@@ -13,7 +13,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import {
   Calendar, Clock, MapPin, Package, FileText, Timer,
   Home, Building2, PawPrint, BedDouble, Send, CheckCircle,
-  Lock, Hash, CalendarClock, Navigation, ExternalLink,
+  Lock, Hash, CalendarClock, Navigation, ExternalLink, Repeat,
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
