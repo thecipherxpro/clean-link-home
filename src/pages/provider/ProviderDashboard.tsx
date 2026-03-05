@@ -79,10 +79,10 @@ const ProviderDashboard = () => {
   const activeBooking = upcoming.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
   const quickAccess = [
-    { img: providerJobsImg, label: t('jobs'), path: '/provider/jobs', icon: Briefcase, bg: 'bg-[hsl(270,95%,95%)]' },
-    { img: providerBookingsImg, label: t('bookings'), path: '/provider/bookings', icon: Calendar, bg: 'bg-[hsl(152,60%,92%)]' },
-    { img: providerChatImg, label: t('chat'), path: '/provider/chat', icon: MessageSquare, bg: 'bg-[hsl(30,100%,93%)]' },
-    { img: providerWalletImg, label: t('wallet'), path: '/provider/wallet', icon: Wallet, bg: 'bg-[hsl(210,80%,93%)]' },
+    { label: t('jobs'), path: '/provider/jobs', icon: Briefcase },
+    { label: t('bookings'), path: '/provider/bookings', icon: Calendar },
+    { label: t('chat'), path: '/provider/chat', icon: MessageSquare },
+    { label: t('wallet'), path: '/provider/wallet', icon: Wallet },
   ];
 
   const formatDate = (dateStr: string) => {
@@ -151,37 +151,27 @@ const ProviderDashboard = () => {
         )}
       </div>
 
-      {/* Quick Access — horizontal carousel matching customer style */}
-      <div className="mt-4">
-        <h3 className="mb-3 px-5 text-base font-semibold text-foreground">{t('quick_access')}</h3>
-        <div
-          className="flex gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none px-5 touch-pan-x pb-1"
-          style={{ WebkitOverflowScrolling: 'touch' }}
-          data-no-swipe
-        >
-          {quickAccess.map((item) => (
-            <button
-              key={item.path}
-              onClick={() => navigate(item.path)}
-              aria-label={item.label}
-              className={cn(
-                'w-[70vw] min-w-[240px] max-w-[300px] snap-start shrink-0',
-                'flex overflow-hidden rounded-2xl text-left transition-all active:scale-[0.97]',
-                item.bg,
-              )}
-            >
-              <div className={cn(item.bg, 'flex min-w-0 flex-1 flex-col justify-between p-4')}>
-                <p className="text-base font-bold leading-snug text-foreground">{item.label}</p>
-                <span className="mt-3 inline-flex items-center self-start rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm">
-                  {item.label} <ArrowRight className="ml-1 h-3 w-3" />
+      {/* Quick Access — Uber-style 2×2 Grid */}
+      <div className="mt-4 px-5">
+        <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
+        <div className="grid grid-cols-2 gap-3">
+          {quickAccess.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.path}
+                onClick={() => navigate(item.path)}
+                className="flex flex-col items-start rounded-2xl bg-muted/40 p-4 pb-3.5 transition-all active:scale-[0.97]"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted mb-3">
+                  <Icon className="h-6 w-6 text-foreground" strokeWidth={2} />
+                </div>
+                <span className="text-[13px] font-bold text-foreground font-display tracking-tight leading-tight">
+                  {item.label}
                 </span>
-              </div>
-              <div className="w-[42%] shrink-0">
-                <img src={item.img} alt="" className="h-full w-full object-cover" loading="lazy" />
-              </div>
-            </button>
-          ))}
-          <div className="w-1 shrink-0" aria-hidden="true" />
+              </button>
+            );
+          })}
         </div>
       </div>
 
