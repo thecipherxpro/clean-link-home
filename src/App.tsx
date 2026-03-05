@@ -5,8 +5,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { RefreshProvider } from "@/contexts/RefreshContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import UpdatePrompt from "@/components/UpdatePrompt";
+import PullToRefresh from "@/components/PullToRefresh";
 
 import Home from "./pages/Home";
 import Index from "./pages/Index";
@@ -61,6 +63,8 @@ const App = () => (
         <UpdatePrompt />
         <BrowserRouter>
           <AuthProvider>
+            <RefreshProvider>
+            <PullToRefresh>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/redirect" element={<Index />} />
@@ -115,6 +119,8 @@ const App = () => (
 
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </PullToRefresh>
+            </RefreshProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

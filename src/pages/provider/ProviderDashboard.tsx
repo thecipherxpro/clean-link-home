@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useRegisterRefresh } from '@/contexts/RefreshContext';
 import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
@@ -54,23 +55,23 @@ const ProviderDashboard = () => {
   const [earnings, setEarnings] = useState(0);
   const [upcoming, setUpcoming] = useState<BookingWithPkg[]>([]);
 
-  useEffect(() => {
-    const load = async () => {
-      if (!user) return;
-      const today = format(new Date(), 'yyyy-MM-dd');
+  const load = useCallback(async () => {
+    if (!user) return;
+    const today = format(new Date(), 'yyyy-MM-dd');
 
-      const [todayRes, walletRes, upcomingRes] = await Promise.all([
-        supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('provider_id', user.id).eq('scheduled_date', today).in('status', ['accepted', 'in_progress']),
-        supabase.from('wallets').select('balance').eq('user_id', user.id).single(),
-        supabase.from('bookings').select('*, packages(name_en, name_pt), addresses(label, city)').eq('provider_id', user.id).in('status', ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress']).order('scheduled_date').limit(6),
-      ]);
+    const [todayRes, walletRes, upcomingRes] = await Promise.all([
+      supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('provider_id', user.id).eq('scheduled_date', today).in('status', ['accepted', 'in_progress']),
+      supabase.from('wallets').select('balance').eq('user_id', user.id).single(),
+      supabase.from('bookings').select('*, packages(name_en, name_pt), addresses(label, city)').eq('provider_id', user.id).in('status', ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress']).order('scheduled_date').limit(6),
+    ]);
 
-      setTodayCount(todayRes.count || 0);
-      setEarnings(walletRes.data ? Number(walletRes.data.balance) : 0);
-      setUpcoming((upcomingRes.data as BookingWithPkg[]) || []);
-    };
-    load();
+    setTodayCount(todayRes.count || 0);
+    setEarnings(walletRes.data ? Number(walletRes.data.balance) : 0);
+    setUpcoming((upcomingRes.data as BookingWithPkg[]) || []);
   }, [user]);
+
+  useEffect(() => { load(); }, [load]);
+  useRegisterRefresh(load);
 
   const activeBooking = upcoming.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 

@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useRegisterRefresh } from '@/contexts/RefreshContext';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
@@ -44,19 +45,19 @@ const ProviderBookings = () => {
     },
   });
 
-  useEffect(() => {
+  const fetchBookings = useCallback(async () => {
     if (!user) return;
-    const fetch = async () => {
-      const { data } = await supabase
-        .from('bookings')
-        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt)')
-        .eq('provider_id', user.id)
-        .order('scheduled_date', { ascending: false });
-      setBookings((data as BookingWithRelations[]) || []);
-      setLoading(false);
-    };
-    fetch();
+    const { data } = await supabase
+      .from('bookings')
+      .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt)')
+      .eq('provider_id', user.id)
+      .order('scheduled_date', { ascending: false });
+    setBookings((data as BookingWithRelations[]) || []);
+    setLoading(false);
   }, [user]);
+
+  useEffect(() => { fetchBookings(); }, [fetchBookings]);
+  useRegisterRefresh(fetchBookings);
 
   // Active job (currently working)
   const activeJob = bookings.find(b => ['on_the_way', 'arrived', 'job_started'].includes(b.status));
