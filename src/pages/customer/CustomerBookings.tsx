@@ -126,6 +126,11 @@ const CustomerBookings = () => {
 
   useEffect(() => { fetchSchedules(); }, [fetchSchedules]);
 
+  const refreshAll = useCallback(async () => {
+    await Promise.all([fetchBookings(), fetchSchedules()]);
+  }, [fetchBookings, fetchSchedules]);
+  useRegisterRefresh(refreshAll);
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
