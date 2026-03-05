@@ -64,10 +64,10 @@ const CustomerHome = () => {
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
   const quickActions = [
-    { icon: CalendarPlus, label: t('book_now'), path: '/customer/book', bg: 'bg-[hsl(240,6%,90%)]', fg: 'text-foreground' },
-    { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings', bg: 'bg-[hsl(240,6%,90%)]', fg: 'text-foreground' },
-    { icon: MessageCircle, label: t('chat'), path: '/customer/chat', bg: 'bg-[hsl(240,6%,90%)]', fg: 'text-foreground' },
-    { icon: MapPinned, label: t('my_addresses'), path: '/customer/addresses', bg: 'bg-[hsl(240,6%,90%)]', fg: 'text-foreground' },
+    { icon: CalendarPlus, label: t('book_now'), path: '/customer/book' },
+    { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings' },
+    { icon: MessageCircle, label: t('chat'), path: '/customer/chat' },
+    { icon: MapPinned, label: t('my_addresses'), path: '/customer/addresses' },
   ];
 
   const formatDate = (dateStr: string) => {
