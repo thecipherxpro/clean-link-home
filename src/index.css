@@ -212,4 +212,7 @@
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
+  .pb-nav {
+    padding-bottom: calc(4rem + max(env(safe-area-inset-bottom, 0px), 8px) + 1rem);
+  }
 }
