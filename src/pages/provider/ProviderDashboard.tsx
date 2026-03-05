@@ -7,17 +7,17 @@ import DashboardGreeting from '@/components/DashboardGreeting';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import {
-  Briefcase,
-  DollarSign,
   Calendar,
   Clock,
   MapPin,
   ArrowRight,
   ChevronRight,
   Sparkles,
-  MessageSquare,
-  Wallet,
 } from 'lucide-react';
+import {
+  IconTodaysJobs, IconEarnings,
+  IconJobs, IconCalendar, IconChat, IconWallet,
+} from '@/components/icons/DashboardIcons';
 import { formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
@@ -75,10 +75,10 @@ const ProviderDashboard = () => {
   const activeBooking = upcoming.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
   const quickAccess = [
-    { label: t('jobs'), path: '/provider/jobs', icon: Briefcase },
-    { label: t('bookings'), path: '/provider/bookings', icon: Calendar },
-    { label: t('chat'), path: '/provider/chat', icon: MessageSquare },
-    { label: t('wallet'), path: '/provider/wallet', icon: Wallet },
+    { label: t('jobs'), path: '/provider/jobs', icon: IconJobs },
+    { label: t('bookings'), path: '/provider/bookings', icon: IconCalendar },
+    { label: t('chat'), path: '/provider/chat', icon: IconChat },
+    { label: t('wallet'), path: '/provider/wallet', icon: IconWallet },
   ];
 
   const formatDate = (dateStr: string) => {
@@ -98,17 +98,17 @@ const ProviderDashboard = () => {
         <div className="flex gap-3">
           <button
             onClick={() => navigate('/provider/bookings')}
-            className="flex-1 rounded-2xl border border-border bg-card p-3.5 text-center transition-all active:scale-[0.97]"
+            className="flex-1 rounded-2xl bg-muted/50 p-4 transition-all active:scale-[0.97]"
           >
-            <Briefcase className="mx-auto mb-1 h-5 w-5 text-primary" />
+            <IconTodaysJobs className="h-10 w-10 mb-2" />
             <p className="text-2xl font-bold text-foreground">{todayCount}</p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">{t('todays_jobs')}</p>
           </button>
           <button
             onClick={() => navigate('/provider/wallet')}
-            className="flex-1 rounded-2xl border border-border bg-card p-3.5 text-center transition-all active:scale-[0.97]"
+            className="flex-1 rounded-2xl bg-muted/50 p-4 transition-all active:scale-[0.97]"
           >
-            <DollarSign className="mx-auto mb-1 h-5 w-5 text-primary" />
+            <IconEarnings className="h-10 w-10 mb-2" />
             <p className="text-2xl font-bold text-foreground">€{earnings.toFixed(2)}</p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">{t('my_earnings')}</p>
           </button>
@@ -157,11 +157,9 @@ const ProviderDashboard = () => {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="flex flex-col items-start rounded-2xl bg-muted/40 p-4 pb-3.5 transition-all active:scale-[0.97]"
+                className="flex flex-col items-center rounded-2xl bg-muted/50 p-4 pb-3.5 transition-all active:scale-[0.97]"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted mb-3">
-                  <Icon className="h-6 w-6 text-foreground" strokeWidth={2} />
-                </div>
+                <Icon className="h-12 w-12 mb-3" />
                 <span className="text-[13px] font-bold text-foreground font-display tracking-tight leading-tight">
                   {item.label}
                 </span>
