@@ -82,7 +82,7 @@ const CustomerHome = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-background pb-[calc(5rem+env(safe-area-inset-bottom,0px))]">
+    <div className="min-h-screen pb-nav bg-background">
       <DashboardGreeting />
 
       <div className="px-5 pt-2 space-y-5">
