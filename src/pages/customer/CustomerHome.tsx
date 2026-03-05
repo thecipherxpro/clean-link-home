@@ -64,10 +64,10 @@ const CustomerHome = () => {
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
   const quickActions = [
-    { icon: CalendarPlus, label: t('book_now'), path: '/customer/book', color: 'bg-primary/10 text-primary' },
-    { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings', color: 'bg-chart-2/10 text-chart-2' },
-    { icon: MessageCircle, label: t('chat'), path: '/customer/chat', color: 'bg-warning/10 text-warning' },
-    { icon: MapPinned, label: t('my_addresses'), path: '/customer/addresses', color: 'bg-accent text-accent-foreground' },
+    { icon: CalendarPlus, label: t('book_now'), path: '/customer/book', bg: 'bg-[hsl(240,6%,90%)]', fg: 'text-foreground' },
+    { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings', bg: 'bg-[hsl(240,6%,90%)]', fg: 'text-foreground' },
+    { icon: MessageCircle, label: t('chat'), path: '/customer/chat', bg: 'bg-[hsl(240,6%,90%)]', fg: 'text-foreground' },
+    { icon: MapPinned, label: t('my_addresses'), path: '/customer/addresses', bg: 'bg-[hsl(240,6%,90%)]', fg: 'text-foreground' },
   ];
 
   const formatDate = (dateStr: string) => {
@@ -144,12 +144,12 @@ const CustomerHome = () => {
                 <button
                   key={item.path}
                   onClick={() => navigate(item.path)}
-                  className="flex flex-col items-start rounded-2xl bg-muted/50 p-4 pb-3.5 transition-all active:scale-[0.97]"
+                  className="flex flex-col items-start rounded-2xl bg-muted/40 p-4 pb-3.5 transition-all active:scale-[0.97]"
                 >
-                  <div className={cn('flex h-14 w-14 items-center justify-center rounded-2xl mb-3', item.color)}>
-                    <Icon className="h-7 w-7" strokeWidth={1.8} />
+                  <div className={cn('flex h-12 w-12 items-center justify-center rounded-xl mb-3', item.bg)}>
+                    <Icon className={cn('h-6 w-6', item.fg)} strokeWidth={2} />
                   </div>
-                  <span className="text-sm font-bold text-foreground font-display tracking-tight">
+                  <span className="text-[13px] font-bold text-foreground font-display tracking-tight leading-tight">
                     {item.label}
                   </span>
                 </button>
