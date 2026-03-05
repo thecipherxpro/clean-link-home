@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useRef, useCallback, useEffect, ReactNode } from 'react';
 
 type RefreshFn = () => Promise<void> | void;
 
@@ -35,17 +35,13 @@ export const RefreshProvider = ({ children }: { children: ReactNode }) => {
 };
 
 /**
- * Hook for pages to register their refresh function.
- * Call with a stable callback (wrap in useCallback).
+ * Hook for pages to register their data-refresh function.
  */
 export function useRegisterRefresh(fn: RefreshFn) {
   const ctx = useContext(RefreshContext);
-  // Register on mount, unregister on unmount
-  // Using useEffect inline to avoid extra import
-  const { useEffect } = require('react');
   useEffect(() => {
     ctx?.registerRefresh(fn);
-    return () => ctx?.unregisterRefresh();
+    return () => { ctx?.unregisterRefresh(); };
   }, [fn, ctx]);
 }
 
