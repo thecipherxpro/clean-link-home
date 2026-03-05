@@ -14,6 +14,7 @@ import {
   Calendar, Clock, MapPin, Package, FileText, Timer,
   Home, Building2, PawPrint, BedDouble, Send, CheckCircle,
   Lock, Hash, CalendarClock, Navigation, ExternalLink, Repeat,
+  Percent, CalendarRange,
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
@@ -67,7 +68,15 @@ interface JobData {
   addresses?: JobAddress | null;
   packages?: JobPackage | null;
   customer_profile?: CustomerProfile | null;
-  recurring_schedules?: { frequency: string } | null;
+  recurring_schedules?: {
+    frequency: string;
+    start_date: string;
+    end_date: string | null;
+    preferred_day: number;
+    preferred_time: string;
+    discount_percent: number;
+    status: string;
+  } | null;
 }
 
 interface JobDetailSheetProps {
@@ -275,21 +284,61 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
             )}
 
             {/* ── 4. Recurring Schedule (if applicable) ── */}
-            {isRecurring && (
-              <CardSection label={language === 'pt' ? 'Horário Recorrente' : 'Recurring Schedule'}>
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent">
-                    <Repeat className="h-5 w-5 text-accent-foreground" />
+            {isRecurring && (() => {
+              const sched = job.recurring_schedules!;
+              const dayNames = language === 'pt'
+                ? ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+                : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+              const prefDay = dayNames[sched.preferred_day] || '';
+              const startFormatted = (() => { try { return format(parseISO(sched.start_date), 'MMM d, yyyy', { locale: language === 'pt' ? pt : undefined }); } catch { return sched.start_date; } })();
+              const endFormatted = sched.end_date ? (() => { try { return format(parseISO(sched.end_date), 'MMM d, yyyy', { locale: language === 'pt' ? pt : undefined }); } catch { return sched.end_date; } })() : (language === 'pt' ? 'Sem fim definido' : 'No end date');
+
+              return (
+                <CardSection label={language === 'pt' ? 'Horário Recorrente' : 'Recurring Schedule'}>
+                  <div className="space-y-4">
+                    {/* Frequency badge hero */}
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent">
+                        <Repeat className="h-5 w-5 text-accent-foreground" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-foreground">{frequencyLabel}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {language === 'pt' ? 'Este trabalho faz parte de um horário recorrente' : 'This job is part of a recurring schedule'}
+                        </p>
+                      </div>
+                      {sched.discount_percent > 0 && (
+                        <Badge className="bg-primary/10 text-primary border-0 text-[11px] font-bold rounded-full px-2.5 py-1 gap-1">
+                          <Percent className="h-3 w-3" />
+                          {sched.discount_percent}% {language === 'pt' ? 'desc.' : 'off'}
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Schedule details grid */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <DetailChip icon={Calendar} label={`${language === 'pt' ? 'Dia' : 'Day'}: ${prefDay}`} />
+                      <DetailChip icon={Clock} label={formatTime12h(sched.preferred_time)} />
+                    </div>
+
+                    {/* Date range */}
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
+                        <CalendarRange className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="min-w-0 pt-1">
+                        <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                          {language === 'pt' ? 'Período' : 'Period'}
+                        </p>
+                        <p className="text-sm font-medium text-foreground mt-0.5">
+                          {startFormatted} → {endFormatted}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">{frequencyLabel}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {language === 'pt' ? 'Este trabalho faz parte de um horário recorrente' : 'This job is part of a recurring schedule'}
-                    </p>
-                  </div>
-                </div>
-              </CardSection>
-            )}
+                </CardSection>
+              );
+            })()}
 
             {/* ── 5. Schedule & Extras Card Section ── */}
             <CardSection label={language === 'pt' ? 'Detalhes da Reserva' : 'Booking Details'}>

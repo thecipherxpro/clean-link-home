@@ -48,7 +48,15 @@ interface JobWithDetails extends Booking {
   } | null;
   packages?: { name_en: string; name_pt: string; base_time_minutes: number } | null;
   customer_profile?: CustomerProfile | null;
-  recurring_schedules?: { frequency: string } | null;
+  recurring_schedules?: {
+    frequency: string;
+    start_date: string;
+    end_date: string | null;
+    preferred_day: number;
+    preferred_time: string;
+    discount_percent: number;
+    status: string;
+  } | null;
 }
 
 interface MyApplication {
@@ -88,7 +96,7 @@ const ProviderJobs = () => {
     const [jobsRes, appsRes] = await Promise.all([
       supabase
         .from('bookings')
-        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes), recurring_schedules(frequency)')
+        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes), recurring_schedules(frequency, start_date, end_date, preferred_day, preferred_time, discount_percent, status)')
         .eq('status', 'posted')
         .order('created_at', { ascending: false }),
       supabase
@@ -107,7 +115,7 @@ const ProviderJobs = () => {
       const bookingIds = apps.map(a => a.booking_id);
       const { data: bookingData } = await supabase
         .from('bookings')
-        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes), recurring_schedules(frequency)')
+        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes), recurring_schedules(frequency, start_date, end_date, preferred_day, preferred_time, discount_percent, status)')
         .in('id', bookingIds);
 
       const bookingsMap = new Map((bookingData || []).map(b => [b.id, b]));
