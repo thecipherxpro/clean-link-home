@@ -45,6 +45,11 @@ const BottomNav = () => {
 
   const items = role === 'admin' ? adminItems : role === 'provider' ? providerItems : customerItems;
 
+  const handleNav = (path: string) => {
+    if (navigator.vibrate) navigator.vibrate(8);
+    navigate(path);
+  };
+
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg safe-bottom">
       <div className="pointer-events-none absolute bottom-full left-0 right-0 h-8 bg-gradient-to-t from-background to-transparent" />
@@ -55,7 +60,7 @@ const BottomNav = () => {
           return (
             <button
               key={item.path}
-              onClick={() => navigate(item.path)}
+              onClick={() => handleNav(item.path)}
               className={cn(
                 'flex flex-col items-center gap-0.5 py-1.5 text-[10px] font-bold transition-colors duration-200 min-w-[56px] relative',
                 isActive ? 'text-foreground' : 'text-muted-foreground/50'
