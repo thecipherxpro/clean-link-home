@@ -87,7 +87,7 @@ export function usePullToRefresh({
       // Haptic feedback when threshold is reached
       if (progress >= 1 && !hapticFired.current) {
         hapticFired.current = true;
-        vibrate(15);
+        if (navigator.vibrate) navigator.vibrate(15);
       } else if (progress < 1) {
         hapticFired.current = false;
       }
