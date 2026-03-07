@@ -249,6 +249,10 @@ export const translations = {
     manage_locations: 'Manage locations',
     active_booking: 'Active Booking',
     recent_bookings: 'Recent Bookings',
+    good_morning: 'Good Morning',
+    good_afternoon: 'Good Afternoon',
+    good_evening: 'Good Evening',
+    notifications: 'Notifications',
   },
   pt: {
     // Common
@@ -500,6 +504,10 @@ export const translations = {
     manage_locations: 'Gerir localizações',
     active_booking: 'Reserva Ativa',
     recent_bookings: 'Reservas Recentes',
+    good_morning: 'Bom Dia',
+    good_afternoon: 'Boa Tarde',
+    good_evening: 'Boa Noite',
+    notifications: 'Notificações',
   },
 } as const;
 
