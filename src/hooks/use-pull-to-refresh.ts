@@ -59,6 +59,12 @@ export function usePullToRefresh({
     [disabled, isAtTop]
   );
 
+  const hapticFired = useRef(false);
+
+  const vibrate = useCallback((pattern: number | number[] = 10) => {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  }, []);
+
   const handleTouchMove = useCallback(
     (e: TouchEvent) => {
       if (!pulling.current || refreshing.current || disabled) return;
@@ -68,6 +74,7 @@ export function usePullToRefresh({
 
       if (dy < 0) {
         pulling.current = false;
+        hapticFired.current = false;
         setState((s) => ({ ...s, pulling: false, pullDistance: 0, progress: 0 }));
         return;
       }
@@ -81,9 +88,17 @@ export function usePullToRefresh({
       const distance = Math.min(dy * 0.5, maxPull);
       const progress = Math.min(distance / threshold, 1);
 
+      // Haptic feedback when threshold is reached
+      if (progress >= 1 && !hapticFired.current) {
+        hapticFired.current = true;
+        vibrate(15);
+      } else if (progress < 1) {
+        hapticFired.current = false;
+      }
+
       setState((s) => ({ ...s, pulling: true, pullDistance: distance, progress }));
     },
-    [disabled, threshold, maxPull, isAtTop]
+    [disabled, threshold, maxPull, isAtTop, vibrate]
   );
 
   const handleTouchEnd = useCallback(async () => {
