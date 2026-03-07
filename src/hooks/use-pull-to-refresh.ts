@@ -94,7 +94,7 @@ export function usePullToRefresh({
 
       setState((s) => ({ ...s, pulling: true, pullDistance: distance, progress }));
     },
-    [disabled, threshold, maxPull, isAtTop, vibrate]
+    [disabled, threshold, maxPull, isAtTop]
   );
 
   const handleTouchEnd = useCallback(async () => {
