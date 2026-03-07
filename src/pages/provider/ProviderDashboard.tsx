@@ -4,7 +4,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useRegisterRefresh } from '@/contexts/RefreshContext';
-import DashboardGreeting from '@/components/DashboardGreeting';
+import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -91,8 +91,8 @@ const ProviderDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen pb-nav bg-background px-0">
-      <DashboardGreeting />
+    <div className="min-h-[100dvh] pb-nav bg-background">
+      <PortalHeader title={t('dashboard')} />
 
       {/* Stats + Active Banner */}
       <div className="px-5 pt-4 space-y-4">

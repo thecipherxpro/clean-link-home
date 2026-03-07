@@ -4,7 +4,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useRegisterRefresh } from '@/contexts/RefreshContext';
-import DashboardGreeting from '@/components/DashboardGreeting';
+import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -83,8 +83,8 @@ const CustomerHome = () => {
   };
 
   return (
-    <div className="min-h-screen pb-nav bg-background">
-      <DashboardGreeting />
+    <div className="min-h-[100dvh] pb-nav bg-background">
+      <PortalHeader title={t('home')} />
 
       <div className="px-5 pt-2 space-y-5">
 
