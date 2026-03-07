@@ -43,7 +43,7 @@ const DashboardGreeting = () => {
 
   return (
     <>
-      <div className="sticky top-0 z-50 safe-top bg-background px-5 py-[12px]">
+      <div className="sticky top-0 z-50 safe-top bg-background px-5 py-[18px]">
         <div className="flex items-center justify-between">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted-foreground">{t('welcome' as any)},</p>
