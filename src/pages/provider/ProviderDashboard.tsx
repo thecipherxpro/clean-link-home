@@ -91,8 +91,8 @@ const ProviderDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen pb-nav bg-background px-0">
-      <DashboardGreeting />
+    <div className="min-h-[100dvh] pb-nav bg-background">
+      <PortalHeader title={t('dashboard')} />
 
       {/* Stats + Active Banner */}
       <div className="px-5 pt-4 space-y-4">

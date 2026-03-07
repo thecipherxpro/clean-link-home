@@ -83,8 +83,8 @@ const CustomerHome = () => {
   };
 
   return (
-    <div className="min-h-screen pb-nav bg-background">
-      <DashboardGreeting />
+    <div className="min-h-[100dvh] pb-nav bg-background">
+      <PortalHeader title={t('home')} />
 
       <div className="px-5 pt-2 space-y-5">
 
