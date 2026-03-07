@@ -61,10 +61,6 @@ export function usePullToRefresh({
 
   const hapticFired = useRef(false);
 
-  const vibrate = useCallback((pattern: number | number[] = 10) => {
-    if (navigator.vibrate) navigator.vibrate(pattern);
-  }, []);
-
   const handleTouchMove = useCallback(
     (e: TouchEvent) => {
       if (!pulling.current || refreshing.current || disabled) return;
