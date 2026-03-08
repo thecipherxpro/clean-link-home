@@ -52,7 +52,7 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
   ];
 
   const haptic = () => { if (navigator.vibrate) navigator.vibrate(8); };
-  const fullName = `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim().toUpperCase();
+  const firstName = (profile?.first_name || '').toUpperCase();
   const greeting = getGreeting(t);
 
   // Home pages get the full greeting-style header
@@ -76,7 +76,7 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
             <div className="min-w-0 flex-1">
               <p className="text-sm text-muted-foreground font-medium">{greeting}</p>
               <h1 className="truncate text-[17px] font-extrabold tracking-tight text-foreground leading-tight">
-                {fullName}
+                {firstName}
               </h1>
             </div>
             <div className="flex items-center gap-1">
