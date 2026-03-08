@@ -51,7 +51,7 @@ const BottomNav = () => {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border/40 safe-bottom">
-      <div className="mx-auto flex max-w-md items-center justify-around px-1 py-1">
+      <div className="mx-auto flex max-w-md items-center justify-around px-1 pt-1.5 pb-1">
         {items.map((item) => {
           const isActive = location.pathname === item.path;
           const Icon = item.icon;
@@ -60,14 +60,20 @@ const BottomNav = () => {
               key={item.path}
               onClick={() => handleNav(item.path)}
               className={cn(
-                'flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] py-1 text-[10px] font-medium transition-colors duration-150',
+                'flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] py-0.5 text-[11px] font-medium transition-colors duration-150',
                 isActive ? 'text-primary' : 'text-muted-foreground/60'
               )}
             >
-              <Icon
-                className="h-[22px] w-[22px]"
-                strokeWidth={isActive ? 2.2 : 1.6}
-              />
+              {/* Material You pill indicator behind icon */}
+              <span className={cn(
+                'flex items-center justify-center rounded-full px-5 py-[5px] transition-all duration-200',
+                isActive ? 'bg-primary/12' : 'bg-transparent'
+              )}>
+                <Icon
+                  className="h-[22px] w-[22px]"
+                  strokeWidth={isActive ? 2.2 : 1.6}
+                />
+              </span>
               <span className="leading-tight">{item.label}</span>
             </button>
           );
