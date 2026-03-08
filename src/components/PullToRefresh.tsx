@@ -49,7 +49,7 @@ const PullToRefresh = ({ onRefresh, children, className, disabled }: PullToRefre
               className={cn(
                 'flex h-10 w-10 items-center justify-center rounded-full shadow-md',
                 isSuccess
-                  ? 'bg-emerald-500 text-white'
+                  ? 'bg-green-600 text-white'
                   : isRefreshing || isReady
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-card text-muted-foreground border border-border'
