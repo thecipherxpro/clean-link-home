@@ -55,7 +55,6 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
   const firstName = (profile?.first_name || '').toUpperCase();
   const greeting = getGreeting(t);
 
-  // Home pages get the full greeting-style header
   if (isHome) {
     return (
       <>
@@ -63,31 +62,31 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
           <div className="flex items-center gap-3 px-5 pt-6 pb-4">
             <button
               onClick={() => { haptic(); setSheetOpen(true); }}
-              className="shrink-0 rounded-full ring-[2.5px] ring-muted transition-all active:scale-95"
+              className="shrink-0 rounded-full ring-[1.5px] ring-border transition-all active:scale-95"
             >
               <UserAvatar
                 firstName={profile?.first_name}
                 lastName={profile?.last_name}
                 avatarUrl={profile?.avatar_url}
                 size="lg"
-                className="h-[52px] w-[52px] text-base"
+                className="h-[48px] w-[48px] text-base"
               />
             </button>
             <div className="min-w-0 flex-1">
               <p className="text-sm text-muted-foreground font-medium">{greeting}</p>
-              <h1 className="truncate text-[17px] font-extrabold tracking-tight text-foreground leading-tight">
+              <h1 className="truncate text-[17px] font-bold tracking-tight text-foreground leading-tight">
                 {firstName}
               </h1>
             </div>
-            <div className="flex items-center gap-1">
-              <button className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent active:scale-95" aria-label={t('search')}>
-                <Search className="h-[22px] w-[22px] text-foreground" strokeWidth={2.2} />
+            <div className="flex items-center gap-0.5">
+              <button className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95" aria-label={t('search')}>
+                <Search className="h-[21px] w-[21px] text-foreground" strokeWidth={1.8} />
               </button>
-              <button className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent active:scale-95" aria-label={t('notifications')}>
-                <Bell className="h-[22px] w-[22px] text-foreground" strokeWidth={2.2} />
+              <button className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95" aria-label={t('notifications')}>
+                <Bell className="h-[21px] w-[21px] text-foreground" strokeWidth={1.8} />
               </button>
-              <button onClick={() => { haptic(); setSheetOpen(true); }} className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent active:scale-95" aria-label={t('settings')}>
-                <Menu className="h-[22px] w-[22px] text-foreground" strokeWidth={2.2} />
+              <button onClick={() => { haptic(); setSheetOpen(true); }} className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95" aria-label={t('settings')}>
+                <Menu className="h-[21px] w-[21px] text-foreground" strokeWidth={1.8} />
               </button>
             </div>
           </div>
@@ -102,31 +101,30 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
     );
   }
 
-  // Sub-pages get compact header with back + title + action icons
   return (
     <>
-      <header className="sticky top-0 z-40 bg-card border-b border-border">
+      <header className="sticky top-0 z-40 bg-card border-b border-border/30">
         <div className="flex items-center justify-between px-5 py-3">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             {showBack && (
               <button
                 onClick={handleBack}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary transition-colors active:scale-95"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95"
               >
-                <ArrowLeft className="text-primary-foreground w-[18px] h-[18px]" />
+                <ArrowLeft className="text-primary w-[20px] h-[20px]" strokeWidth={2} />
               </button>
             )}
-            <h1 className="truncate text-lg font-bold text-foreground">{title}</h1>
+            <h1 className="truncate text-[17px] font-semibold text-foreground">{title}</h1>
           </div>
-          <div className="flex items-center gap-1">
-            <button className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent active:scale-95" aria-label={t('notifications')}>
-              <Bell className="h-5 w-5 text-foreground" strokeWidth={2.2} />
+          <div className="flex items-center gap-0.5">
+            <button className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95" aria-label={t('notifications')}>
+              <Bell className="h-5 w-5 text-foreground" strokeWidth={1.8} />
             </button>
             <button
               onClick={() => { haptic(); setSheetOpen(true); }}
-              className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent active:scale-95"
+              className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95"
             >
-              <Menu className="h-5 w-5 text-foreground" strokeWidth={2.2} />
+              <Menu className="h-5 w-5 text-foreground" strokeWidth={1.8} />
             </button>
           </div>
         </div>
@@ -141,7 +139,7 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
   );
 };
 
-/* Shared profile sheet to avoid duplication */
+/* Shared profile sheet */
 interface ProfileSheetProps {
   sheetOpen: boolean;
   setSheetOpen: (v: boolean) => void;

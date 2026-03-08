@@ -2,7 +2,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Home, CalendarPlus, CalendarDays, User,
   LayoutDashboard, Briefcase, Wallet, Users, Tags, BarChart3,
@@ -51,9 +50,8 @@ const BottomNav = () => {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card safe-bottom">
-      
-      <div className="mx-auto flex max-w-md items-center justify-around px-1 py-1.5">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border/40 safe-bottom">
+      <div className="mx-auto flex max-w-md items-center justify-around px-1 py-1">
         {items.map((item) => {
           const isActive = location.pathname === item.path;
           const Icon = item.icon;
@@ -62,28 +60,14 @@ const BottomNav = () => {
               key={item.path}
               onClick={() => handleNav(item.path)}
               className={cn(
-                'flex flex-col items-center gap-0.5 py-1.5 text-[10px] font-bold transition-colors duration-200 min-w-[56px] relative',
-                isActive ? 'text-foreground' : 'text-muted-foreground/50'
+                'flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] py-1 text-[10px] font-medium transition-colors duration-150',
+                isActive ? 'text-primary' : 'text-muted-foreground/60'
               )}
             >
-              <div className="relative flex items-center justify-center h-8 w-14">
-                <AnimatePresence>
-                  {isActive && (
-                    <motion.div
-                      layoutId="nav-pill"
-                      className="absolute inset-0 rounded-full bg-primary/10"
-                      initial={{ scale: 0.8, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.8, opacity: 0 }}
-                      transition={{ type: 'spring', stiffness: 500, damping: 30, mass: 0.8 }}
-                    />
-                  )}
-                </AnimatePresence>
-                <Icon
-                  className="h-[22px] w-[22px] relative z-10"
-                  strokeWidth={isActive ? 2.5 : 1.7}
-                />
-              </div>
+              <Icon
+                className="h-[22px] w-[22px]"
+                strokeWidth={isActive ? 2.2 : 1.6}
+              />
               <span className="leading-tight">{item.label}</span>
             </button>
           );
