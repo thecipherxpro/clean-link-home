@@ -1,28 +1,30 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 
+type PullPhase = 'idle' | 'pulling' | 'ready' | 'refreshing' | 'success';
+
 interface UsePullToRefreshOptions {
   onRefresh: () => Promise<void> | void;
   threshold?: number;
   maxPull?: number;
   disabled?: boolean;
+  successDuration?: number;
 }
 
 interface PullToRefreshState {
-  pulling: boolean;
-  refreshing: boolean;
+  phase: PullPhase;
   pullDistance: number;
   progress: number; // 0-1
 }
 
 export function usePullToRefresh({
   onRefresh,
-  threshold = 80,
-  maxPull = 130,
+  threshold = 72,
+  maxPull = 120,
   disabled = false,
+  successDuration = 800,
 }: UsePullToRefreshOptions) {
   const [state, setState] = useState<PullToRefreshState>({
-    pulling: false,
-    refreshing: false,
+    phase: 'idle',
     pullDistance: 0,
     progress: 0,
   });
@@ -30,12 +32,12 @@ export function usePullToRefresh({
   const startY = useRef(0);
   const currentY = useRef(0);
   const pulling = useRef(false);
-  const refreshing = useRef(false);
+  const busy = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const hapticFired = useRef(false);
 
   const isAtTop = useCallback(() => {
     if (!containerRef.current) return window.scrollY <= 0;
-    // Walk up to find scroll parent
     let el: HTMLElement | null = containerRef.current;
     while (el) {
       if (el.scrollTop > 0) return false;
@@ -46,24 +48,21 @@ export function usePullToRefresh({
 
   const handleTouchStart = useCallback(
     (e: TouchEvent) => {
-      if (disabled || refreshing.current) return;
+      if (disabled || busy.current) return;
       if (!isAtTop()) return;
-
-      // Don't interfere with interactive elements
       const target = e.target as HTMLElement;
       if (target.closest('input, textarea, select, [data-no-pull]')) return;
 
       startY.current = e.touches[0].clientY;
       pulling.current = true;
+      hapticFired.current = false;
     },
     [disabled, isAtTop]
   );
 
-  const hapticFired = useRef(false);
-
   const handleTouchMove = useCallback(
     (e: TouchEvent) => {
-      if (!pulling.current || refreshing.current || disabled) return;
+      if (!pulling.current || busy.current || disabled) return;
 
       currentY.current = e.touches[0].clientY;
       const dy = currentY.current - startY.current;
@@ -71,7 +70,7 @@ export function usePullToRefresh({
       if (dy < 0) {
         pulling.current = false;
         hapticFired.current = false;
-        setState((s) => ({ ...s, pulling: false, pullDistance: 0, progress: 0 }));
+        setState({ phase: 'idle', pullDistance: 0, progress: 0 });
         return;
       }
 
@@ -80,19 +79,24 @@ export function usePullToRefresh({
         return;
       }
 
-      // Rubber-band effect: diminishing returns
-      const distance = Math.min(dy * 0.5, maxPull);
-      const progress = Math.min(distance / threshold, 1);
+      // Rubber-band: diminishing returns past threshold
+      const raw = dy * 0.45;
+      const distance = raw <= threshold
+        ? raw
+        : threshold + (raw - threshold) * 0.3;
+      const clamped = Math.min(distance, maxPull);
+      const progress = Math.min(clamped / threshold, 1);
 
-      // Haptic feedback when threshold is reached
+      // Haptic at threshold
       if (progress >= 1 && !hapticFired.current) {
         hapticFired.current = true;
-        if (navigator.vibrate) navigator.vibrate(15);
+        if (navigator.vibrate) navigator.vibrate(12);
       } else if (progress < 1) {
         hapticFired.current = false;
       }
 
-      setState((s) => ({ ...s, pulling: true, pullDistance: distance, progress }));
+      const phase: PullPhase = progress >= 1 ? 'ready' : 'pulling';
+      setState({ phase, pullDistance: clamped, progress });
     },
     [disabled, threshold, maxPull, isAtTop]
   );
@@ -101,23 +105,28 @@ export function usePullToRefresh({
     if (!pulling.current || disabled) return;
     pulling.current = false;
 
-    const distance = currentY.current - startY.current;
-    const effectiveDistance = distance * 0.5;
+    const dy = currentY.current - startY.current;
+    const effectiveDistance = dy * 0.45;
 
-    if (effectiveDistance >= threshold && !refreshing.current) {
-      refreshing.current = true;
-      setState((s) => ({ ...s, pulling: false, refreshing: true, pullDistance: threshold * 0.6, progress: 1 }));
+    if (effectiveDistance >= threshold && !busy.current) {
+      busy.current = true;
+      setState({ phase: 'refreshing', pullDistance: threshold * 0.55, progress: 1 });
 
       try {
         await onRefresh();
       } finally {
-        refreshing.current = false;
-        setState({ pulling: false, refreshing: false, pullDistance: 0, progress: 0 });
+        // Show success briefly
+        setState({ phase: 'success', pullDistance: threshold * 0.55, progress: 1 });
+        if (navigator.vibrate) navigator.vibrate([8, 50, 8]);
+
+        await new Promise((r) => setTimeout(r, successDuration));
+        busy.current = false;
+        setState({ phase: 'idle', pullDistance: 0, progress: 0 });
       }
     } else {
-      setState({ pulling: false, refreshing: false, pullDistance: 0, progress: 0 });
+      setState({ phase: 'idle', pullDistance: 0, progress: 0 });
     }
-  }, [disabled, threshold, onRefresh]);
+  }, [disabled, threshold, onRefresh, successDuration]);
 
   useEffect(() => {
     const el = containerRef.current || document;
