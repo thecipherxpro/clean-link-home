@@ -463,6 +463,48 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
             </div>
           </SectionBlock>
 
+          {/* Recurring Schedule */}
+          {schedule && (
+            <SectionBlock label={language === 'pt' ? 'Agendamento recorrente' : 'Recurring Schedule'}>
+              <div className="rounded-xl border border-border bg-card p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                    <Repeat className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground capitalize">
+                      {language === 'pt'
+                        ? schedule.frequency === 'weekly' ? 'Semanal' : schedule.frequency === 'biweekly' ? 'Quinzenal' : 'Mensal'
+                        : schedule.frequency}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][schedule.preferred_day]} · {formatTime12h(schedule.preferred_time)}
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">{language === 'pt' ? 'Período' : 'Period'}</span>
+                    <span className="font-medium text-foreground">
+                      {format(parseISO(schedule.start_date), 'MMM d, yyyy')}
+                      {schedule.end_date ? ` → ${format(parseISO(schedule.end_date), 'MMM d, yyyy')}` : ` → ${language === 'pt' ? 'Sem fim' : 'Ongoing'}`}
+                    </span>
+                  </div>
+                  {schedule.discount_percent > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">{language === 'pt' ? 'Desconto' : 'Discount'}</span>
+                      <span className="font-medium text-emerald-600 dark:text-emerald-400">-{schedule.discount_percent}%</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">{language === 'pt' ? 'Estado' : 'Status'}</span>
+                    <Badge variant="outline" className="rounded-full text-xs capitalize">{schedule.status}</Badge>
+                  </div>
+                </div>
+              </div>
+            </SectionBlock>
+          )}
+
           {/* Applicants section for customer */}
           {showApplicants && (
             <SectionBlock label={language === 'pt' ? 'Candidatos' : 'Applicants'}>
