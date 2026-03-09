@@ -112,6 +112,15 @@ const BookingDetail = () => {
             .single();
           setOtherPerson(profile);
         }
+        // Fetch recurring schedule if linked
+        if (data.schedule_id) {
+          const { data: scheduleData } = await supabase
+            .from('recurring_schedules')
+            .select('id, frequency, preferred_day, preferred_time, start_date, end_date, status, discount_percent, total_price_per_visit')
+            .eq('id', data.schedule_id)
+            .single();
+          setSchedule(scheduleData);
+        }
       }
       setLoading(false);
     };
