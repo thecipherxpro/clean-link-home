@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   ArrowLeft, Calendar, Clock, MapPin, Package, FileText, Hash, Timer,
   Home, Building2, BedDouble, PawPrint, Navigation, Star, Receipt,
-  Phone, MessageSquare, ChevronRight, CircleDot, Square, Circle,
+  Phone, MessageSquare, ChevronRight, CircleDot, Square, Circle, Repeat,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
