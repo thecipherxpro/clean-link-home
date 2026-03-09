@@ -151,10 +151,10 @@ const CustomerBook = () => {
       status: 'posted',
     }).select('id').single();
 
-    // If recurring, create schedule
+    // If recurring, create schedule and link it to the booking
     if (!error && bookingData && frequency !== 'once') {
       const scheduleFreq = FREQ_TO_SCHEDULE[frequency] as 'weekly' | 'biweekly' | 'monthly';
-      await supabase.from('recurring_schedules').insert({
+      const { data: scheduleData } = await supabase.from('recurring_schedules').insert({
         customer_id: user.id,
         address_id: selectedAddress.id,
         package_id: selectedPackage.id,
@@ -167,7 +167,12 @@ const CustomerBook = () => {
         discount_percent: discount,
         extras: extrasPayload,
         notes: notes.trim() || null,
-      });
+      }).select('id').single();
+
+      // Link the schedule to the booking
+      if (scheduleData) {
+        await supabase.from('bookings').update({ schedule_id: scheduleData.id }).eq('id', bookingData.id);
+      }
     }
 
     setPosting(false);
