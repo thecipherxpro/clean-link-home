@@ -12,8 +12,10 @@ import {
 } from 'lucide-react';
 import {
   IconTodaysJobs, IconEarnings,
-  IconJobs, IconCalendar, IconChat, IconWallet,
 } from '@/components/icons/DashboardIcons';
+import {
+  PurpleJobs, PurpleProviderBookings, PurpleProviderChat, PurpleWallet,
+} from '@/components/icons/ProviderQuickIcons';
 import { formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
