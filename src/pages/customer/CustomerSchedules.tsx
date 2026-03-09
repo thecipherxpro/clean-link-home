@@ -55,12 +55,18 @@ const CustomerSchedules = () => {
   const togglePause = async (id: string, current: string) => {
     const newStatus = current === 'active' ? 'paused' : 'active';
     await supabase.from('recurring_schedules').update({ status: newStatus }).eq('id', id);
+    // Also update all future posted bookings linked to this schedule
+    if (newStatus === 'paused') {
+      await supabase.from('bookings').update({ status: 'cancelled' }).eq('schedule_id', id).eq('status', 'posted');
+    }
     setSchedules(prev => prev.map(s => s.id === id ? { ...s, status: newStatus } : s));
     toast.success(pt ? 'Agenda atualizada' : 'Schedule updated');
   };
 
   const handleCancel = async () => {
     await supabase.from('recurring_schedules').update({ status: 'cancelled' }).eq('id', cancelSheet.id);
+    // Cancel all future posted bookings linked to this schedule
+    await supabase.from('bookings').update({ status: 'cancelled' }).eq('schedule_id', cancelSheet.id).eq('status', 'posted');
     setSchedules(prev => prev.map(s => s.id === cancelSheet.id ? { ...s, status: 'cancelled' } : s));
     toast.success(pt ? 'Agenda cancelada' : 'Schedule cancelled');
   };

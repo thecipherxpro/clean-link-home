@@ -1,6 +1,6 @@
 import { useLanguage } from '@/i18n/LanguageContext';
 import { cn, formatTime12h } from '@/lib/utils';
-import { MapPin, Package, Sparkles, Clock, CalendarIcon, Repeat, Tag, FileText } from 'lucide-react';
+import { MapPin, Package, Sparkles, Clock, CalendarIcon, Repeat, Tag, FileText, Layers } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
@@ -22,6 +22,8 @@ interface Props {
   frequency: Frequency;
   totalPrice: number;
   totalTime: number;
+  numCleanings: number;
+  endDate?: Date;
 }
 
 const formatDuration = (mins: number) => {
@@ -37,13 +39,15 @@ const FREQ_LABELS: Record<Frequency, { en: string; pt: string }> = {
   monthly: { en: 'Monthly', pt: 'Mensal' },
 };
 
-const BookingStepReview = ({ address, pkg, extras, selectedExtras, date, time, notes, frequency, totalPrice, totalTime }: Props) => {
+const BookingStepReview = ({ address, pkg, extras, selectedExtras, date, time, notes, frequency, totalPrice, totalTime, numCleanings, endDate }: Props) => {
   const { t, language } = useLanguage();
   const pt = language === 'pt';
   const pkgName = pt ? pkg.name_pt : pkg.name_en;
   const discount = DISCOUNT_MAP[frequency];
   const discountedPrice = discount > 0 ? totalPrice * (1 - discount / 100) : totalPrice;
   const chosenExtras = extras.filter(e => selectedExtras.includes(e.id));
+  const isRecurring = frequency !== 'once' && numCleanings > 1;
+  const seriesTotalPrice = discountedPrice * numCleanings;
 
   const rows: { icon: React.ElementType; label: string; value: React.ReactNode }[] = [
     {
@@ -87,15 +91,22 @@ const BookingStepReview = ({ address, pkg, extras, selectedExtras, date, time, n
 
   rows.push({
     icon: CalendarIcon,
-    label: t('date_time'),
-    value: (
+    label: isRecurring ? (pt ? 'Período' : 'Period') : t('date_time'),
+    value: isRecurring ? (
+      <div>
+        <p className="font-semibold text-foreground">
+          {format(date, 'MMM d')} → {endDate ? format(endDate, 'MMM d, yyyy') : ''}
+        </p>
+        <p className="text-sm text-muted-foreground">{formatTime12h(time)}</p>
+      </div>
+    ) : (
       <p className="font-semibold text-foreground">
         {format(date, 'EEE, MMM d')} · {formatTime12h(time)}
       </p>
     ),
   });
 
-  if (frequency !== 'once') {
+  if (isRecurring) {
     rows.push({
       icon: Repeat,
       label: pt ? 'Frequência' : 'Frequency',
@@ -109,6 +120,16 @@ const BookingStepReview = ({ address, pkg, extras, selectedExtras, date, time, n
             </span>
           )}
         </div>
+      ),
+    });
+
+    rows.push({
+      icon: Layers,
+      label: pt ? 'Total de Limpezas' : 'Total Cleanings',
+      value: (
+        <p className="font-semibold text-foreground">
+          {numCleanings} {pt ? 'limpezas agendadas' : 'cleanings scheduled'}
+        </p>
       ),
     });
   }
@@ -166,19 +187,31 @@ const BookingStepReview = ({ address, pkg, extras, selectedExtras, date, time, n
             <p className="text-xs text-primary-foreground/70 uppercase tracking-wider">{t('total_time')}</p>
             <p className="text-sm font-bold text-primary-foreground flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" />
-              {formatDuration(totalTime)}
+              {formatDuration(totalTime)}{isRecurring ? ` × ${numCleanings}` : ''}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-primary-foreground/70 uppercase tracking-wider">
-              {frequency !== 'once' ? (pt ? 'Por visita' : 'Per visit') : t('total_price')}
-            </p>
-            <div className="flex items-center gap-2">
-              {discount > 0 && (
-                <span className="text-sm text-primary-foreground/50 line-through">€{totalPrice.toFixed(2)}</span>
-              )}
-              <span className="text-2xl font-bold text-primary-foreground">€{discountedPrice.toFixed(2)}</span>
-            </div>
+            {isRecurring ? (
+              <>
+                <p className="text-xs text-primary-foreground/70 uppercase tracking-wider">
+                  {pt ? 'Por visita' : 'Per visit'}
+                </p>
+                <div className="flex items-center gap-2">
+                  {discount > 0 && (
+                    <span className="text-sm text-primary-foreground/50 line-through">€{totalPrice.toFixed(2)}</span>
+                  )}
+                  <span className="text-lg font-bold text-primary-foreground">€{discountedPrice.toFixed(2)}</span>
+                </div>
+                <p className="text-xs text-primary-foreground/70 mt-0.5">
+                  {pt ? 'Série total' : 'Series total'}: <span className="font-bold text-primary-foreground">€{seriesTotalPrice.toFixed(2)}</span>
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-primary-foreground/70 uppercase tracking-wider">{t('total_price')}</p>
+                <span className="text-2xl font-bold text-primary-foreground">€{discountedPrice.toFixed(2)}</span>
+              </>
+            )}
           </div>
         </div>
       </motion.div>
