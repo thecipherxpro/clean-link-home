@@ -9,7 +9,7 @@ import { RefreshProvider } from "@/contexts/RefreshContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import UpdatePrompt from "@/components/UpdatePrompt";
 import PullToRefresh from "@/components/PullToRefresh";
-import SplashScreen from "@/components/SplashScreen";
+
 
 import Home from "./pages/Home";
 import Index from "./pages/Index";
@@ -64,7 +64,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <UpdatePrompt />
-        <SplashScreen />
+        
         <BrowserRouter>
           <AuthProvider>
             <RefreshProvider>
