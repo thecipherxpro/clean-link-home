@@ -35,6 +35,7 @@ interface BookingFull {
   provider_id: string | null;
   completion_photo_url: string | null;
   job_started_at: string | null;
+  schedule_id: string | null;
   addresses: {
     label: string;
     street: string;
@@ -58,6 +59,18 @@ interface BookingFull {
     base_price: number;
     base_time_minutes: number;
   } | null;
+}
+
+interface RecurringScheduleData {
+  id: string;
+  frequency: string;
+  preferred_day: number;
+  preferred_time: string;
+  start_date: string;
+  end_date: string | null;
+  status: string;
+  discount_percent: number;
+  total_price_per_visit: number;
 }
 
 interface PersonProfile {
