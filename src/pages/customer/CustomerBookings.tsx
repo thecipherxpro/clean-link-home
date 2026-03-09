@@ -326,6 +326,102 @@ const CustomerBookings = () => {
   }, {});
   const sortedDates = Object.keys(grouped).sort((a, b) => tab === 'upcoming' ? a.localeCompare(b) : b.localeCompare(a));
 
+  const renderApplicantsList = (bookingId: string) => {
+    const apps = applicants[bookingId] || [];
+    if (loadingApplicants === bookingId) {
+      return (
+        <div className="space-y-3">
+          {[1, 2].map(i => (
+            <div key={i} className="flex items-center gap-3">
+              <Skeleton className="h-10 w-10 rounded-full" />
+              <div className="space-y-1.5 flex-1">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-3 w-20" />
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+    if (apps.length === 0) {
+      return (
+        <div className="py-4 text-center">
+          <Users className="h-7 w-7 text-muted-foreground/30 mx-auto mb-1.5" />
+          <p className="text-xs text-muted-foreground">{pt ? 'Nenhuma candidatura ainda' : 'No applications yet'}</p>
+        </div>
+      );
+    }
+    return (
+      <div className="space-y-2">
+        {apps.map(app => {
+          const profile = app.profile;
+          const initials = profile ? `${profile.first_name?.[0] || ''}${profile.last_name?.[0] || ''}`.toUpperCase() : '??';
+          const statusBadge = applicantStatusBadge(app.status);
+          const isPending = app.status === 'pending';
+          const isLoading = actionLoading === app.id;
+          return (
+            <div key={app.id} className={cn('rounded-xl bg-card border border-border p-3 transition-opacity', isLoading && 'opacity-50 pointer-events-none')}>
+              <div className="flex items-center gap-3">
+                <Avatar className="h-11 w-11 border-2 border-border">
+                  <AvatarImage src={profile?.avatar_url || ''} />
+                  <AvatarFallback className="bg-muted text-muted-foreground text-sm font-bold">{initials}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-foreground truncate">
+                    {profile ? `${profile.first_name} ${profile.last_name}` : (pt ? 'Prestador' : 'Provider')}
+                  </p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    {profile?.years_experience != null && (
+                      <span className="text-[11px] text-muted-foreground">
+                        {profile.years_experience} {pt ? 'anos exp.' : 'yrs exp.'}
+                      </span>
+                    )}
+                    <Badge variant="secondary" className={cn('rounded-full text-[9px] font-bold px-2 py-0 border-0', statusBadge.color)}>
+                      {statusBadge.label}
+                    </Badge>
+                  </div>
+                </div>
+                {isPending ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setAcceptSheet({ open: true, app, bookingId }); }}
+                      className="flex items-center justify-center h-9 w-9 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 transition-all active:scale-90"
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setRejectSheet({ open: true, app, bookingId }); }}
+                      className="flex items-center justify-center h-9 w-9 rounded-full bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 transition-all active:scale-90"
+                    >
+                      <XCircle className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); navigate(`/provider-profile/${app.provider_id}`); }}
+                      className="flex items-center justify-center h-9 w-9 rounded-full border border-border bg-card text-foreground transition-all active:scale-90"
+                    >
+                      <Eye className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); navigate(`/provider-profile/${app.provider_id}`); }}
+                    className="flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-all active:scale-95 shrink-0"
+                  >
+                    <Eye className="h-3 w-3" />
+                    {pt ? 'Ver' : 'View'}
+                  </button>
+                )}
+              </div>
+              {app.message && (
+                <p className="text-xs text-muted-foreground mt-2 pl-14 line-clamp-2 italic">"{app.message}"</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background pb-24">
       <PortalHeader title={t('bookings')} />
