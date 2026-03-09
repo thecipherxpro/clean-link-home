@@ -320,6 +320,7 @@ const CustomerBook = () => {
           totalTime={totalTime()}
           discount={discount}
           visible={step >= 1 && step <= 3 && !!selectedPackage}
+          numCleanings={numCleanings}
         />
 
         {!loading && (
