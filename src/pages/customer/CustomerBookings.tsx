@@ -450,7 +450,7 @@ const CustomerBookings = () => {
           <>
             {loading ? (
               <LoadingSkeleton />
-            ) : postedBookings.length === 0 ? (
+            ) : postedCount === 0 ? (
               <EmptyState
                 icon={<Briefcase className="h-9 w-9 text-muted-foreground/40" />}
                 title={pt ? 'Sem trabalhos publicados' : 'No posted jobs'}
@@ -460,7 +460,127 @@ const CustomerBookings = () => {
               />
             ) : (
               <div className="space-y-3">
-                {postedBookings.map(booking => {
+                {/* ── Recurring Groups ── */}
+                {recurringGroupEntries.map(([scheduleId, groupBookings]) => {
+                  const first = groupBookings[0];
+                  const last = groupBookings[groupBookings.length - 1];
+                  const pkgName = first.packages ? (pt ? first.packages.name_pt : first.packages.name_en) : 'Booking';
+                  const addr = first.addresses;
+                  const totalPrice = groupBookings.reduce((sum, b) => sum + Number(b.total_price), 0);
+                  const isExpanded = expandedId === `recurring_${scheduleId}`;
+
+                  return (
+                    <div key={`recurring_${scheduleId}`} className="rounded-2xl border border-border bg-card overflow-hidden transition-all">
+                      <button
+                        onClick={() => {
+                          const key = `recurring_${scheduleId}`;
+                          setExpandedId(prev => prev === key ? null : key);
+                        }}
+                        className="w-full text-left p-4 transition-all active:bg-muted/50"
+                      >
+                        <div className="flex items-start justify-between mb-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-base font-black text-foreground tracking-tight truncate">{pkgName}</p>
+                            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                              <Badge variant="secondary" className={cn('rounded-full text-[10px] font-bold px-2.5 py-0.5 border-0', statusConfig.posted.color)}>
+                                <span className={cn('h-1.5 w-1.5 rounded-full mr-1', statusConfig.posted.dot)} />
+                                {pt ? 'Publicado' : 'Posted'}
+                              </Badge>
+                              <Badge variant="secondary" className="rounded-full text-[9px] font-bold px-2 py-0.5 border-0 bg-primary/10 text-primary">
+                                <Repeat className="h-2.5 w-2.5 mr-0.5" />
+                                {pt ? 'Recorrente' : 'Recurring'}
+                              </Badge>
+                              <Badge variant="secondary" className="rounded-full text-[9px] font-bold px-2 py-0.5 border-0 bg-muted text-muted-foreground">
+                                {groupBookings.length} {pt ? 'visitas' : 'visits'}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div className="flex flex-col items-end shrink-0 ml-3">
+                            <p className="text-lg font-black text-foreground">€{totalPrice.toFixed(2)}</p>
+                            <p className="text-[10px] text-muted-foreground">{pt ? 'total' : 'total'}</p>
+                            <ChevronRight className={cn('h-4 w-4 text-muted-foreground/40 transition-transform mt-0.5', isExpanded && 'rotate-90')} />
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1.5">
+                            <Calendar className="h-3.5 w-3.5 text-primary/60" />
+                            {format(parseISO(first.scheduled_date), 'MMM d', { locale: pt ? ptLocale : undefined })}
+                            {' → '}
+                            {format(parseISO(last.scheduled_date), 'MMM d', { locale: pt ? ptLocale : undefined })}
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <Clock className="h-3.5 w-3.5 text-primary/60" />
+                            {formatTime12h(first.scheduled_time)}
+                          </span>
+                        </div>
+                        {addr && (
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1.5">
+                            <MapPin className="h-3.5 w-3.5 text-primary/60 shrink-0" />
+                            <span className="truncate">{addr.label} — {addr.street}, {addr.city}</span>
+                          </div>
+                        )}
+                      </button>
+
+                      {/* Expanded: List all dates */}
+                      {isExpanded && (
+                        <div className="border-t border-border bg-muted/30 px-4 py-3">
+                          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
+                            {pt ? 'Datas agendadas' : 'Scheduled Dates'} ({groupBookings.length})
+                          </p>
+                          <div className="space-y-2">
+                            {groupBookings.map(b => {
+                              const bApps = applicants[b.id] || [];
+                              const bExpanded = expandedId === b.id;
+                              return (
+                                <div key={b.id} className="rounded-xl border border-border bg-card overflow-hidden">
+                                  <button
+                                    onClick={(e) => { e.stopPropagation(); toggleExpand(b.id); }}
+                                    className="w-full flex items-center justify-between p-3 text-left active:bg-muted/50"
+                                  >
+                                    <div className="flex items-center gap-3">
+                                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                                        <Calendar className="h-4 w-4 text-primary" />
+                                      </div>
+                                      <div>
+                                        <p className="text-sm font-bold text-foreground">
+                                          {format(parseISO(b.scheduled_date), 'EEE, MMM d', { locale: pt ? ptLocale : undefined })}
+                                        </p>
+                                        <p className="text-[11px] text-muted-foreground">
+                                          {formatTime12h(b.scheduled_time)} · {formatDuration(b.total_time_minutes)} · €{Number(b.total_price).toFixed(2)}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <Users className="h-3.5 w-3.5 text-primary" />
+                                      <span className="text-xs font-bold text-primary">{bApps.length || '…'}</span>
+                                      <ChevronRight className={cn('h-4 w-4 text-muted-foreground/40 transition-transform', bExpanded && 'rotate-90')} />
+                                    </div>
+                                  </button>
+                                  {/* Per-date applicants */}
+                                  {bExpanded && (
+                                    <div className="border-t border-border bg-muted/20 px-3 py-2.5">
+                                      {renderApplicantsList(b.id)}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <button
+                            onClick={() => navigate(`/customer/booking/${first.id}`)}
+                            className="w-full mt-3 flex items-center justify-center gap-2 rounded-xl bg-primary/5 border border-primary/20 py-2.5 text-sm font-semibold text-primary transition-all active:scale-[0.98]"
+                          >
+                            {pt ? 'Ver detalhes completos' : 'View full details'}
+                            <ChevronRight className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* ── One-off Posted Bookings ── */}
+                {oneOffPosted.map(booking => {
                   const pkgName = booking.packages ? (pt ? booking.packages.name_pt : booking.packages.name_en) : 'Booking';
                   const addr = booking.addresses;
                   const cfg = statusConfig[booking.status] || statusConfig.posted;
@@ -481,12 +601,6 @@ const CustomerBookings = () => {
                               <span className={cn('h-1.5 w-1.5 rounded-full mr-1', cfg.dot)} />
                               {booking.status === 'posted' ? (pt ? 'Publicado' : 'Posted') : (pt ? 'Com candidaturas' : 'Has applicants')}
                             </Badge>
-                            {booking.schedule_id && (
-                              <Badge variant="secondary" className="rounded-full text-[9px] font-bold px-2 py-0.5 border-0 ml-1 bg-primary/10 text-primary">
-                                <Repeat className="h-2.5 w-2.5 mr-0.5" />
-                                {pt ? 'Recorrente' : 'Recurring'}
-                              </Badge>
-                            )}
                           </div>
                           <div className="flex flex-col items-end shrink-0 ml-3">
                             <p className="text-lg font-black text-foreground">€{Number(booking.total_price).toFixed(2)}</p>
@@ -533,95 +647,7 @@ const CustomerBookings = () => {
                                 </Badge>
                               )}
                             </div>
-
-                            {loadingApplicants === booking.id ? (
-                              <div className="space-y-3">
-                                {[1, 2].map(i => (
-                                  <div key={i} className="flex items-center gap-3">
-                                    <Skeleton className="h-10 w-10 rounded-full" />
-                                    <div className="space-y-1.5 flex-1">
-                                      <Skeleton className="h-4 w-32" />
-                                      <Skeleton className="h-3 w-20" />
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            ) : apps.length === 0 ? (
-                              <div className="py-6 text-center">
-                                <Users className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
-                                <p className="text-sm text-muted-foreground">{pt ? 'Nenhuma candidatura ainda' : 'No applications yet'}</p>
-                              </div>
-                            ) : (
-                              <div className="space-y-2">
-                                {apps.map(app => {
-                                  const profile = app.profile;
-                                  const initials = profile ? `${profile.first_name?.[0] || ''}${profile.last_name?.[0] || ''}`.toUpperCase() : '??';
-                                  const statusBadge = applicantStatusBadge(app.status);
-                                  const isPending = app.status === 'pending';
-                                  const isLoading = actionLoading === app.id;
-
-                                  return (
-                                    <div key={app.id} className={cn('rounded-xl bg-card border border-border p-3 transition-opacity', isLoading && 'opacity-50 pointer-events-none')}>
-                                      <div className="flex items-center gap-3">
-                                        <Avatar className="h-11 w-11 border-2 border-border">
-                                          <AvatarImage src={profile?.avatar_url || ''} />
-                                          <AvatarFallback className="bg-muted text-muted-foreground text-sm font-bold">{initials}</AvatarFallback>
-                                        </Avatar>
-                                        <div className="flex-1 min-w-0">
-                                          <p className="text-sm font-bold text-foreground truncate">
-                                            {profile ? `${profile.first_name} ${profile.last_name}` : (pt ? 'Prestador' : 'Provider')}
-                                          </p>
-                                          <div className="flex items-center gap-2 mt-0.5">
-                                            {profile?.years_experience != null && (
-                                              <span className="text-[11px] text-muted-foreground">
-                                                {profile.years_experience} {pt ? 'anos exp.' : 'yrs exp.'}
-                                              </span>
-                                            )}
-                                            <Badge variant="secondary" className={cn('rounded-full text-[9px] font-bold px-2 py-0 border-0', statusBadge.color)}>
-                                              {statusBadge.label}
-                                            </Badge>
-                                          </div>
-                                        </div>
-                                        {isPending ? (
-                                          <div className="flex items-center gap-1.5 shrink-0">
-                                            <button
-                                              onClick={(e) => { e.stopPropagation(); setAcceptSheet({ open: true, app, bookingId: booking.id }); }}
-                                              className="flex items-center justify-center h-9 w-9 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 transition-all active:scale-90"
-                                            >
-                                              <CheckCircle2 className="h-4 w-4" />
-                                            </button>
-                                            <button
-                                              onClick={(e) => { e.stopPropagation(); setRejectSheet({ open: true, app, bookingId: booking.id }); }}
-                                              className="flex items-center justify-center h-9 w-9 rounded-full bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 transition-all active:scale-90"
-                                            >
-                                              <XCircle className="h-4 w-4" />
-                                            </button>
-                                            <button
-                                              onClick={(e) => { e.stopPropagation(); navigate(`/provider-profile/${app.provider_id}`); }}
-                                              className="flex items-center justify-center h-9 w-9 rounded-full border border-border bg-card text-foreground transition-all active:scale-90"
-                                            >
-                                              <Eye className="h-4 w-4" />
-                                            </button>
-                                          </div>
-                                        ) : (
-                                          <button
-                                            onClick={(e) => { e.stopPropagation(); navigate(`/provider-profile/${app.provider_id}`); }}
-                                            className="flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground transition-all active:scale-95 shrink-0"
-                                          >
-                                            <Eye className="h-3 w-3" />
-                                            {pt ? 'Ver' : 'View'}
-                                          </button>
-                                        )}
-                                      </div>
-                                      {app.message && (
-                                        <p className="text-xs text-muted-foreground mt-2 pl-14 line-clamp-2 italic">"{app.message}"</p>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-
+                            {renderApplicantsList(booking.id)}
                             <button
                               onClick={() => navigate(`/customer/booking/${booking.id}`)}
                               className="w-full mt-3 flex items-center justify-center gap-2 rounded-xl bg-primary/5 border border-primary/20 py-2.5 text-sm font-semibold text-primary transition-all active:scale-[0.98]"
