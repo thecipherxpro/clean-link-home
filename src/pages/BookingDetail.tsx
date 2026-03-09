@@ -87,6 +87,7 @@ const BookingDetail = () => {
   const { user, role } = useAuth();
   const [booking, setBooking] = useState<BookingFull | null>(null);
   const [otherPerson, setOtherPerson] = useState<PersonProfile | null>(null);
+  const [schedule, setSchedule] = useState<RecurringScheduleData | null>(null);
   const [loading, setLoading] = useState(true);
   const [receiptOpen, setReceiptOpen] = useState(false);
   useEffect(() => {
