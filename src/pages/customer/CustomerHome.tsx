@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { HelpCircle, ChevronRight as ChevronRightIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useRegisterRefresh } from '@/contexts/RefreshContext';
 import PortalHeader from '@/components/PortalHeader';
@@ -233,6 +234,25 @@ const CustomerHome = () => {
               })}
             </div>
           )}
+        </div>
+
+        {/* Help Banner */}
+        <div className="px-5 pb-2">
+          <button
+            onClick={() => navigate('/customer/help')}
+            className="w-full rounded-2xl border border-[hsl(var(--purple-icon)/0.15)] bg-gradient-to-r from-[hsl(var(--purple-icon)/0.06)] to-[hsl(var(--purple-icon)/0.02)] p-4 text-left transition-all active:scale-[0.98]"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--purple-icon-bg)/0.12)]">
+                <HelpCircle className="h-5 w-5 text-[hsl(var(--purple-icon))]" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-foreground">{pt ? 'Precisa de ajuda?' : 'Need help?'}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{pt ? 'Veja as perguntas frequentes e dicas' : 'Browse FAQs and tips for using Clinlix'}</p>
+              </div>
+              <ChevronRightIcon className="h-4 w-4 shrink-0 text-[hsl(var(--purple-icon))]" />
+            </div>
+          </button>
         </div>
       </div>
 

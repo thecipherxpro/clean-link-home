@@ -8,7 +8,7 @@ import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import {
-  Calendar, Clock, MapPin, ArrowRight, ChevronRight, Sparkles,
+  Calendar, Clock, MapPin, ArrowRight, ChevronRight, Sparkles, HelpCircle,
 } from 'lucide-react';
 import {
   IconTodaysJobs, IconEarnings,
@@ -230,6 +230,25 @@ const ProviderDashboard = () => {
               })}
             </div>
           )}
+        </div>
+
+        {/* Help Banner */}
+        <div className="px-5 pb-2">
+          <button
+            onClick={() => navigate('/provider/help')}
+            className="w-full rounded-2xl border border-[hsl(var(--purple-icon)/0.15)] bg-gradient-to-r from-[hsl(var(--purple-icon)/0.06)] to-[hsl(var(--purple-icon)/0.02)] p-4 text-left transition-all active:scale-[0.98]"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[hsl(var(--purple-icon-bg)/0.12)]">
+                <HelpCircle className="h-5 w-5 text-[hsl(var(--purple-icon))]" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-foreground">{pt ? 'Precisa de ajuda?' : 'Need help?'}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{pt ? 'Veja as perguntas frequentes e dicas' : 'Browse FAQs and tips for providers'}</p>
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[hsl(var(--purple-icon))]" />
+            </div>
+          </button>
         </div>
       </div>
 

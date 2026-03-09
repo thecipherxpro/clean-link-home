@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import UserAvatar from '@/components/UserAvatar';
 import { SearchIcon, BellIcon, MenuIcon, BackIcon } from '@/components/icons/NavIcons';
-import { User, Settings, MapPin, LogOut, Globe } from 'lucide-react';
+import { User, Settings, MapPin, LogOut, Globe, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   MobileSheet,
@@ -45,11 +45,13 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
   const profilePath = role === 'admin' ? '/admin/profile' : role === 'provider' ? '/provider/profile' : '/customer/profile';
   const settingsPath = role === 'admin' ? '/admin/profile' : role === 'provider' ? '/provider/settings' : '/customer/settings';
   const addressesPath = role === 'customer' ? '/customer/addresses' : null;
+  const helpPath = role === 'provider' ? '/provider/help' : role === 'customer' ? '/customer/help' : null;
 
   const menuItems = [
     { icon: User, label: t('profile'), path: profilePath },
     ...(role !== 'admin' ? [{ icon: Settings, label: t('settings'), path: settingsPath }] : []),
     ...(addressesPath ? [{ icon: MapPin, label: t('my_addresses'), path: addressesPath }] : []),
+    ...(helpPath ? [{ icon: HelpCircle, label: language === 'pt' ? 'Ajuda' : 'Help', path: helpPath }] : []),
   ];
 
   const haptic = () => { if (navigator.vibrate) navigator.vibrate(8); };
