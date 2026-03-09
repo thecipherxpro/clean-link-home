@@ -136,23 +136,32 @@ const CustomerBookings = () => {
 
   // Categorize bookings
   const activeBookings = bookings.filter(b => ACTIVE_STATUSES.includes(b.status));
-  const postedBookings = bookings.filter(b => ['posted', 'applied'].includes(b.status));
-  const upcomingBookings = bookings.filter(b => {
-    if (ACTIVE_STATUSES.includes(b.status) || ['posted', 'applied', 'completed', 'cancelled'].includes(b.status)) return false;
-    const d = parseISO(b.scheduled_date);
-    return isAfter(d, today) || d.getTime() === today.getTime();
-  });
-  // Actually upcoming = accepted bookings that haven't started yet
-  const upcomingAccepted = bookings.filter(b => {
-    if (b.status !== 'accepted') return false;
-    return true;
-  });
+  const allPostedBookings = bookings.filter(b => ['posted', 'applied'].includes(b.status));
+  
+  // Split posted into one-off and recurring groups
+  const oneOffPosted = allPostedBookings.filter(b => !b.schedule_id);
+  const recurringGroups = useMemo(() => {
+    const groups: Record<string, BookingWithRelations[]> = {};
+    allPostedBookings.forEach(b => {
+      if (b.schedule_id) {
+        if (!groups[b.schedule_id]) groups[b.schedule_id] = [];
+        groups[b.schedule_id].push(b);
+      }
+    });
+    // Sort each group by date ascending
+    Object.values(groups).forEach(arr => arr.sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date)));
+    return groups;
+  }, [allPostedBookings]);
+  const recurringGroupEntries = Object.entries(recurringGroups);
+  const postedCount = oneOffPosted.length + recurringGroupEntries.length;
+
+  const upcomingAccepted = bookings.filter(b => b.status === 'accepted');
   const historyBookings = bookings.filter(b => ['completed', 'cancelled'].includes(b.status));
 
   const getFiltered = (): BookingWithRelations[] => {
     switch (tab) {
       case 'active': return activeBookings;
-      case 'posted': return postedBookings;
+      case 'posted': return oneOffPosted; // recurring handled separately
       case 'upcoming': return upcomingAccepted;
       case 'history': return historyBookings;
       default: return [];
