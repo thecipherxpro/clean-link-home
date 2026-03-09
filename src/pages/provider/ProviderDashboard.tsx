@@ -8,7 +8,7 @@ import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
 import {
-  Calendar, Clock, MapPin, ArrowRight, ChevronRight, Sparkles,
+  Calendar, Clock, MapPin, ArrowRight, ChevronRight, Sparkles, HelpCircle,
 } from 'lucide-react';
 import {
   IconTodaysJobs, IconEarnings,
