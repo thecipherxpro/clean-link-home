@@ -76,6 +76,7 @@ const App = () => (
               <Route path="/provider-onboarding" element={<ProviderOnboarding />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/install" element={<InstallPage />} />
 
               {/* Provider public profile (accessible by customers) */}
               <Route path="/provider-profile/:userId" element={<ProviderPublicProfile />} />
