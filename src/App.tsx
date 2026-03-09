@@ -64,7 +64,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <UpdatePrompt />
-        <SplashScreen />
+        
         <BrowserRouter>
           <AuthProvider>
             <RefreshProvider>
