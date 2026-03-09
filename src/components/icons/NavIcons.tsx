@@ -7,32 +7,74 @@ interface IconProps {
 
 const C = 'currentColor';
 
+/* ── Customer Nav Icons (refined, less fill) ── */
+
 export const HomeIcon: React.FC<IconProps> = ({ filled, className }) =>
   filled ? (
-    <svg className={className} viewBox="0 0 24 24" fill={C}><path d="M12 3L4 9v12h5v-7h6v7h5V9l-8-6z"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 9.5L12 4l7 5.5V20a1 1 0 01-1 1h-4v-6a1 1 0 00-1-1h-2a1 1 0 00-1 1v6H6a1 1 0 01-1-1V9.5z" fill={C} opacity="0.15"/>
+      <path d="M5 9.5L12 4l7 5.5V20a1 1 0 01-1 1h-4v-6a1 1 0 00-1-1h-2a1 1 0 00-1 1v6H6a1 1 0 01-1-1V9.5z"/>
+      <path d="M10 21v-6a1 1 0 011-1h2a1 1 0 011 1v6" fill={C}/>
+    </svg>
   ) : (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 9.5L12 4l7 5.5V20a1 1 0 01-1 1h-3.5v-6.5h-5V21H6a1 1 0 01-1-1V9.5z"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 9.5L12 4l7 5.5V20a1 1 0 01-1 1h-4v-6a1 1 0 00-1-1h-2a1 1 0 00-1 1v6H6a1 1 0 01-1-1V9.5z"/>
+    </svg>
   );
 
 export const BookIcon: React.FC<IconProps> = ({ filled, className }) =>
   filled ? (
-    <svg className={className} viewBox="0 0 24 24" fill={C}><path d="M17 3H7a2 2 0 00-2 2v16l7-3 7 3V5a2 2 0 00-2-2z"/><line x1="12" y1="8" x2="12" y2="12" stroke="hsl(var(--card))" strokeWidth="2" strokeLinecap="round"/><line x1="10" y1="10" x2="14" y2="10" stroke="hsl(var(--card))" strokeWidth="2" strokeLinecap="round"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22l-7-3V5a2 2 0 012-2h10a2 2 0 012 2v14l-7 3z" fill={C} opacity="0.15"/>
+      <path d="M12 22l-7-3V5a2 2 0 012-2h10a2 2 0 012 2v14l-7 3z"/>
+      <path d="M12 8v5" strokeWidth="2"/>
+      <path d="M9.5 10.5h5" strokeWidth="2"/>
+    </svg>
   ) : (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3H7a2 2 0 00-2 2v16l7-3 7 3V5a2 2 0 00-2-2z"/><path d="M12 8v4m-2-2h4"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22l-7-3V5a2 2 0 012-2h10a2 2 0 012 2v14l-7 3z"/>
+      <path d="M12 8v4"/>
+      <path d="M10 10h4"/>
+    </svg>
   );
 
 export const CalendarIcon: React.FC<IconProps> = ({ filled, className }) =>
   filled ? (
-    <svg className={className} viewBox="0 0 24 24" fill={C}><rect x="4" y="4" width="16" height="17" rx="2"/><line x1="8" y1="2" x2="8" y2="5" stroke="hsl(var(--card))" strokeWidth="2" strokeLinecap="round"/><line x1="16" y1="2" x2="16" y2="5" stroke="hsl(var(--card))" strokeWidth="2" strokeLinecap="round"/><line x1="4" y1="9" x2="20" y2="9" stroke="hsl(var(--card))" strokeWidth="1.5"/><rect x="7" y="12" width="3" height="3" rx="0.5" fill="hsl(var(--card))"/><rect x="13" y="12" width="3" height="3" rx="0.5" fill="hsl(var(--card))" opacity="0.5"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="4" y="5" width="16" height="16" rx="2" fill={C} opacity="0.15"/>
+      <rect x="4" y="5" width="16" height="16" rx="2"/>
+      <path d="M4 10h16"/>
+      <path d="M8 3v3"/>
+      <path d="M16 3v3"/>
+      <circle cx="8" cy="14" r="1.2" fill={C}/>
+      <circle cx="12" cy="14" r="1.2" fill={C}/>
+      <circle cx="16" cy="14" r="1.2" fill={C} opacity="0.4"/>
+      <circle cx="8" cy="18" r="1" fill={C} opacity="0.4"/>
+    </svg>
   ) : (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v3m8-3v3M4 9h16"/><rect x="7" y="12" width="3" height="3" rx="0.5" fill={C}/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="4" y="5" width="16" height="16" rx="2"/>
+      <path d="M4 10h16"/>
+      <path d="M8 3v3"/>
+      <path d="M16 3v3"/>
+      <circle cx="8" cy="14" r="1.2" fill={C}/>
+      <circle cx="12" cy="14" r="1" fill={C} opacity="0.5"/>
+    </svg>
   );
 
 export const ProfileIcon: React.FC<IconProps> = ({ filled, className }) =>
   filled ? (
-    <svg className={className} viewBox="0 0 24 24" fill={C}><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 10-16 0h16z"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="8" r="4" fill={C} opacity="0.15"/>
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M5 21a7 7 0 0114 0" fill={C} opacity="0.15"/>
+      <path d="M5 21a7 7 0 0114 0"/>
+    </svg>
   ) : (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0114 0"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M5 21a7 7 0 0114 0"/>
+    </svg>
   );
 
 export const DashboardIcon: React.FC<IconProps> = ({ filled, className }) =>
