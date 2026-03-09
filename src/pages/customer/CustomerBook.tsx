@@ -304,6 +304,8 @@ const CustomerBook = () => {
                 frequency={frequency}
                 totalPrice={totalPrice()}
                 totalTime={totalTime()}
+                numCleanings={numCleanings}
+                endDate={endDate}
               />
             )}
           </AnimatePresence>
