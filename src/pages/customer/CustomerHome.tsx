@@ -12,8 +12,10 @@ import {
 } from 'lucide-react';
 import {
   IconTotalBookings, IconActiveNow,
-  IconBookNow, IconCalendar, IconChat, IconAddresses,
 } from '@/components/icons/DashboardIcons';
+import {
+  PurpleBookNow, PurpleBookings, PurpleChat, PurpleAddresses,
+} from '@/components/icons/CustomerQuickIcons';
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
