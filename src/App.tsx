@@ -111,6 +111,7 @@ const App = () => (
               <Route path="/provider/chat" element={<ProtectedRoute allowedRoles={['provider']}><ProviderChat /></ProtectedRoute>} />
               <Route path="/provider/active-job/:bookingId" element={<ProtectedRoute allowedRoles={['provider']}><ProviderActiveJob /></ProtectedRoute>} />
               <Route path="/provider/settings" element={<ProtectedRoute allowedRoles={['provider']}><ProviderSettings /></ProtectedRoute>} />
+              <Route path="/provider/help" element={<ProtectedRoute allowedRoles={['provider']}><HelpPage /></ProtectedRoute>} />
               <Route path="/provider/booking/:bookingId" element={<ProtectedRoute allowedRoles={['provider']}><BookingDetail /></ProtectedRoute>} />
 
               {/* Admin routes */}
