@@ -17,7 +17,7 @@ import type { Tables } from '@/integrations/supabase/types';
 import BookingStepAddress from '@/components/booking/BookingStepAddress';
 import BookingStepPackage from '@/components/booking/BookingStepPackage';
 import BookingStepExtras from '@/components/booking/BookingStepExtras';
-import BookingStepSchedule, { DISCOUNT_MAP, type Frequency } from '@/components/booking/BookingStepSchedule';
+import BookingStepSchedule, { DISCOUNT_MAP, generateCleaningDates, type Frequency } from '@/components/booking/BookingStepSchedule';
 import BookingStepReview from '@/components/booking/BookingStepReview';
 import BookingPriceBar from '@/components/booking/BookingPriceBar';
 
