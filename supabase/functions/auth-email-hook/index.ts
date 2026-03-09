@@ -36,7 +36,7 @@ const EMAIL_TEMPLATES: Record<string, React.ComponentType<any>> = {
 
 // Configuration
 const SITE_NAME = "clean-link-home"
-const SENDER_DOMAIN = "notify.clinlix.com"
+const SENDER_DOMAIN = "go.clinlix.com"
 const ROOT_DOMAIN = "clinlix.com"
 const FROM_DOMAIN = "clinlix.com" // Domain shown in From address (may be root or sender subdomain)
 
