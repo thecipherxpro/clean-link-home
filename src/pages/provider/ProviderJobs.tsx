@@ -138,9 +138,23 @@ const ProviderJobs = () => {
     return Array.from(set).sort();
   }, [jobs]);
 
-  // Sorted & filtered jobs
+  // Group recurring jobs by schedule_id
+  const recurringGroups = useMemo(() => {
+    const groups: Record<string, JobWithDetails[]> = {};
+    jobs.forEach(j => {
+      if (j.schedule_id) {
+        if (!groups[j.schedule_id]) groups[j.schedule_id] = [];
+        groups[j.schedule_id].push(j);
+      }
+    });
+    Object.values(groups).forEach(arr => arr.sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date)));
+    return groups;
+  }, [jobs]);
+  const recurringGroupEntries = Object.entries(recurringGroups);
+
+  // Sorted & filtered jobs (exclude recurring from main market)
   const filteredJobs = useMemo(() => {
-    let list = [...jobs];
+    let list = jobs.filter(j => !j.schedule_id);
     if (cityFilter) list = list.filter(j => j.addresses?.city === cityFilter);
     switch (sortKey) {
       case 'price_high': list.sort((a, b) => Number(b.total_price) - Number(a.total_price)); break;
