@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   ArrowLeft, Calendar, Clock, MapPin, Package, FileText, Hash, Timer,
   Home, Building2, BedDouble, PawPrint, Navigation, Star, Receipt,
-  Phone, MessageSquare, ChevronRight, CircleDot, Square, Circle,
+  Phone, MessageSquare, ChevronRight, CircleDot, Square, Circle, Repeat,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
@@ -35,6 +35,7 @@ interface BookingFull {
   provider_id: string | null;
   completion_photo_url: string | null;
   job_started_at: string | null;
+  schedule_id: string | null;
   addresses: {
     label: string;
     street: string;
@@ -60,6 +61,18 @@ interface BookingFull {
   } | null;
 }
 
+interface RecurringScheduleData {
+  id: string;
+  frequency: string;
+  preferred_day: number;
+  preferred_time: string;
+  start_date: string;
+  end_date: string | null;
+  status: string;
+  discount_percent: number;
+  total_price_per_visit: number;
+}
+
 interface PersonProfile {
   first_name: string;
   last_name: string;
@@ -74,6 +87,7 @@ const BookingDetail = () => {
   const { user, role } = useAuth();
   const [booking, setBooking] = useState<BookingFull | null>(null);
   const [otherPerson, setOtherPerson] = useState<PersonProfile | null>(null);
+  const [schedule, setSchedule] = useState<RecurringScheduleData | null>(null);
   const [loading, setLoading] = useState(true);
   const [receiptOpen, setReceiptOpen] = useState(false);
   useEffect(() => {
@@ -97,6 +111,15 @@ const BookingDetail = () => {
             .eq('user_id', otherId)
             .single();
           setOtherPerson(profile);
+        }
+        // Fetch recurring schedule if linked
+        if (data.schedule_id) {
+          const { data: scheduleData } = await supabase
+            .from('recurring_schedules')
+            .select('id, frequency, preferred_day, preferred_time, start_date, end_date, status, discount_percent, total_price_per_visit')
+            .eq('id', data.schedule_id)
+            .single();
+          setSchedule(scheduleData);
         }
       }
       setLoading(false);
@@ -269,6 +292,51 @@ const BookingDetail = () => {
           </div>
 
           <Separator className="mb-6" />
+
+          {/* Recurring Schedule */}
+          {schedule && (
+            <>
+              <SectionTitle label={language === 'pt' ? 'Agendamento recorrente' : 'Recurring schedule'} />
+              <div className="rounded-2xl border border-border bg-card p-4 mb-6">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                    <Repeat className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground capitalize">
+                      {language === 'pt'
+                        ? schedule.frequency === 'weekly' ? 'Semanal' : schedule.frequency === 'biweekly' ? 'Quinzenal' : 'Mensal'
+                        : schedule.frequency}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {language === 'pt' ? 'Dia preferido' : 'Preferred day'}:{' '}
+                      {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][schedule.preferred_day]} · {formatTime12h(schedule.preferred_time)}
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">{language === 'pt' ? 'Período' : 'Period'}</span>
+                    <span className="font-medium text-foreground">
+                      {format(parseISO(schedule.start_date), 'MMM d, yyyy')}
+                      {schedule.end_date ? ` → ${format(parseISO(schedule.end_date), 'MMM d, yyyy')}` : ` → ${language === 'pt' ? 'Sem fim' : 'Ongoing'}`}
+                    </span>
+                  </div>
+                  {schedule.discount_percent > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">{language === 'pt' ? 'Desconto' : 'Discount'}</span>
+                      <span className="font-medium text-emerald-600 dark:text-emerald-400">-{schedule.discount_percent}%</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">{language === 'pt' ? 'Estado' : 'Status'}</span>
+                    <Badge variant="outline" className="rounded-full text-xs capitalize">{schedule.status}</Badge>
+                  </div>
+                </div>
+              </div>
+              <Separator className="mb-6" />
+            </>
+          )}
 
           {/* Property Details */}
           {addr && (

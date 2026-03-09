@@ -22,7 +22,7 @@ import { formatTime12h } from '@/lib/utils';
 import {
   Calendar, Clock, MapPin, Package, FileText, Hash, Timer, User,
   CheckCircle, XCircle, Loader2, Home, Building2, BedDouble, PawPrint,
-  Navigation, Lock, CalendarClock,
+  Navigation, Lock, CalendarClock, Repeat,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
@@ -62,8 +62,20 @@ interface BookingData {
   extras: any;
   created_at: string;
   customer_id?: string;
+  schedule_id?: string | null;
   addresses: BookingAddress | null;
   packages: BookingPackage | null;
+}
+
+interface RecurringScheduleInfo {
+  id: string;
+  frequency: string;
+  preferred_day: number;
+  preferred_time: string;
+  start_date: string;
+  end_date: string | null;
+  status: string;
+  discount_percent: number;
 }
 
 interface Applicant {
@@ -116,6 +128,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [liveBooking, setLiveBooking] = useState(booking);
   const [extraTimeRequest, setExtraTimeRequest] = useState<any>(null);
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
+  const [schedule, setSchedule] = useState<RecurringScheduleInfo | null>(null);
 
   // Sync liveBooking with prop
   useEffect(() => { setLiveBooking(booking); }, [booking]);
@@ -205,6 +218,23 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     };
     fetchApplicants();
   }, [open, booking?.id, booking?.customer_id, showApplicants, isProvider]);
+
+  // Fetch recurring schedule
+  useEffect(() => {
+    if (!open || !booking?.schedule_id) {
+      setSchedule(null);
+      return;
+    }
+    const fetchSchedule = async () => {
+      const { data } = await supabase
+        .from('recurring_schedules')
+        .select('id, frequency, preferred_day, preferred_time, start_date, end_date, status, discount_percent')
+        .eq('id', booking.schedule_id!)
+        .single();
+      setSchedule(data);
+    };
+    fetchSchedule();
+  }, [open, booking?.schedule_id]);
 
   if (!currentBooking) return null;
 
@@ -432,6 +462,48 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
               {currentBooking.notes && <DetailRow icon={FileText} label={language === 'pt' ? 'Notas' : 'Notes'} value={currentBooking.notes} />}
             </div>
           </SectionBlock>
+
+          {/* Recurring Schedule */}
+          {schedule && (
+            <SectionBlock label={language === 'pt' ? 'Agendamento recorrente' : 'Recurring Schedule'}>
+              <div className="rounded-xl border border-border bg-card p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                    <Repeat className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground capitalize">
+                      {language === 'pt'
+                        ? schedule.frequency === 'weekly' ? 'Semanal' : schedule.frequency === 'biweekly' ? 'Quinzenal' : 'Mensal'
+                        : schedule.frequency}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][schedule.preferred_day]} · {formatTime12h(schedule.preferred_time)}
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">{language === 'pt' ? 'Período' : 'Period'}</span>
+                    <span className="font-medium text-foreground">
+                      {format(parseISO(schedule.start_date), 'MMM d, yyyy')}
+                      {schedule.end_date ? ` → ${format(parseISO(schedule.end_date), 'MMM d, yyyy')}` : ` → ${language === 'pt' ? 'Sem fim' : 'Ongoing'}`}
+                    </span>
+                  </div>
+                  {schedule.discount_percent > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">{language === 'pt' ? 'Desconto' : 'Discount'}</span>
+                      <span className="font-medium text-emerald-600 dark:text-emerald-400">-{schedule.discount_percent}%</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">{language === 'pt' ? 'Estado' : 'Status'}</span>
+                    <Badge variant="outline" className="rounded-full text-xs capitalize">{schedule.status}</Badge>
+                  </div>
+                </div>
+              </div>
+            </SectionBlock>
+          )}
 
           {/* Applicants section for customer */}
           {showApplicants && (
