@@ -10,7 +10,14 @@ const SplashScreen = () => {
   const [visible, setVisible] = useState(true);
   const [fadeOut, setFadeOut] = useState(false);
 
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+    || (window.navigator as any).standalone === true;
+
   useEffect(() => {
+    if (!isStandalone) {
+      setVisible(false);
+      return;
+    }
     // Start fade after a brief delay to let app hydrate
     const fadeTimer = setTimeout(() => setFadeOut(true), 800);
     // Remove from DOM after fade completes
