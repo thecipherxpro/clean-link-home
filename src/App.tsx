@@ -18,6 +18,7 @@ import ProviderOnboarding from "./pages/ProviderOnboarding";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
+import InstallPage from "./pages/Install";
 import BookingDetail from "./pages/BookingDetail";
 
 // Customer
