@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import UserAvatar from '@/components/UserAvatar';
 import { SearchIcon, BellIcon, MenuIcon, BackIcon } from '@/components/icons/NavIcons';
-import { User, Settings, MapPin, LogOut, Globe } from 'lucide-react';
+import { User, Settings, MapPin, LogOut, Globe, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   MobileSheet,
