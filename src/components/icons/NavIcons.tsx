@@ -79,23 +79,56 @@ export const ProfileIcon: React.FC<IconProps> = ({ filled, className }) =>
 
 export const DashboardIcon: React.FC<IconProps> = ({ filled, className }) =>
   filled ? (
-    <svg className={className} viewBox="0 0 24 24" fill={C}><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="8" height="10" rx="2" fill={C} opacity="0.15"/>
+      <rect x="3" y="3" width="8" height="10" rx="2"/>
+      <rect x="13" y="3" width="8" height="6" rx="2" fill={C} opacity="0.15"/>
+      <rect x="13" y="3" width="8" height="6" rx="2"/>
+      <rect x="13" y="11" width="8" height="10" rx="2" fill={C} opacity="0.15"/>
+      <rect x="13" y="11" width="8" height="10" rx="2"/>
+      <rect x="3" y="15" width="8" height="6" rx="2" fill={C} opacity="0.15"/>
+      <rect x="3" y="15" width="8" height="6" rx="2"/>
+    </svg>
   ) : (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="8" height="10" rx="2"/>
+      <rect x="13" y="3" width="8" height="6" rx="2"/>
+      <rect x="13" y="11" width="8" height="10" rx="2"/>
+      <rect x="3" y="15" width="8" height="6" rx="2"/>
+    </svg>
   );
 
 export const JobsIcon: React.FC<IconProps> = ({ filled, className }) =>
   filled ? (
-    <svg className={className} viewBox="0 0 24 24" fill={C}><path d="M10 2h4a2 2 0 012 2v1h4a2 2 0 012 2v13a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2h4V4a2 2 0 012-2zm0 2v1h4V4h-4z"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="5" width="20" height="16" rx="2" fill={C} opacity="0.15"/>
+      <rect x="2" y="5" width="20" height="16" rx="2"/>
+      <path d="M8 5V4a2 2 0 012-2h4a2 2 0 012 2v1"/>
+      <path d="M12 10v4"/>
+      <path d="M10 12h4"/>
+    </svg>
   ) : (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="16" rx="2"/><path d="M8 5V4a2 2 0 012-2h4a2 2 0 012 2v1"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="5" width="20" height="16" rx="2"/>
+      <path d="M8 5V4a2 2 0 012-2h4a2 2 0 012 2v1"/>
+    </svg>
   );
 
 export const WalletIcon: React.FC<IconProps> = ({ filled, className }) =>
   filled ? (
-    <svg className={className} viewBox="0 0 24 24" fill={C}><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M2 4l12-1v1" fill={C}/><circle cx="17" cy="12.5" r="2" fill="hsl(var(--card))"/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="2.5" fill={C} opacity="0.15"/>
+      <rect x="2" y="4" width="20" height="16" rx="2.5"/>
+      <path d="M2 8h20"/>
+      <circle cx="17" cy="13" r="2" fill={C} opacity="0.3"/>
+      <circle cx="17" cy="13" r="1" fill={C}/>
+    </svg>
   ) : (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M2 8h20"/><circle cx="17" cy="13" r="1.5" fill={C}/></svg>
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="2.5"/>
+      <path d="M2 8h20"/>
+      <circle cx="17" cy="13" r="1.5" fill={C} opacity="0.5"/>
+    </svg>
   );
 
 export const UsersIcon: React.FC<IconProps> = ({ filled, className }) =>
