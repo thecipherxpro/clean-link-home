@@ -73,10 +73,10 @@ const ProviderDashboard = () => {
   const activeBooking = upcoming.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
   const quickAccess = [
-    { label: t('jobs'), path: '/provider/jobs', icon: IconJobs },
-    { label: t('bookings'), path: '/provider/bookings', icon: IconCalendar },
-    { label: t('chat'), path: '/provider/chat', icon: IconChat },
-    { label: t('wallet'), path: '/provider/wallet', icon: IconWallet },
+    { label: t('jobs'), path: '/provider/jobs', icon: PurpleJobs },
+    { label: t('bookings'), path: '/provider/bookings', icon: PurpleProviderBookings },
+    { label: t('chat'), path: '/provider/chat', icon: PurpleProviderChat },
+    { label: t('wallet'), path: '/provider/wallet', icon: PurpleWallet },
   ];
 
   const formatDate = (dateStr: string) => {
