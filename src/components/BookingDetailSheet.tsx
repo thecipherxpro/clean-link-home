@@ -62,8 +62,20 @@ interface BookingData {
   extras: any;
   created_at: string;
   customer_id?: string;
+  schedule_id?: string | null;
   addresses: BookingAddress | null;
   packages: BookingPackage | null;
+}
+
+interface RecurringScheduleInfo {
+  id: string;
+  frequency: string;
+  preferred_day: number;
+  preferred_time: string;
+  start_date: string;
+  end_date: string | null;
+  status: string;
+  discount_percent: number;
 }
 
 interface Applicant {
