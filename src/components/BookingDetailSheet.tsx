@@ -22,7 +22,7 @@ import { formatTime12h } from '@/lib/utils';
 import {
   Calendar, Clock, MapPin, Package, FileText, Hash, Timer, User,
   CheckCircle, XCircle, Loader2, Home, Building2, BedDouble, PawPrint,
-  Navigation, Lock, CalendarClock,
+  Navigation, Lock, CalendarClock, Repeat,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
