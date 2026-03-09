@@ -143,22 +143,20 @@ const CustomerHome = () => {
           </button>
         </div>
 
-        {/* Quick Actions — Horizontal Snap Carousel */}
-        <div>
-          <h3 className="mb-3 px-5 text-base font-semibold text-foreground">{t('quick_access')}</h3>
-          <div
-            className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth px-5 pb-1 no-scrollbar"
-          >
+        {/* Quick Actions — 2-Column Grid */}
+        <div className="px-5">
+          <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
+          <div className="grid grid-cols-2 gap-3">
             {quickActions.map((item) => {
               const Icon = item.icon;
               return (
                 <button
                   key={item.path}
                   onClick={() => navigate(item.path)}
-                  className="flex flex-col items-center snap-start shrink-0 w-[calc(25%-9px)] min-w-[80px] rounded-2xl bg-muted/50 p-3.5 pb-3 transition-all active:scale-[0.97]"
+                  className="flex items-center gap-3 rounded-2xl bg-card border border-border p-4 transition-all active:scale-[0.97]"
                 >
-                  <Icon className="h-10 w-10 mb-2" />
-                  <span className="text-[12px] font-bold text-foreground font-display tracking-tight leading-tight text-center">
+                  <Icon className="h-12 w-12 shrink-0" />
+                  <span className="text-sm font-bold text-foreground font-display tracking-tight leading-tight text-left">
                     {item.label}
                   </span>
                 </button>
