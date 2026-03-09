@@ -202,6 +202,7 @@ const ProviderJobs = () => {
 
   const tabs = [
     { key: 'market', label: t('job_market'), icon: <Briefcase className="h-4 w-4" /> },
+    { key: 'recurring', label: pt ? 'Recorrentes' : 'Recurring', icon: <Repeat className="h-4 w-4" /> },
     { key: 'applications', label: t('my_applications'), icon: <Send className="h-4 w-4" /> },
   ];
 
