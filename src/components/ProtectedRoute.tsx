@@ -16,9 +16,8 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   // Wait for BOTH auth session AND profile/role to be loaded
   if (loading || !initialized) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background gap-4">
-        <img src={clinlixLogo} alt="Clinlix" className="h-14 w-14 rounded-2xl object-contain animate-pulse" />
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-white">
+        <img src={clinlixLogo} alt="Clinlix" className="h-16 w-16 rounded-2xl object-contain animate-[fadeInScale_0.8s_ease-out_both]" />
       </div>
     );
   }
