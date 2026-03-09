@@ -219,6 +219,23 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     fetchApplicants();
   }, [open, booking?.id, booking?.customer_id, showApplicants, isProvider]);
 
+  // Fetch recurring schedule
+  useEffect(() => {
+    if (!open || !booking?.schedule_id) {
+      setSchedule(null);
+      return;
+    }
+    const fetchSchedule = async () => {
+      const { data } = await supabase
+        .from('recurring_schedules')
+        .select('id, frequency, preferred_day, preferred_time, start_date, end_date, status, discount_percent')
+        .eq('id', booking.schedule_id!)
+        .single();
+      setSchedule(data);
+    };
+    fetchSchedule();
+  }, [open, booking?.schedule_id]);
+
   if (!currentBooking) return null;
 
   const cfg = statusConfig[currentBooking.status] || statusConfig.posted;
