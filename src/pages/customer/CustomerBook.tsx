@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -17,7 +17,7 @@ import type { Tables } from '@/integrations/supabase/types';
 import BookingStepAddress from '@/components/booking/BookingStepAddress';
 import BookingStepPackage from '@/components/booking/BookingStepPackage';
 import BookingStepExtras from '@/components/booking/BookingStepExtras';
-import BookingStepSchedule, { DISCOUNT_MAP, type Frequency } from '@/components/booking/BookingStepSchedule';
+import BookingStepSchedule, { DISCOUNT_MAP, generateCleaningDates, type Frequency } from '@/components/booking/BookingStepSchedule';
 import BookingStepReview from '@/components/booking/BookingStepReview';
 import BookingPriceBar from '@/components/booking/BookingPriceBar';
 
@@ -127,6 +127,14 @@ const CustomerBook = () => {
     setSelectedExtras(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   };
 
+  // Generate all cleaning dates for recurring bookings
+  const cleaningDates = useMemo(() => {
+    if (frequency === 'once' || !selectedDate || !endDate) return [];
+    return generateCleaningDates(selectedDate, endDate, frequency);
+  }, [selectedDate, endDate, frequency]);
+
+  const numCleanings = frequency === 'once' ? 1 : cleaningDates.length;
+
   const handlePost = async () => {
     if (!user || !selectedPackage || !selectedDate || !selectedAddress) return;
     setPosting(true);
@@ -137,24 +145,27 @@ const CustomerBook = () => {
 
     const finalPrice = discount > 0 ? totalPrice() * (1 - discount / 100) : totalPrice();
 
-    // Insert booking
-    const { data: bookingData, error } = await supabase.from('bookings').insert({
-      customer_id: user.id,
-      address_id: selectedAddress.id,
-      package_id: selectedPackage.id,
-      scheduled_date: format(selectedDate, 'yyyy-MM-dd'),
-      scheduled_time: selectedTime,
-      extras: extrasPayload,
-      total_price: finalPrice,
-      total_time_minutes: totalTime(),
-      notes: notes.trim() || null,
-      status: 'posted',
-    }).select('id').single();
+    let error: any = null;
 
-    // If recurring, create schedule and link it to the booking
-    if (!error && bookingData && frequency !== 'once') {
+    if (frequency === 'once') {
+      // Single booking — simple insert
+      const res = await supabase.from('bookings').insert({
+        customer_id: user.id,
+        address_id: selectedAddress.id,
+        package_id: selectedPackage.id,
+        scheduled_date: format(selectedDate, 'yyyy-MM-dd'),
+        scheduled_time: selectedTime,
+        extras: extrasPayload,
+        total_price: finalPrice,
+        total_time_minutes: totalTime(),
+        notes: notes.trim() || null,
+        status: 'posted',
+      });
+      error = res.error;
+    } else {
+      // Recurring — create schedule first, then batch insert all dates as bookings
       const scheduleFreq = FREQ_TO_SCHEDULE[frequency] as 'weekly' | 'biweekly' | 'monthly';
-      const { data: scheduleData } = await supabase.from('recurring_schedules').insert({
+      const { data: scheduleData, error: scheduleError } = await supabase.from('recurring_schedules').insert({
         customer_id: user.id,
         address_id: selectedAddress.id,
         package_id: selectedPackage.id,
@@ -169,9 +180,27 @@ const CustomerBook = () => {
         notes: notes.trim() || null,
       }).select('id').single();
 
-      // Link the schedule to the booking
-      if (scheduleData) {
-        await supabase.from('bookings').update({ schedule_id: scheduleData.id }).eq('id', bookingData.id);
+      if (scheduleError) {
+        error = scheduleError;
+      } else if (scheduleData) {
+        // Batch insert all cleaning dates as individual bookings
+        const datesToInsert = cleaningDates.length > 0 ? cleaningDates : [selectedDate];
+        const bookingsArray = datesToInsert.map(d => ({
+          customer_id: user.id,
+          address_id: selectedAddress.id,
+          package_id: selectedPackage.id,
+          scheduled_date: format(d, 'yyyy-MM-dd'),
+          scheduled_time: selectedTime,
+          extras: extrasPayload,
+          total_price: finalPrice,
+          total_time_minutes: totalTime(),
+          notes: notes.trim() || null,
+          status: 'posted' as const,
+          schedule_id: scheduleData.id,
+        }));
+
+        const res = await supabase.from('bookings').insert(bookingsArray);
+        error = res.error;
       }
     }
 
@@ -275,6 +304,8 @@ const CustomerBook = () => {
                 frequency={frequency}
                 totalPrice={totalPrice()}
                 totalTime={totalTime()}
+                numCleanings={numCleanings}
+                endDate={endDate}
               />
             )}
           </AnimatePresence>
@@ -289,6 +320,7 @@ const CustomerBook = () => {
           totalTime={totalTime()}
           discount={discount}
           visible={step >= 1 && step <= 3 && !!selectedPackage}
+          numCleanings={numCleanings}
         />
 
         {!loading && (
