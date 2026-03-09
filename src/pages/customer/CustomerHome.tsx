@@ -69,10 +69,10 @@ const CustomerHome = () => {
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
   const quickActions = [
-    { icon: IconBookNow, label: t('book_now'), path: '/customer/book' },
-    { icon: IconCalendar, label: t('bookings'), path: '/customer/bookings' },
-    { icon: IconChat, label: t('chat'), path: '/customer/chat' },
-    { icon: IconAddresses, label: t('my_addresses'), path: '/customer/addresses' },
+    { icon: PurpleBookNow, label: t('book_now'), path: '/customer/book' },
+    { icon: PurpleBookings, label: t('bookings'), path: '/customer/bookings' },
+    { icon: PurpleChat, label: t('chat'), path: '/customer/chat' },
+    { icon: PurpleAddresses, label: t('my_addresses'), path: '/customer/addresses' },
   ];
 
   const formatDate = (dateStr: string) => {
