@@ -57,6 +57,7 @@ import AdminProfile from "./pages/admin/AdminProfile";
 
 const queryClient = new QueryClient();
 
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
