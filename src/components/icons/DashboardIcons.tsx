@@ -8,8 +8,9 @@ const FILL = 'hsl(var(--purple-icon))';
 const BG = 'hsl(var(--purple-icon-bg) / 0.12)';
 const FILL_HALF = 'hsl(var(--purple-icon) / 0.5)';
 const FILL_LIGHT = 'hsl(var(--purple-icon) / 0.15)';
+const FG = 'hsl(var(--card))';
 
-/** Stat card: Total Bookings — person silhouette with secondary figure */
+/** Stat: Total Bookings — people silhouettes */
 export const IconTotalBookings: React.FC<IconProps> = ({ className }) => (
   <svg className={className} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="48" height="48" rx="14" fill={BG} />
@@ -20,7 +21,7 @@ export const IconTotalBookings: React.FC<IconProps> = ({ className }) => (
   </svg>
 );
 
-/** Stat card: Active Now — clipboard with checkmark */
+/** Stat: Active Now — clipboard with animated check */
 export const IconActiveNow: React.FC<IconProps> = ({ className }) => (
   <svg className={className} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="48" height="48" rx="14" fill={BG} />
@@ -30,11 +31,11 @@ export const IconActiveNow: React.FC<IconProps> = ({ className }) => (
     <line x1="17" y1="22" x2="25" y2="22" stroke={FILL} strokeWidth="1.6" strokeLinecap="round" />
     <line x1="17" y1="26" x2="22" y2="26" stroke={FILL} strokeWidth="1.6" strokeLinecap="round" />
     <circle cx="31" cy="29" r="6" fill={FILL} />
-    <path d="M28 29l2 2 4-4" stroke="hsl(var(--card))" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M28 29l2 2 4-4" stroke={FG} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
-/** Stat card: Today's Jobs — briefcase */
+/** Stat: Today's Jobs — briefcase */
 export const IconTodaysJobs: React.FC<IconProps> = ({ className }) => (
   <svg className={className} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="48" height="48" rx="14" fill={BG} />
@@ -46,7 +47,7 @@ export const IconTodaysJobs: React.FC<IconProps> = ({ className }) => (
   </svg>
 );
 
-/** Stat card: Earnings — wallet with euro */
+/** Stat: Earnings — wallet with euro */
 export const IconEarnings: React.FC<IconProps> = ({ className }) => (
   <svg className={className} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="48" height="48" rx="14" fill={BG} />
@@ -54,14 +55,6 @@ export const IconEarnings: React.FC<IconProps> = ({ className }) => (
     <rect x="10" y="15" width="24" height="18" rx="3" stroke={FILL} strokeWidth="1.8" fill="none" />
     <path d="M10 21h24" stroke={FILL_HALF} strokeWidth="1.5" />
     <circle cx="29" cy="27" r="3.5" fill={FILL} />
-    <text x="29" y="29.5" textAnchor="middle" fill="hsl(var(--card))" fontSize="6" fontWeight="bold">€</text>
+    <text x="29" y="29.5" textAnchor="middle" fill={FG} fontSize="6" fontWeight="bold">€</text>
   </svg>
 );
-
-// Keep old exports as aliases for backward compatibility
-export const IconBookNow = IconTotalBookings;
-export const IconCalendar = IconActiveNow;
-export const IconChat = IconTodaysJobs;
-export const IconAddresses = IconEarnings;
-export const IconWallet = IconEarnings;
-export const IconJobs = IconTodaysJobs;

@@ -3,7 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import UserAvatar from '@/components/UserAvatar';
-import { ArrowLeft, Search, Bell, Menu, User, Settings, MapPin, LogOut, Globe } from 'lucide-react';
+import { SearchIcon, BellIcon, MenuIcon, BackIcon } from '@/components/icons/NavIcons';
+import { User, Settings, MapPin, LogOut, Globe } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   MobileSheet,
@@ -79,14 +80,14 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
               </h1>
             </div>
             <div className="flex items-center gap-0.5">
-              <button className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95" aria-label={t('search')}>
-                <Search className="h-[21px] w-[21px] text-foreground" strokeWidth={1.8} />
+              <button className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('search')}>
+                <SearchIcon className="h-[21px] w-[21px]" />
               </button>
-              <button className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95" aria-label={t('notifications')}>
-                <Bell className="h-[21px] w-[21px] text-foreground" strokeWidth={1.8} />
+              <button className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('notifications')}>
+                <BellIcon className="h-[21px] w-[21px]" />
               </button>
-              <button onClick={() => { haptic(); setSheetOpen(true); }} className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95" aria-label={t('settings')}>
-                <Menu className="h-[21px] w-[21px] text-foreground" strokeWidth={1.8} />
+              <button onClick={() => { haptic(); setSheetOpen(true); }} className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('settings')}>
+                <MenuIcon className="h-[21px] w-[21px]" />
               </button>
             </div>
           </div>
@@ -109,22 +110,22 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
             {showBack && (
               <button
                 onClick={handleBack}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]"
               >
-                <ArrowLeft className="text-primary w-[20px] h-[20px]" strokeWidth={2} />
+                <BackIcon className="w-[20px] h-[20px]" />
               </button>
             )}
             <h1 className="truncate text-[17px] font-semibold text-foreground">{title}</h1>
           </div>
           <div className="flex items-center gap-0.5">
-            <button className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95" aria-label={t('notifications')}>
-              <Bell className="h-5 w-5 text-foreground" strokeWidth={1.8} />
+            <button className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('notifications')}>
+              <BellIcon className="h-5 w-5" />
             </button>
             <button
               onClick={() => { haptic(); setSheetOpen(true); }}
-              className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95"
+              className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]"
             >
-              <Menu className="h-5 w-5 text-foreground" strokeWidth={1.8} />
+              <MenuIcon className="h-5 w-5" />
             </button>
           </div>
         </div>
@@ -176,12 +177,12 @@ const ProfileSheet = ({ sheetOpen, setSheetOpen, profile, role, signOut, menuIte
               onClick={() => { setSheetOpen(false); navigate(item.path); }}
               className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-accent', location.pathname === item.path && 'bg-accent')}
             >
-              <item.icon className="h-5 w-5 text-muted-foreground" />
+              <item.icon className="h-5 w-5 text-[hsl(var(--purple-icon))]" />
               <span className="font-medium text-foreground">{item.label}</span>
             </button>
           ))}
           <button onClick={() => setLanguage(language === 'en' ? 'pt' : 'en')} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-accent">
-            <Globe className="h-5 w-5 text-muted-foreground" />
+            <Globe className="h-5 w-5 text-[hsl(var(--purple-icon))]" />
             <span className="font-medium text-foreground">{language === 'en' ? 'Português' : 'English'}</span>
             <span className="ml-auto text-xs text-muted-foreground uppercase">{language}</span>
           </button>
