@@ -138,9 +138,23 @@ const ProviderJobs = () => {
     return Array.from(set).sort();
   }, [jobs]);
 
-  // Sorted & filtered jobs
+  // Group recurring jobs by schedule_id
+  const recurringGroups = useMemo(() => {
+    const groups: Record<string, JobWithDetails[]> = {};
+    jobs.forEach(j => {
+      if (j.schedule_id) {
+        if (!groups[j.schedule_id]) groups[j.schedule_id] = [];
+        groups[j.schedule_id].push(j);
+      }
+    });
+    Object.values(groups).forEach(arr => arr.sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date)));
+    return groups;
+  }, [jobs]);
+  const recurringGroupEntries = Object.entries(recurringGroups);
+
+  // Sorted & filtered jobs (exclude recurring from main market)
   const filteredJobs = useMemo(() => {
-    let list = [...jobs];
+    let list = jobs.filter(j => !j.schedule_id);
     if (cityFilter) list = list.filter(j => j.addresses?.city === cityFilter);
     switch (sortKey) {
       case 'price_high': list.sort((a, b) => Number(b.total_price) - Number(a.total_price)); break;
@@ -188,6 +202,7 @@ const ProviderJobs = () => {
 
   const tabs = [
     { key: 'market', label: t('job_market'), icon: <Briefcase className="h-4 w-4" /> },
+    { key: 'recurring', label: pt ? 'Recorrentes' : 'Recurring', icon: <Repeat className="h-4 w-4" /> },
     { key: 'applications', label: t('my_applications'), icon: <Send className="h-4 w-4" /> },
   ];
 
@@ -300,7 +315,108 @@ const ProviderJobs = () => {
         </div>
       )}
 
-      {/* ── Tab: My Applications ── */}
+      {/* ── Tab: Recurring ── */}
+      {tab === 'recurring' && (
+        <div className="px-5 pt-3">
+          {loading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map(i => <div key={i} className="h-36 rounded-2xl bg-muted animate-pulse" />)}
+            </div>
+          ) : recurringGroupEntries.length === 0 ? (
+            <div className="rounded-2xl border border-border bg-card p-8 text-center">
+              <Repeat className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
+              <p className="text-sm text-muted-foreground">{pt ? 'Sem trabalhos recorrentes' : 'No recurring jobs'}</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recurringGroupEntries.map(([scheduleId, groupBookings]) => {
+                const first = groupBookings[0];
+                const last = groupBookings[groupBookings.length - 1];
+                const pkgName = first.packages ? (language === 'pt' ? first.packages.name_pt : first.packages.name_en) : '';
+                const totalPrice = groupBookings.reduce((sum, b) => sum + Number(b.total_price), 0);
+                const allApplied = groupBookings.every(b => appliedIds.has(b.id));
+                const someApplied = groupBookings.some(b => appliedIds.has(b.id));
+
+                return (
+                  <button
+                    key={scheduleId}
+                    onClick={() => openJobDetail(first)}
+                    className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
+                  >
+                    <div className="flex items-start justify-between mb-1">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold text-foreground">{pkgName}</p>
+                      </div>
+                      <div className="text-right shrink-0 ml-2">
+                        <p className="text-lg font-bold text-primary">€{totalPrice.toFixed(2)}</p>
+                        <p className="text-[10px] text-muted-foreground">{pt ? 'total' : 'total'}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+                      <Badge className="bg-accent text-accent-foreground border-0 text-[10px] font-bold gap-1 rounded-full px-2.5 py-0.5">
+                        <Repeat className="h-3 w-3" />
+                        {first.recurring_schedules?.frequency ? getFrequencyLabel(first.recurring_schedules.frequency) : (pt ? 'Recorrente' : 'Recurring')}
+                      </Badge>
+                      <Badge className="bg-muted text-muted-foreground border-0 text-[10px] font-bold rounded-full px-2.5 py-0.5">
+                        {groupBookings.length} {pt ? 'visitas' : 'visits'}
+                      </Badge>
+                      {allApplied && (
+                        <Badge className="bg-primary/10 text-primary border-0 text-[10px] font-bold rounded-full px-2.5 py-0.5">
+                          {t('status_applied')}
+                        </Badge>
+                      )}
+                      {someApplied && !allApplied && (
+                        <Badge className="bg-primary/10 text-primary border-0 text-[10px] font-bold rounded-full px-2.5 py-0.5">
+                          {pt ? 'Parcial' : 'Partial'}
+                        </Badge>
+                      )}
+                    </div>
+
+                    {first.addresses && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+                        {first.addresses.property_type === 'house'
+                          ? <Home className="h-3.5 w-3.5" />
+                          : <Building2 className="h-3.5 w-3.5" />
+                        }
+                        <span>{t(first.addresses.property_type as any)}</span>
+                        <span className="text-border">·</span>
+                        <BedDouble className="h-3.5 w-3.5" />
+                        <span>{first.addresses.num_bedrooms === 0 ? t('bachelor') : `${first.addresses.num_bedrooms} ${t('beds')}`}</span>
+                        {first.addresses.has_pets && <PawPrint className="h-3.5 w-3.5 text-warning" />}
+                      </div>
+                    )}
+
+                    <div className="h-px bg-border mb-2.5" />
+
+                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 text-primary/60" />
+                        {formatDate(first.scheduled_date)} → {formatDate(last.scheduled_date)}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-primary/60" />
+                        {formatTime12h(first.scheduled_time)}
+                      </span>
+                      {first.addresses && (
+                        <span className="flex items-center gap-1.5 ml-auto truncate">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/60" />
+                          {first.addresses.city}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex justify-end mt-2">
+                      <ChevronRight className="h-4 w-4 text-muted-foreground/30" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {tab === 'applications' && (
         <div className="px-5 pt-3">
           {loading ? (
