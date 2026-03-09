@@ -18,6 +18,7 @@ import ProviderOnboarding from "./pages/ProviderOnboarding";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
+import InstallPage from "./pages/Install";
 import BookingDetail from "./pages/BookingDetail";
 
 // Customer
@@ -75,6 +76,7 @@ const App = () => (
               <Route path="/provider-onboarding" element={<ProviderOnboarding />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/install" element={<InstallPage />} />
 
               {/* Provider public profile (accessible by customers) */}
               <Route path="/provider-profile/:userId" element={<ProviderPublicProfile />} />
