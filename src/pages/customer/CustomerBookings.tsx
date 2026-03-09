@@ -335,7 +335,7 @@ const CustomerBookings = () => {
         <div className="flex gap-2 overflow-x-auto scrollbar-none">
           {tabs.map(tb => {
             const count = tb.key === 'active' ? activeBookings.length
-              : tb.key === 'posted' ? postedBookings.length
+              : tb.key === 'posted' ? postedCount
               : tb.key === 'upcoming' ? upcomingAccepted.length
               : tb.key === 'schedules' ? schedules.length
               : historyBookings.length;
