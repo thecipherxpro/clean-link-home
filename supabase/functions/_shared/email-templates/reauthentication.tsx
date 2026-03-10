@@ -14,6 +14,7 @@ import {
   Section,
   Text,
 } from 'npm:@react-email/components@0.0.22'
+import { ShieldCheck } from 'npm:lucide-react@0.462.0'
 
 interface ReauthenticationEmailProps {
   token: string
@@ -23,7 +24,12 @@ const LOGO_URL = 'https://rgxgmhnwfbhsvthdwtqt.supabase.co/storage/v1/object/pub
 
 export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => (
   <Html lang="en" dir="ltr">
-    <Head />
+    <Head>
+      <style>{`
+        @import url('https://fonts.cdnfonts.com/css/uber-move-text');
+        @import url('https://fonts.cdnfonts.com/css/uber-move');
+      `}</style>
+    </Head>
     <Preview>Your Clinlix verification code</Preview>
     <Body style={main}>
       <Section style={topBar} />
@@ -33,8 +39,11 @@ export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => 
         </Section>
         <Hr style={divider} />
         <Section style={contentCard}>
+          <Section style={iconRow}>
+            <ShieldCheck size={20} color={brand} strokeWidth={2} />
+          </Section>
           <Heading style={h1}>Verification code</Heading>
-          <Text style={text}>Use the code below to confirm your identity:</Text>
+          <Text style={textBody}>Use the code below to confirm your identity:</Text>
           <Section style={codeContainer}>
             <Text style={codeStyle}>{token}</Text>
           </Section>
@@ -60,22 +69,24 @@ export default ReauthenticationEmail
 
 const brand = '#0f172a'
 const mutedText = '#64748b'
-const fontStack = "'Uber Move Text', 'Uber Move', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+const headingFont = "'Uber Move', 'Uber Move Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+const bodyFont = "'Uber Move Text', 'Uber Move', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 
-const main = { backgroundColor: '#ffffff', fontFamily: fontStack }
+const main = { backgroundColor: '#ffffff', fontFamily: bodyFont }
 const topBar = { backgroundColor: brand, height: '4px', width: '100%' }
 const container = { maxWidth: '480px', margin: '0 auto', padding: '0 24px' }
 const header = { padding: '28px 0 16px', textAlign: 'center' as const }
 const logo = { margin: '0 auto' }
 const divider = { borderColor: '#e2e8f0', margin: '0' }
 const contentCard = { padding: '32px 0' }
-const h1 = { fontSize: '24px', fontWeight: '700' as const, color: brand, margin: '0 0 16px', lineHeight: '1.3', fontFamily: "'Uber Move', 'Uber Move Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" }
-const text = { fontSize: '15px', color: '#334155', lineHeight: '1.7', margin: '0 0 24px' }
+const iconRow = { marginBottom: '12px' }
+const h1 = { fontSize: '26px', fontWeight: '700' as const, color: brand, margin: '0 0 16px', lineHeight: '1.2', letterSpacing: '-0.3px', fontFamily: headingFont }
+const textBody = { fontSize: '15px', color: '#334155', lineHeight: '1.7', margin: '0 0 24px', fontWeight: '400' as const, fontFamily: bodyFont }
 const codeContainer = { textAlign: 'center' as const, margin: '0 0 24px', padding: '16px', backgroundColor: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0' }
-const codeStyle = { fontFamily: 'Courier, monospace', fontSize: '28px', fontWeight: '700' as const, color: brand, letterSpacing: '4px', margin: '0' }
-const hint = { fontSize: '13px', color: mutedText, lineHeight: '1.6', margin: '0' }
+const codeStyle = { fontFamily: "'Uber Move', Courier, monospace", fontSize: '28px', fontWeight: '700' as const, color: brand, letterSpacing: '6px', margin: '0' }
+const hint = { fontSize: '13px', color: mutedText, lineHeight: '1.6', margin: '0', fontFamily: bodyFont }
 const footer = { padding: '24px 0 32px', textAlign: 'center' as const }
-const footerBrand = { fontSize: '16px', fontWeight: '700' as const, color: brand, margin: '0 0 4px', fontFamily: "'Uber Move', 'Uber Move Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" }
-const footerText = { fontSize: '13px', color: '#475569', margin: '0 0 16px' }
-const footerMuted = { fontSize: '12px', color: '#94a3b8', lineHeight: '1.6', margin: '0 0 8px' }
-const copyright = { fontSize: '11px', color: '#cbd5e1', margin: '8px 0 0' }
+const footerBrand = { fontSize: '16px', fontWeight: '700' as const, color: brand, margin: '0 0 4px', fontFamily: headingFont, letterSpacing: '-0.2px' }
+const footerText = { fontSize: '13px', color: '#475569', margin: '0 0 16px', fontFamily: bodyFont }
+const footerMuted = { fontSize: '12px', color: '#94a3b8', lineHeight: '1.6', margin: '0 0 8px', fontFamily: bodyFont }
+const copyright = { fontSize: '11px', color: '#cbd5e1', margin: '8px 0 0', fontFamily: bodyFont }
