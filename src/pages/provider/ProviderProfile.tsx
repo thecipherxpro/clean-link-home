@@ -3,7 +3,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import UserAvatar from '@/components/UserAvatar';
-import { Settings, Car, Bus, Bike, Footprints, PawPrint, Briefcase, FileText } from 'lucide-react';
+import { Settings, Car, Bus, Bike, Footprints, PawPrint, Briefcase, FileText, Wallet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const transportIcons: Record<string, React.ElementType> = {
