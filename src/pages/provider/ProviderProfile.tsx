@@ -80,6 +80,13 @@ const ProviderProfile = () => {
         {/* Menu */}
         <div className="space-y-2">
           <button
+            onClick={() => navigate('/provider/wallet')}
+            className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left hover:bg-accent transition-colors"
+          >
+            <Wallet className="h-5 w-5 text-muted-foreground" />
+            <span className="font-medium text-foreground">{t('wallet')}</span>
+          </button>
+          <button
             onClick={() => navigate('/provider/settings')}
             className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left hover:bg-accent transition-colors"
           >

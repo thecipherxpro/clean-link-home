@@ -74,6 +74,7 @@ const CustomerHome = () => {
     { icon: PurpleBookings, label: t('bookings'), path: '/customer/bookings' },
     { icon: PurpleChat, label: t('chat'), path: '/customer/chat' },
     { icon: PurpleAddresses, label: t('my_addresses'), path: '/customer/addresses' },
+    { icon: PurplePayments, label: t('payments'), path: '/customer/payments' },
   ];
 
   const formatDate = (dateStr: string) => {

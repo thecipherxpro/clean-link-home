@@ -46,6 +46,7 @@ const AdminDashboard = () => {
     { icon: PurpleAdminBookings, label: t('bookings'), path: '/admin/bookings' },
     { icon: PurpleAdminPricing, label: t('pricing'), path: '/admin/pricing' },
     { icon: PurpleAdminAnalytics, label: t('analytics'), path: '/admin/analytics' },
+    { icon: PurpleAdminFinance, label: t('finance'), path: '/admin/finance' },
   ];
 
   return (
