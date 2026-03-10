@@ -331,6 +331,8 @@ export const translations = {
     users: 'Utilizadores',
     pricing: 'Preços',
     analytics: 'Análises',
+    finance: 'Finanças',
+    payments: 'Pagamentos',
 
     // Customer Home
     welcome: 'Bem-vindo',
