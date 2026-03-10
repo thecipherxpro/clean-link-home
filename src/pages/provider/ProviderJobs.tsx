@@ -357,7 +357,7 @@ const ProviderJobs = () => {
                 return (
                   <button
                     key={scheduleId}
-                    onClick={() => openJobDetail(first)}
+                    onClick={() => openRecurringDetail(groupBookings)}
                     className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
                   >
                     <div className="flex items-start justify-between mb-1">
