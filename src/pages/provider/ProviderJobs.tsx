@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/mobile-sheet';
 import { Textarea } from '@/components/ui/textarea';
 import JobDetailSheet from '@/components/JobDetailSheet';
+import RecurringJobDetailSheet from '@/components/RecurringJobDetailSheet';
 import { useToast } from '@/hooks/use-toast';
 import {
   Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2,
@@ -90,6 +91,8 @@ const ProviderJobs = () => {
   const [sortKey, setSortKey] = useState<SortKey>('newest');
   const [cityFilter, setCityFilter] = useState('');
   const [showSort, setShowSort] = useState(false);
+  const [recurringDetailOpen, setRecurringDetailOpen] = useState(false);
+  const [selectedRecurringGroup, setSelectedRecurringGroup] = useState<JobWithDetails[]>([]);
 
   const fetchJobs = useCallback(async () => {
     if (!user) return;
@@ -196,8 +199,22 @@ const ProviderJobs = () => {
 
   const openApplySheet = () => {
     setDetailOpen(false);
+    setRecurringDetailOpen(false);
     setMessage('');
     setTimeout(() => setApplySheetOpen(true), 300);
+  };
+
+  const openRecurringDetail = async (groupBookings: JobWithDetails[]) => {
+    const first = groupBookings[0];
+    const { data: profileData } = await supabase
+      .from('profiles')
+      .select('first_name, last_name, avatar_url, phone')
+      .eq('user_id', first.customer_id)
+      .single();
+    const enriched = groupBookings.map(b => ({ ...b, customer_profile: profileData || null }));
+    setSelectedRecurringGroup(enriched);
+    setSelectedJob(enriched[0]);
+    setRecurringDetailOpen(true);
   };
 
   const tabs = [
@@ -340,7 +357,7 @@ const ProviderJobs = () => {
                 return (
                   <button
                     key={scheduleId}
-                    onClick={() => openJobDetail(first)}
+                    onClick={() => openRecurringDetail(groupBookings)}
                     className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
                   >
                     <div className="flex items-start justify-between mb-1">
@@ -490,6 +507,14 @@ const ProviderJobs = () => {
         onOpenChange={setDetailOpen}
         applied={selectedJob ? appliedIds.has(selectedJob.id) : false}
         isAccepted={false}
+        onApply={openApplySheet}
+      />
+
+      <RecurringJobDetailSheet
+        bookings={selectedRecurringGroup}
+        open={recurringDetailOpen}
+        onOpenChange={setRecurringDetailOpen}
+        appliedIds={appliedIds}
         onApply={openApplySheet}
       />
 
