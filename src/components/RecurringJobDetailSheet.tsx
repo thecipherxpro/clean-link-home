@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import UserProfileCard from '@/components/UserProfileCard';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValue, useTransform, PanInfo } from 'framer-motion';
 import {
   Calendar, Clock, MapPin, FileText, Timer, Home, Building2,
   PawPrint, BedDouble, Send, CheckCircle, Repeat, Percent, CalendarRange,
