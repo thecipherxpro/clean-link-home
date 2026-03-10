@@ -244,7 +244,7 @@ const RecurringJobDetailSheet = ({
           </div>
 
           {/* ── Scrollable Content ── */}
-          <div className="flex-1 overflow-y-auto overscroll-contain">
+          <div className="flex-1 overflow-y-auto overscroll-contain scrollbar-none">
             <div className="px-5 pt-4 pb-32 space-y-5">
 
               {/* ── Hero Section ── */}
