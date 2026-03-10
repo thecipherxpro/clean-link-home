@@ -199,8 +199,22 @@ const ProviderJobs = () => {
 
   const openApplySheet = () => {
     setDetailOpen(false);
+    setRecurringDetailOpen(false);
     setMessage('');
     setTimeout(() => setApplySheetOpen(true), 300);
+  };
+
+  const openRecurringDetail = async (groupBookings: JobWithDetails[]) => {
+    const first = groupBookings[0];
+    const { data: profileData } = await supabase
+      .from('profiles')
+      .select('first_name, last_name, avatar_url, phone')
+      .eq('user_id', first.customer_id)
+      .single();
+    const enriched = groupBookings.map(b => ({ ...b, customer_profile: profileData || null }));
+    setSelectedRecurringGroup(enriched);
+    setSelectedJob(enriched[0]);
+    setRecurringDetailOpen(true);
   };
 
   const tabs = [
