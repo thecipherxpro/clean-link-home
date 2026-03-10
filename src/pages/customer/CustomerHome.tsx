@@ -15,7 +15,7 @@ import {
   IconTotalBookings, IconActiveNow,
 } from '@/components/icons/DashboardIcons';
 import {
-  PurpleBookNow, PurpleBookings, PurpleChat, PurpleAddresses,
+  PurpleBookNow, PurpleBookings, PurpleChat, PurpleAddresses, PurplePayments,
 } from '@/components/icons/CustomerQuickIcons';
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
