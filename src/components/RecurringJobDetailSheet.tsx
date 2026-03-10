@@ -200,7 +200,7 @@ const RecurringJobDetailSheet = ({
           style={{ x: dragX }}
           className="fixed inset-0 z-50 bg-background flex flex-col"
         >
-          {/* Invisible left-edge drag handle for swipe-back */}
+          {/* Left-edge swipe-back handle with subtle indicator */}
           <motion.div
             className="absolute left-0 top-0 bottom-0 w-10 z-[60] touch-none"
             drag="x"
@@ -217,7 +217,10 @@ const RecurringJobDetailSheet = ({
               }
               dragX.set(0);
             }}
-          />
+          >
+            {/* Subtle edge indicator pill */}
+            <div className="absolute left-1 top-1/2 -translate-y-1/2 w-[3px] h-8 rounded-full bg-muted-foreground/15" />
+          </motion.div>
           {/* ── Sticky Top Nav ── */}
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-md border-b border-border safe-top">
             <div className="flex items-center gap-3 px-4 py-3">
