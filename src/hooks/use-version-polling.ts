@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { purgeAllCaches } from '@/lib/pwa-reset';
 
-const POLL_INTERVAL = 60 * 1000; // 60 seconds
-const LOG_PREFIX = '[VersionCheck]';
+const POLL_INTERVAL = 60_000; // 60 seconds
+const LOG = '[VersionCheck]';
 
 declare global {
   interface Window {
@@ -11,32 +12,39 @@ declare global {
 
 export function useVersionPolling() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
-  const dismissed = useRef(false);
-  const notified = useRef(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  // Guard flags — persist across re-renders, reset only on full page reload
+  const hasNotified = useRef(false);
+  const hasDismissed = useRef(false);
+  const isApplying = useRef(false);
 
   const checkForUpdate = useCallback(async () => {
-    // Skip if already notified or dismissed
-    if (notified.current || dismissed.current) return;
+    // Skip if already notified, dismissed, or applying
+    if (hasNotified.current || hasDismissed.current || isApplying.current) return;
 
     const clientVersion = window.APP_VERSION;
-    // Skip in dev mode or if version not set
     if (!clientVersion || clientVersion === 'dev') return;
 
     try {
       const res = await fetch('/version.json?_t=' + Date.now(), {
         cache: 'no-store',
-        headers: { 'Cache-Control': 'no-cache' },
+        headers: { 'Cache-Control': 'no-cache, no-store', Pragma: 'no-cache' },
       });
       if (!res.ok) return;
 
       const data = await res.json();
-      const serverVersion = data.version;
+      const serverVersion = data?.version;
 
-      console.log(LOG_PREFIX, 'Client:', clientVersion, '| Server:', serverVersion);
+      console.log(LOG, 'Client:', clientVersion, '| Server:', serverVersion);
 
-      if (serverVersion && serverVersion !== 'dev' && serverVersion !== clientVersion) {
-        console.log(LOG_PREFIX, '🔄 Update detected!', { from: clientVersion, to: serverVersion });
-        notified.current = true;
+      if (
+        serverVersion &&
+        serverVersion !== 'dev' &&
+        serverVersion !== clientVersion
+      ) {
+        console.log(LOG, '🔄 Update detected!', { from: clientVersion, to: serverVersion });
+        hasNotified.current = true; // one-time flag
         setUpdateAvailable(true);
       }
     } catch {
@@ -44,52 +52,29 @@ export function useVersionPolling() {
     }
   }, []);
 
+  /** Purge all caches + reload */
   const applyUpdate = useCallback(async () => {
-    console.log(LOG_PREFIX, '🚀 Refresh triggered — clearing caches...');
+    if (isApplying.current) return; // prevent double-trigger
+    isApplying.current = true;
+    setIsUpdating(true);
 
-    // 1. Clear all service worker caches
-    if ('caches' in window) {
-      try {
-        const cacheNames = await caches.keys();
-        await Promise.all(cacheNames.map((name) => caches.delete(name)));
-        console.log(LOG_PREFIX, 'Cleared', cacheNames.length, 'cache(s)');
-      } catch (e) {
-        console.warn(LOG_PREFIX, 'Cache clear failed:', e);
-      }
-    }
+    console.log(LOG, '🚀 Applying update — purging caches...');
+    await purgeAllCaches();
 
-    // 2. Tell service worker to skip waiting
-    if ('serviceWorker' in navigator) {
-      try {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (reg?.waiting) {
-          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-        }
-        // Unregister to ensure clean slate on next load
-        await reg?.unregister();
-        console.log(LOG_PREFIX, 'Service worker unregistered');
-      } catch (e) {
-        console.warn(LOG_PREFIX, 'SW cleanup failed:', e);
-      }
-    }
-
-    // 3. Hard reload — bypass browser cache
+    console.log(LOG, '🔄 Reloading app...');
     window.location.reload();
   }, []);
 
+  /** Dismiss — stops further checks this session */
   const dismissUpdate = useCallback(() => {
-    dismissed.current = true;
+    hasDismissed.current = true;
     setUpdateAvailable(false);
-    console.log(LOG_PREFIX, 'Update dismissed by user');
+    console.log(LOG, 'Update dismissed by user');
   }, []);
 
-  // Start polling
+  // Polling timer
   useEffect(() => {
-    // Delay first check by 5s to not interfere with initial load
-    const timeout = setTimeout(() => {
-      checkForUpdate();
-    }, 5000);
-
+    const timeout = setTimeout(checkForUpdate, 5_000); // first check after 5s
     const interval = setInterval(checkForUpdate, POLL_INTERVAL);
     return () => {
       clearTimeout(timeout);
@@ -97,27 +82,28 @@ export function useVersionPolling() {
     };
   }, [checkForUpdate]);
 
-  // Listen for SW controller change (new SW activated externally)
+  // SW controller change (new SW activated externally)
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
-    const onControllerChange = () => {
-      console.log(LOG_PREFIX, 'SW controller changed — update available');
-      if (!dismissed.current) setUpdateAvailable(true);
-    };
-    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
-    return () => navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
-  }, []);
-
-  // Listen for visibility change — check immediately when user returns to tab
-  useEffect(() => {
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        checkForUpdate();
+    const handler = () => {
+      console.log(LOG, 'SW controller changed');
+      if (!hasDismissed.current && !hasNotified.current) {
+        hasNotified.current = true;
+        setUpdateAvailable(true);
       }
     };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+    navigator.serviceWorker.addEventListener('controllerchange', handler);
+    return () => navigator.serviceWorker.removeEventListener('controllerchange', handler);
+  }, []);
+
+  // Check on tab re-focus
+  useEffect(() => {
+    const handler = () => {
+      if (document.visibilityState === 'visible') checkForUpdate();
+    };
+    document.addEventListener('visibilitychange', handler);
+    return () => document.removeEventListener('visibilitychange', handler);
   }, [checkForUpdate]);
 
-  return { updateAvailable, applyUpdate, dismissUpdate };
+  return { updateAvailable, isUpdating, applyUpdate, dismissUpdate };
 }

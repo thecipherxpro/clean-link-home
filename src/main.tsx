@@ -1,6 +1,8 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+// Register global resetApp() for console debugging
+import "@/lib/pwa-reset";
 
 // Log current version
 console.log('[App] Version:', window.APP_VERSION ?? 'dev');
@@ -21,6 +23,8 @@ if ('serviceWorker' in navigator) {
           newWorker.addEventListener('statechange', () => {
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
               console.log('[SW] New version installed, update available');
+              // Tell it to activate immediately
+              newWorker.postMessage({ type: 'SKIP_WAITING' });
             }
           });
         }
