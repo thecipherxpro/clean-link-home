@@ -484,7 +484,19 @@ const RecurringJobDetailSheet = ({
 
               {/* ── Reference ── */}
               <CardSection label={pt ? 'Referência' : 'Reference'}>
-                <DetailRow icon={Hash} label={pt ? 'ID do Horário' : 'Schedule ID'} value={first.schedule_id?.slice(0, 8).toUpperCase() || '—'} />
+                <div className="space-y-4">
+                  <DetailRow icon={Hash} label={pt ? 'ID do Horário' : 'Schedule ID'} value={first.schedule_id?.slice(0, 8).toUpperCase() || '—'} />
+                  <DetailRow icon={Hash} label={pt ? 'ID da Reserva' : 'Booking ID'} value={first.id.slice(0, 8).toUpperCase()} />
+                  <DetailRow
+                    icon={Calendar}
+                    label={pt ? 'Criado em' : 'Created'}
+                    value={(() => {
+                      try {
+                        return format(parseISO(first.created_at), "MMM d, yyyy 'at' h:mm a", { locale: pt ? ptLocale : undefined });
+                      } catch { return first.created_at; }
+                    })()}
+                  />
+                </div>
               </CardSection>
             </div>
           </div>
