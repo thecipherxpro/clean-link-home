@@ -510,6 +510,14 @@ const ProviderJobs = () => {
         onApply={openApplySheet}
       />
 
+      <RecurringJobDetailSheet
+        bookings={selectedRecurringGroup}
+        open={recurringDetailOpen}
+        onOpenChange={setRecurringDetailOpen}
+        appliedIds={appliedIds}
+        onApply={openApplySheet}
+      />
+
       <MobileSheet open={applySheetOpen} onOpenChange={setApplySheetOpen}>
         <MobileSheetContent>
           <MobileSheetHeader>
