@@ -1,9 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import UserProfileCard from '@/components/UserProfileCard';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValue, useTransform, PanInfo } from 'framer-motion';
 import {
   Calendar, Clock, MapPin, FileText, Timer, Home, Building2,
   PawPrint, BedDouble, Send, CheckCircle, Repeat, Percent, CalendarRange,
@@ -108,6 +108,23 @@ const RecurringJobDetailSheet = ({
     return { upcomingDates: upcoming, pastDates: past };
   }, [bookings]);
 
+  const dragX = useMotionValue(0);
+  const bgOpacity = useTransform(dragX, [0, 300], [1, 0.3]);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isEdgeSwipe = useRef(false);
+
+  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
+    if (info.offset.x > 100 || info.velocity.x > 500) {
+      onOpenChange(false);
+      if (navigator.vibrate) navigator.vibrate(8);
+    }
+  }, [onOpenChange]);
+
+  const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    swipeStartRef.current = { x: e.clientX, y: e.clientY };
+    isEdgeSwipe.current = e.clientX <= 40;
+  }, []);
+
   if (bookings.length === 0) return null;
 
   const first = bookings[0];
@@ -180,8 +197,27 @@ const RecurringJobDetailSheet = ({
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+          style={{ x: dragX }}
           className="fixed inset-0 z-50 bg-background flex flex-col"
         >
+          {/* Invisible left-edge drag handle for swipe-back */}
+          <motion.div
+            className="absolute left-0 top-0 bottom-0 w-10 z-[60] touch-none"
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={{ left: 0, right: 0.8 }}
+            dragSnapToOrigin
+            onDrag={(_, info) => {
+              dragX.set(Math.max(0, info.offset.x));
+            }}
+            onDragEnd={(_, info) => {
+              if (info.offset.x > 100 || info.velocity.x > 400) {
+                onOpenChange(false);
+                if (navigator.vibrate) navigator.vibrate(8);
+              }
+              dragX.set(0);
+            }}
+          />
           {/* ── Sticky Top Nav ── */}
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-md border-b border-border safe-top">
             <div className="flex items-center gap-3 px-4 py-3">
