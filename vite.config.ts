@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
       react(),
       mode === "development" && componentTagger(),
       VitePWA({
-        registerType: "prompt",
+        registerType: "autoUpdate",
         includeAssets: ["favicon.ico", "favicon.png", "icons/apple-touch-icon.png", "offline.html"],
         manifest: {
           name: "Clinlix",
