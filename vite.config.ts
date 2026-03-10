@@ -81,8 +81,8 @@ export default defineConfig(({ mode }) => {
           navigateFallbackDenylist: [/^\/~oauth/, /^\/meta\.json/, /^\/version\.json/],
           globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}"],
           cleanupOutdatedCaches: true,
-          skipWaiting: false,
-          clientsClaim: true,
+        skipWaiting: true,
+        clientsClaim: true,
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/.*\.supabase\.co\/auth\/.*/i,
