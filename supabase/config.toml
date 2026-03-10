@@ -3,3 +3,5 @@ project_id = "rgxgmhnwfbhsvthdwtqt"
 [functions]
   [functions.auth-email-hook]
     verify_jwt = false
+  [functions.create-payment]
+    verify_jwt = false
