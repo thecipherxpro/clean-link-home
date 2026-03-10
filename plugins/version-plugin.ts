@@ -3,17 +3,62 @@ import fs from 'fs';
 import path from 'path';
 
 /**
- * Vite plugin that generates a public/meta.json with a unique build ID
- * on each production build. The client polls this to detect new versions.
+ * Vite plugin that:
+ * 1. Generates public/version.json with a unique build ID on each production build
+ * 2. Injects window.APP_VERSION into the HTML entry point
+ * The client polls version.json to detect new deployments.
  */
 export function versionPlugin(): Plugin {
+  const version = generateVersion();
+  const buildTime = new Date().toISOString();
+
   return {
     name: 'version-plugin',
+
+    // Inject APP_VERSION into HTML so it's available immediately
+    transformIndexHtml() {
+      return [
+        {
+          tag: 'script',
+          attrs: { type: 'text/javascript' },
+          children: `window.APP_VERSION = "${version}";`,
+          injectTo: 'head-prepend',
+        },
+        // Prevent aggressive HTML caching
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Cache-Control', content: 'no-cache, no-store, must-revalidate' },
+          injectTo: 'head',
+        },
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Pragma', content: 'no-cache' },
+          injectTo: 'head',
+        },
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Expires', content: '0' },
+          injectTo: 'head',
+        },
+      ];
+    },
+
+    // Write version.json into dist after build
     writeBundle(options) {
       const outDir = options.dir || 'dist';
-      const version = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
-      const meta = { version, buildTime: new Date().toISOString() };
-      fs.writeFileSync(path.resolve(outDir, 'meta.json'), JSON.stringify(meta));
+      const meta = { version, build_time: buildTime };
+      fs.writeFileSync(path.resolve(outDir, 'version.json'), JSON.stringify(meta));
+      // Keep legacy meta.json for backwards compat during rollout
+      fs.writeFileSync(path.resolve(outDir, 'meta.json'), JSON.stringify({ version, buildTime }));
     },
   };
+}
+
+function generateVersion(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const seq = Math.floor(now.getHours() * 60 + now.getMinutes()); // unique per-minute build number
+  return `${y}.${m}.${d}.${seq}`;
 }

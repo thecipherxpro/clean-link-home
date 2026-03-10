@@ -15,23 +15,24 @@ const UpdatePrompt = () => {
           transition={{ type: 'spring', damping: 20, stiffness: 300 }}
           className="fixed top-0 left-0 right-0 z-[9999] safe-top"
         >
-          <div className="mx-4 mt-4 flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-lg">
+          <div className="mx-4 mt-4 flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-lg backdrop-blur-sm">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
               <RefreshCw className="h-5 w-5 text-primary" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-foreground">Update Available</p>
-              <p className="text-xs text-muted-foreground">A new version is ready.</p>
+              <p className="text-sm font-semibold text-foreground">New version available</p>
+              <p className="text-xs text-muted-foreground">Refresh the app to update.</p>
             </div>
             <button
               onClick={applyUpdate}
               className="shrink-0 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground active:scale-95 transition-transform"
             >
-              Update
+              Refresh
             </button>
             <button
               onClick={dismissUpdate}
               className="shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-accent active:scale-95 transition-transform"
+              aria-label="Dismiss update"
             >
               <X className="h-4 w-4" />
             </button>

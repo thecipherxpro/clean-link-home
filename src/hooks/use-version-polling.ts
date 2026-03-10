@@ -1,75 +1,116 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
-const POLL_INTERVAL = 5 * 60 * 1000; // 5 minutes
-const VERSION_KEY = 'clinlix_app_version';
+const POLL_INTERVAL = 60 * 1000; // 60 seconds
+const LOG_PREFIX = '[VersionCheck]';
+
+declare global {
+  interface Window {
+    APP_VERSION?: string;
+  }
+}
 
 export function useVersionPolling() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
-  const knownVersion = useRef<string | null>(null);
+  const dismissed = useRef(false);
 
   const checkForUpdate = useCallback(async () => {
     try {
-      const res = await fetch('/meta.json?t=' + Date.now(), { cache: 'no-store' });
+      const res = await fetch('/version.json?_t=' + Date.now(), {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      });
       if (!res.ok) return;
+
       const data = await res.json();
       const serverVersion = data.version;
+      const clientVersion = window.APP_VERSION;
 
-      if (!knownVersion.current) {
-        // First check — store the version
-        knownVersion.current = serverVersion;
-        const stored = localStorage.getItem(VERSION_KEY);
-        if (stored && stored !== serverVersion) {
-          // Version changed since last visit
-          setUpdateAvailable(true);
-          localStorage.setItem(VERSION_KEY, serverVersion);
-        } else {
-          localStorage.setItem(VERSION_KEY, serverVersion);
-        }
-      } else if (serverVersion !== knownVersion.current) {
-        // Version changed while app is running
-        knownVersion.current = serverVersion;
-        localStorage.setItem(VERSION_KEY, serverVersion);
+      console.log(LOG_PREFIX, 'Client version:', clientVersion);
+      console.log(LOG_PREFIX, 'Server version:', serverVersion);
+
+      if (clientVersion && serverVersion && serverVersion !== clientVersion && !dismissed.current) {
+        console.log(LOG_PREFIX, '🔄 Update detected!', { from: clientVersion, to: serverVersion });
         setUpdateAvailable(true);
       }
     } catch {
-      // Network error — skip
+      // Network error — skip silently
     }
   }, []);
 
-  const applyUpdate = useCallback(() => {
-    // Tell service worker to skip waiting if available
+  const applyUpdate = useCallback(async () => {
+    console.log(LOG_PREFIX, '🚀 Refresh triggered — clearing caches...');
+
+    // 1. Clear all service worker caches
+    if ('caches' in window) {
+      try {
+        const cacheNames = await caches.keys();
+        await Promise.all(cacheNames.map((name) => caches.delete(name)));
+        console.log(LOG_PREFIX, 'Cleared', cacheNames.length, 'cache(s)');
+      } catch (e) {
+        console.warn(LOG_PREFIX, 'Cache clear failed:', e);
+      }
+    }
+
+    // 2. Tell service worker to skip waiting
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistration().then((reg) => {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
         if (reg?.waiting) {
           reg.waiting.postMessage({ type: 'SKIP_WAITING' });
         }
-      });
+        // Unregister to ensure clean slate on next load
+        await reg?.unregister();
+        console.log(LOG_PREFIX, 'Service worker unregistered');
+      } catch (e) {
+        console.warn(LOG_PREFIX, 'SW cleanup failed:', e);
+      }
     }
-    // Hard reload to get new assets
+
+    // 3. Hard reload — bypass browser cache
     window.location.reload();
   }, []);
 
   const dismissUpdate = useCallback(() => {
+    dismissed.current = true;
     setUpdateAvailable(false);
+    console.log(LOG_PREFIX, 'Update dismissed by user');
   }, []);
 
+  // Start polling
   useEffect(() => {
-    checkForUpdate();
+    // Delay first check by 5s to not interfere with initial load
+    const timeout = setTimeout(() => {
+      checkForUpdate();
+    }, 5000);
+
     const interval = setInterval(checkForUpdate, POLL_INTERVAL);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+    };
   }, [checkForUpdate]);
 
-  // Also listen for SW controller change (new SW activated)
+  // Listen for SW controller change (new SW activated externally)
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
-
     const onControllerChange = () => {
-      setUpdateAvailable(true);
+      console.log(LOG_PREFIX, 'SW controller changed — update available');
+      if (!dismissed.current) setUpdateAvailable(true);
     };
-
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
     return () => navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
   }, []);
+
+  // Listen for visibility change — check immediately when user returns to tab
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkForUpdate();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [checkForUpdate]);
 
   return { updateAvailable, applyUpdate, dismissUpdate };
 }
