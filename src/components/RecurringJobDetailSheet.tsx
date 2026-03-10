@@ -166,11 +166,25 @@ const RecurringJobDetailSheet = ({
   const hasMoreDates = bookings.length > 4;
   const extras = Array.isArray(first.extras) ? first.extras : [];
 
-  const openDirections = () => {
-    if (!addr) return;
-    const query = encodeURIComponent(`${addr.street}, ${addr.city}${addr.postal_code ? ` ${addr.postal_code}` : ''}`);
-    window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
-  };
+  const dragX = useMotionValue(0);
+  const bgOpacity = useTransform(dragX, [0, 300], [1, 0.3]);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isEdgeSwipe = useRef(false);
+
+  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
+    // Dismiss if dragged far enough or fast enough to the right
+    if (info.offset.x > 100 || info.velocity.x > 500) {
+      onOpenChange(false);
+      // Haptic feedback
+      if (navigator.vibrate) navigator.vibrate(8);
+    }
+  }, [onOpenChange]);
+
+  // Only allow drag from left 40px edge
+  const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    swipeStartRef.current = { x: e.clientX, y: e.clientY };
+    isEdgeSwipe.current = e.clientX <= 40;
+  }, []);
 
   return (
     <AnimatePresence>
@@ -180,7 +194,21 @@ const RecurringJobDetailSheet = ({
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          className="fixed inset-0 z-50 bg-background flex flex-col"
+          style={{ x: dragX, opacity: bgOpacity }}
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={{ left: 0, right: 0.6 }}
+          dragDirectionLock
+          dragListener={false}
+          onDragEnd={handleDragEnd}
+          onPointerDown={handlePointerDown}
+          onPointerMove={(e) => {
+            // Only start drag if it was an edge swipe
+            if (isEdgeSwipe.current) {
+              // framer handles the rest via drag
+            }
+          }}
+          className="fixed inset-0 z-50 bg-background flex flex-col touch-pan-y"
         >
           {/* ── Sticky Top Nav ── */}
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-md border-b border-border safe-top">
