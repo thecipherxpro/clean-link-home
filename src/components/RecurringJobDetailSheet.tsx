@@ -100,6 +100,22 @@ const RecurringJobDetailSheet = ({
   const pt = language === 'pt';
   const [showAllDates, setShowAllDates] = useState(false);
 
+  // Categorize dates (hook must be before early return)
+  const { upcomingDates, pastDates } = useMemo(() => {
+    const upcoming: RecurringBooking[] = [];
+    const past: RecurringBooking[] = [];
+    bookings.forEach((b) => {
+      try {
+        const d = parseISO(b.scheduled_date);
+        if (isToday(d) || isFuture(d)) upcoming.push(b);
+        else past.push(b);
+      } catch {
+        upcoming.push(b);
+      }
+    });
+    return { upcomingDates: upcoming, pastDates: past };
+  }, [bookings]);
+
   if (bookings.length === 0) return null;
 
   const first = bookings[0];
@@ -161,22 +177,6 @@ const RecurringJobDetailSheet = ({
     if (num === 0) return pt ? 'Estúdio / T0' : 'Bachelor / Studio';
     return `${num} ${pt ? 'quartos' : 'beds'}`;
   };
-
-  // Categorize dates
-  const { upcomingDates, pastDates } = useMemo(() => {
-    const upcoming: RecurringBooking[] = [];
-    const past: RecurringBooking[] = [];
-    bookings.forEach((b) => {
-      try {
-        const d = parseISO(b.scheduled_date);
-        if (isToday(d) || isFuture(d)) upcoming.push(b);
-        else past.push(b);
-      } catch {
-        upcoming.push(b);
-      }
-    });
-    return { upcomingDates: upcoming, pastDates: past };
-  }, [bookings]);
 
   const visibleDates = showAllDates ? bookings : bookings.slice(0, 4);
   const hasMoreDates = bookings.length > 4;
