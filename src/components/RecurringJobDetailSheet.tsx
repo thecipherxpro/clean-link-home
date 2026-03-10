@@ -108,6 +108,23 @@ const RecurringJobDetailSheet = ({
     return { upcomingDates: upcoming, pastDates: past };
   }, [bookings]);
 
+  const dragX = useMotionValue(0);
+  const bgOpacity = useTransform(dragX, [0, 300], [1, 0.3]);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isEdgeSwipe = useRef(false);
+
+  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
+    if (info.offset.x > 100 || info.velocity.x > 500) {
+      onOpenChange(false);
+      if (navigator.vibrate) navigator.vibrate(8);
+    }
+  }, [onOpenChange]);
+
+  const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    swipeStartRef.current = { x: e.clientX, y: e.clientY };
+    isEdgeSwipe.current = e.clientX <= 40;
+  }, []);
+
   if (bookings.length === 0) return null;
 
   const first = bookings[0];
