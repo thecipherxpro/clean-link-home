@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import {
   HomeIcon, BookIcon, CalendarIcon, ProfileIcon,
   DashboardIcon, JobsIcon, WalletIcon,
-  UsersIcon, PricingIcon, AnalyticsIcon,
+  UsersIcon, PricingIcon, AnalyticsIcon, FinanceIcon,
 } from '@/components/icons/NavIcons';
 
 interface NavItem {
