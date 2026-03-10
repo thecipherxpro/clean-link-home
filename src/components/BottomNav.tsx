@@ -37,8 +37,8 @@ const BottomNav = () => {
   const adminItems: NavItem[] = [
     { icon: DashboardIcon, label: t('dashboard'), path: '/admin' },
     { icon: UsersIcon, label: t('users'), path: '/admin/users' },
-    { icon: PricingIcon, label: t('pricing'), path: '/admin/pricing' },
     { icon: CalendarIcon, label: t('bookings'), path: '/admin/bookings' },
+    { icon: FinanceIcon, label: t('finance'), path: '/admin/finance' },
     { icon: AnalyticsIcon, label: t('analytics'), path: '/admin/analytics' },
   ];
 

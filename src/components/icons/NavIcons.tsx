@@ -152,6 +152,24 @@ export const AnalyticsIcon: React.FC<IconProps> = ({ filled, className }) =>
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
   );
 
+export const FinanceIcon: React.FC<IconProps> = ({ filled, className }) =>
+  filled ? (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="6" width="20" height="14" rx="2.5" fill={C} opacity="0.15"/>
+      <rect x="2" y="6" width="20" height="14" rx="2.5"/>
+      <path d="M2 10h20"/>
+      <path d="M6 14h.01"/>
+      <path d="M10 14h4"/>
+    </svg>
+  ) : (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="6" width="20" height="14" rx="2.5"/>
+      <path d="M2 10h20"/>
+      <path d="M6 14h.01"/>
+      <path d="M10 14h4"/>
+    </svg>
+  );
+
 /* ── Header action icons (purple-themed) ── */
 
 export const SearchIcon: React.FC<{ className?: string }> = ({ className }) => (
