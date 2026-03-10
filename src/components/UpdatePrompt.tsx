@@ -1,5 +1,5 @@
 import { useVersionPolling } from '@/hooks/use-version-polling';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { RefreshCw, X } from 'lucide-react';
 
 const UpdatePrompt = () => {
