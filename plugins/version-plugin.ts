@@ -27,7 +27,7 @@ export function versionPlugin(): Plugin {
         {
           tag: 'script',
           attrs: { type: 'text/javascript' },
-          children: `window.APP_VERSION = "${version}";`,
+          children: `window.APP_VERSION = "${v}";`,
           injectTo: 'head-prepend',
         },
         // Prevent aggressive HTML caching
