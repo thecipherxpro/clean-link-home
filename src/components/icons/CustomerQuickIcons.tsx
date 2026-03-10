@@ -59,6 +59,18 @@ export const PurpleChat: React.FC<IconProps> = ({ className }) => (
   </svg>
 );
 
+/** Payments — credit card */
+export const PurplePayments: React.FC<IconProps> = ({ className }) => (
+  <svg className={className} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="48" height="48" rx="14" fill={BG} />
+    <rect x="9" y="15" width="26" height="18" rx="3" fill={FILL} opacity="0.12" />
+    <rect x="9" y="15" width="26" height="18" rx="3" stroke={FILL} strokeWidth="1.8" fill="none" />
+    <line x1="9" y1="21" x2="35" y2="21" stroke={FILL} strokeWidth="2" />
+    <rect x="13" y="26" width="8" height="3" rx="1" fill={FILL} opacity="0.5" />
+    <circle cx="30" cy="27.5" r="2" fill={FILL} />
+  </svg>
+);
+
 /** Addresses — map pin with house */
 export const PurpleAddresses: React.FC<IconProps> = ({ className }) => (
   <svg className={className} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">

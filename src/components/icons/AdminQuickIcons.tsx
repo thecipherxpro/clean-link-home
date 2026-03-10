@@ -56,6 +56,18 @@ export const PurpleAdminAnalytics: React.FC<IconProps> = ({ className }) => (
   </svg>
 );
 
+/** Admin: Finance — banknote */
+export const PurpleAdminFinance: React.FC<IconProps> = ({ className }) => (
+  <svg className={className} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="48" height="48" rx="14" fill={BG} />
+    <rect x="9" y="15" width="26" height="18" rx="3" fill={FILL_LIGHT} />
+    <rect x="9" y="15" width="26" height="18" rx="3" stroke={FILL} strokeWidth="1.8" fill="none" />
+    <line x1="9" y1="21" x2="35" y2="21" stroke={FILL} strokeWidth="1.8" />
+    <circle cx="14" cy="27" r="1.2" fill={FILL} />
+    <line x1="18" y1="27" x2="26" y2="27" stroke={FILL} strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+
 /** Stat: Revenue — coin stack */
 export const IconRevenue: React.FC<IconProps> = ({ className }) => (
   <svg className={className} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">

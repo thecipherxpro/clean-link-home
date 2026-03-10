@@ -15,7 +15,7 @@ import {
   IconTotalBookings, IconActiveNow,
 } from '@/components/icons/DashboardIcons';
 import {
-  PurpleBookNow, PurpleBookings, PurpleChat, PurpleAddresses,
+  PurpleBookNow, PurpleBookings, PurpleChat, PurpleAddresses, PurplePayments,
 } from '@/components/icons/CustomerQuickIcons';
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
@@ -74,6 +74,7 @@ const CustomerHome = () => {
     { icon: PurpleBookings, label: t('bookings'), path: '/customer/bookings' },
     { icon: PurpleChat, label: t('chat'), path: '/customer/chat' },
     { icon: PurpleAddresses, label: t('my_addresses'), path: '/customer/addresses' },
+    { icon: PurplePayments, label: t('payments'), path: '/customer/payments' },
   ];
 
   const formatDate = (dateStr: string) => {
