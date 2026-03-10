@@ -54,6 +54,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminPricing from "./pages/admin/AdminPricing";
 import AdminBookings from "./pages/admin/AdminBookings";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminFinance from "./pages/admin/AdminFinance";
 import AdminProfile from "./pages/admin/AdminProfile";
 
 const queryClient = new QueryClient();
