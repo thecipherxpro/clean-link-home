@@ -91,6 +91,9 @@ const ProviderJobs = () => {
   const [sortKey, setSortKey] = useState<SortKey>('newest');
   const [cityFilter, setCityFilter] = useState('');
   const [showSort, setShowSort] = useState(false);
+  const [recurringDetailOpen, setRecurringDetailOpen] = useState(false);
+  const [selectedRecurringGroup, setSelectedRecurringGroup] = useState<JobWithDetails[]>([]);
+  const [showSort, setShowSort] = useState(false);
 
   const fetchJobs = useCallback(async () => {
     if (!user) return;
