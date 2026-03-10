@@ -74,6 +74,8 @@ export const translations = {
     users: 'Users',
     pricing: 'Pricing',
     analytics: 'Analytics',
+    finance: 'Finance',
+    payments: 'Payments',
 
     // Customer Home
     welcome: 'Welcome',
@@ -329,6 +331,8 @@ export const translations = {
     users: 'Utilizadores',
     pricing: 'Preços',
     analytics: 'Análises',
+    finance: 'Finanças',
+    payments: 'Pagamentos',
 
     // Customer Home
     welcome: 'Bem-vindo',

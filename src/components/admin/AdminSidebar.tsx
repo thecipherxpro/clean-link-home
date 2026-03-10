@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Tag, Calendar, BarChart3 } from 'lucide-react';
+import { LayoutDashboard, Users, Tag, Calendar, BarChart3, Banknote } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import clinlixLogo from '@/assets/clinlix-logo.png';
 import { useLocation } from 'react-router-dom';
@@ -27,6 +27,7 @@ export function AdminSidebar() {
     { title: t('pricing'), url: '/admin/pricing', icon: Tag },
     { title: t('bookings'), url: '/admin/bookings', icon: Calendar },
     { title: t('analytics'), url: '/admin/analytics', icon: BarChart3 },
+    { title: t('finance'), url: '/admin/finance', icon: Banknote },
   ];
 
   return (

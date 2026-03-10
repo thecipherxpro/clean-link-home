@@ -6,7 +6,7 @@ import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import UserAvatar from '@/components/UserAvatar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Settings, MapPin, Mail, Phone, Globe, Camera } from 'lucide-react';
+import { Settings, MapPin, Mail, Phone, Globe, Camera, CreditCard } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 
@@ -107,6 +107,13 @@ const CustomerProfile = () => {
 
         {/* Menu */}
         <div className="space-y-2">
+          <button
+            onClick={() => navigate('/customer/payments')}
+            className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left hover:bg-accent"
+          >
+            <CreditCard className="h-5 w-5 text-muted-foreground" />
+            <span className="font-medium text-foreground">{t('payments')}</span>
+          </button>
           <button
             onClick={() => navigate('/customer/settings')}
             className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-4 text-left hover:bg-accent"

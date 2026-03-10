@@ -31,6 +31,7 @@ import CustomerChat from "./pages/customer/CustomerChat";
 import CustomerProfile from "./pages/customer/CustomerProfile";
 import CustomerAddresses from "./pages/customer/CustomerAddresses";
 import CustomerSettings from "./pages/customer/CustomerSettings";
+import CustomerPayments from "./pages/customer/CustomerPayments";
 import CustomerActiveJob from "./pages/customer/CustomerActiveJob";
 // CustomerSchedules is now integrated into CustomerBookings as a tab
 
@@ -53,6 +54,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 import AdminPricing from "./pages/admin/AdminPricing";
 import AdminBookings from "./pages/admin/AdminBookings";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminFinance from "./pages/admin/AdminFinance";
 import AdminProfile from "./pages/admin/AdminProfile";
 
 const queryClient = new QueryClient();
@@ -93,6 +95,7 @@ const App = () => (
               <Route path="/customer/profile" element={<ProtectedRoute allowedRoles={['customer']}><CustomerProfile /></ProtectedRoute>} />
               <Route path="/customer/addresses" element={<ProtectedRoute allowedRoles={['customer']}><CustomerAddresses /></ProtectedRoute>} />
               <Route path="/customer/settings" element={<ProtectedRoute allowedRoles={['customer']}><CustomerSettings /></ProtectedRoute>} />
+              <Route path="/customer/payments" element={<ProtectedRoute allowedRoles={['customer']}><CustomerPayments /></ProtectedRoute>} />
               <Route path="/customer/booking/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><BookingDetail /></ProtectedRoute>} />
               <Route path="/customer/active-job/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><CustomerActiveJob /></ProtectedRoute>} />
               <Route path="/customer/help" element={<ProtectedRoute allowedRoles={['customer']}><HelpPage /></ProtectedRoute>} />
@@ -122,6 +125,7 @@ const App = () => (
                 <Route path="pricing" element={<AdminPricing />} />
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="analytics" element={<AdminAnalytics />} />
+                <Route path="finance" element={<AdminFinance />} />
                 <Route path="profile" element={<AdminProfile />} />
               </Route>
 

@@ -165,6 +165,60 @@ export type Database = {
           },
         ]
       }
+      customer_transactions: {
+        Row: {
+          amount: number
+          booking_id: string | null
+          created_at: string
+          customer_id: string
+          description: string | null
+          failure_reason: string | null
+          id: string
+          payment_card_id: string | null
+          status: Database["public"]["Enums"]["customer_txn_status"]
+          stripe_charge_id: string | null
+        }
+        Insert: {
+          amount: number
+          booking_id?: string | null
+          created_at?: string
+          customer_id: string
+          description?: string | null
+          failure_reason?: string | null
+          id?: string
+          payment_card_id?: string | null
+          status?: Database["public"]["Enums"]["customer_txn_status"]
+          stripe_charge_id?: string | null
+        }
+        Update: {
+          amount?: number
+          booking_id?: string | null
+          created_at?: string
+          customer_id?: string
+          description?: string | null
+          failure_reason?: string | null
+          id?: string
+          payment_card_id?: string | null
+          status?: Database["public"]["Enums"]["customer_txn_status"]
+          stripe_charge_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_transactions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_transactions_payment_card_id_fkey"
+            columns: ["payment_card_id"]
+            isOneToOne: false
+            referencedRelation: "payment_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       extra_time_requests: {
         Row: {
           booking_id: string
@@ -357,6 +411,45 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_cards: {
+        Row: {
+          brand: string
+          cardholder_name: string
+          created_at: string
+          exp_month: number
+          exp_year: number
+          id: string
+          is_default: boolean
+          last_four: string
+          stripe_payment_method_id: string | null
+          user_id: string
+        }
+        Insert: {
+          brand?: string
+          cardholder_name: string
+          created_at?: string
+          exp_month: number
+          exp_year: number
+          id?: string
+          is_default?: boolean
+          last_four: string
+          stripe_payment_method_id?: string | null
+          user_id: string
+        }
+        Update: {
+          brand?: string
+          cardholder_name?: string
+          created_at?: string
+          exp_month?: number
+          exp_year?: number
+          id?: string
+          is_default?: boolean
+          last_four?: string
+          stripe_payment_method_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -411,6 +504,90 @@ export type Database = {
           updated_at?: string
           user_id?: string
           years_experience?: number | null
+        }
+        Relationships: []
+      }
+      provider_invoices: {
+        Row: {
+          created_at: string
+          gross_amount: number
+          id: string
+          jobs_count: number
+          net_amount: number
+          paid_at: string | null
+          period_end: string
+          period_start: string
+          platform_fee: number
+          provider_id: string
+          status: Database["public"]["Enums"]["invoice_status"]
+        }
+        Insert: {
+          created_at?: string
+          gross_amount?: number
+          id?: string
+          jobs_count?: number
+          net_amount?: number
+          paid_at?: string | null
+          period_end: string
+          period_start: string
+          platform_fee?: number
+          provider_id: string
+          status?: Database["public"]["Enums"]["invoice_status"]
+        }
+        Update: {
+          created_at?: string
+          gross_amount?: number
+          id?: string
+          jobs_count?: number
+          net_amount?: number
+          paid_at?: string | null
+          period_end?: string
+          period_start?: string
+          platform_fee?: number
+          provider_id?: string
+          status?: Database["public"]["Enums"]["invoice_status"]
+        }
+        Relationships: []
+      }
+      provider_payout_info: {
+        Row: {
+          city: string
+          country: string
+          created_at: string
+          date_of_birth: string
+          iban: string
+          id: string
+          legal_full_name: string
+          postal_code: string
+          street: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          city: string
+          country?: string
+          created_at?: string
+          date_of_birth: string
+          iban: string
+          id?: string
+          legal_full_name: string
+          postal_code: string
+          street: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string
+          country?: string
+          created_at?: string
+          date_of_birth?: string
+          iban?: string
+          id?: string
+          legal_full_name?: string
+          postal_code?: string
+          street?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -612,8 +789,10 @@ export type Database = {
         | "completed"
         | "cancelled"
       country_code: "PT" | "CA"
+      customer_txn_status: "succeeded" | "failed" | "pending" | "refunded"
       extra_time_status: "pending" | "approved" | "rejected"
       gender_type: "male" | "female" | "other"
+      invoice_status: "pending" | "paid" | "cancelled"
       package_type: "bachelor" | "1bed" | "2bed" | "3bed" | "4bed"
       property_type: "apartment" | "house"
       schedule_frequency: "weekly" | "biweekly" | "monthly"
@@ -760,8 +939,10 @@ export const Constants = {
         "cancelled",
       ],
       country_code: ["PT", "CA"],
+      customer_txn_status: ["succeeded", "failed", "pending", "refunded"],
       extra_time_status: ["pending", "approved", "rejected"],
       gender_type: ["male", "female", "other"],
+      invoice_status: ["pending", "paid", "cancelled"],
       package_type: ["bachelor", "1bed", "2bed", "3bed", "4bed"],
       property_type: ["apartment", "house"],
       schedule_frequency: ["weekly", "biweekly", "monthly"],
