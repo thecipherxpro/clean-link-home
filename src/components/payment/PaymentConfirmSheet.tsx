@@ -63,23 +63,39 @@ const PaymentConfirmSheet = ({ open, onOpenChange, amount, bookingId, onPaymentC
     if (!user || !selectedCardId) return;
     setProcessing(true);
 
-    // Create a customer transaction record (status: succeeded since Stripe is skipped)
-    const { error } = await supabase.from('customer_transactions').insert({
-      customer_id: user.id,
-      booking_id: bookingId,
-      payment_card_id: selectedCardId,
-      amount,
-      status: 'succeeded',
-      description: pt ? 'Pagamento de reserva' : 'Booking payment',
-    });
+    try {
+      const { data, error } = await supabase.functions.invoke('create-payment', {
+        body: {
+          bookingId,
+          paymentCardId: selectedCardId,
+          amount,
+        },
+      });
 
-    setProcessing(false);
-    if (error) {
-      toast({ title: pt ? 'Erro no pagamento' : 'Payment error', description: error.message, variant: 'destructive' });
-    } else {
-      toast({ title: pt ? 'Pagamento confirmado' : 'Payment confirmed' });
-      onOpenChange(false);
-      onPaymentConfirmed();
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+
+      if (data?.status === 'succeeded') {
+        toast({ title: pt ? 'Pagamento confirmado' : 'Payment confirmed' });
+        onOpenChange(false);
+        onPaymentConfirmed();
+      } else if (data?.status === 'pending') {
+        // Payment requires additional action (3D Secure, etc.)
+        toast({
+          title: pt ? 'Ação necessária' : 'Action required',
+          description: pt ? 'O pagamento requer verificação adicional' : 'Payment requires additional verification',
+        });
+      } else {
+        throw new Error(pt ? 'Pagamento falhou' : 'Payment failed');
+      }
+    } catch (err: any) {
+      toast({
+        title: pt ? 'Erro no pagamento' : 'Payment error',
+        description: err.message,
+        variant: 'destructive',
+      });
+    } finally {
+      setProcessing(false);
     }
   };
 
