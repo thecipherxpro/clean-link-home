@@ -197,22 +197,27 @@ const RecurringJobDetailSheet = ({
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          style={{ x: dragX, opacity: bgOpacity }}
-          drag="x"
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={{ left: 0, right: 0.6 }}
-          dragDirectionLock
-          dragListener={false}
-          onDragEnd={handleDragEnd}
-          onPointerDown={handlePointerDown}
-          onPointerMove={(e) => {
-            // Only start drag if it was an edge swipe
-            if (isEdgeSwipe.current) {
-              // framer handles the rest via drag
-            }
-          }}
-          className="fixed inset-0 z-50 bg-background flex flex-col touch-pan-y"
+          style={{ x: dragX }}
+          className="fixed inset-0 z-50 bg-background flex flex-col"
         >
+          {/* Invisible left-edge drag handle for swipe-back */}
+          <motion.div
+            className="absolute left-0 top-0 bottom-0 w-10 z-[60] touch-none"
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={{ left: 0, right: 0.8 }}
+            dragSnapToOrigin
+            onDrag={(_, info) => {
+              dragX.set(Math.max(0, info.offset.x));
+            }}
+            onDragEnd={(_, info) => {
+              if (info.offset.x > 100 || info.velocity.x > 400) {
+                onOpenChange(false);
+                if (navigator.vibrate) navigator.vibrate(8);
+              }
+              dragX.set(0);
+            }}
+          />
           {/* ── Sticky Top Nav ── */}
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-md border-b border-border safe-top">
             <div className="flex items-center gap-3 px-4 py-3">
