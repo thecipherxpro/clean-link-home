@@ -31,6 +31,7 @@ import CustomerChat from "./pages/customer/CustomerChat";
 import CustomerProfile from "./pages/customer/CustomerProfile";
 import CustomerAddresses from "./pages/customer/CustomerAddresses";
 import CustomerSettings from "./pages/customer/CustomerSettings";
+import CustomerPayments from "./pages/customer/CustomerPayments";
 import CustomerActiveJob from "./pages/customer/CustomerActiveJob";
 // CustomerSchedules is now integrated into CustomerBookings as a tab
 
