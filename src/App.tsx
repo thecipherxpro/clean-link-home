@@ -125,6 +125,7 @@ const App = () => (
                 <Route path="pricing" element={<AdminPricing />} />
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="analytics" element={<AdminAnalytics />} />
+                <Route path="finance" element={<AdminFinance />} />
                 <Route path="profile" element={<AdminProfile />} />
               </Route>
 
