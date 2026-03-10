@@ -12,8 +12,16 @@ declare global {
 export function useVersionPolling() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const dismissed = useRef(false);
+  const notified = useRef(false);
 
   const checkForUpdate = useCallback(async () => {
+    // Skip if already notified or dismissed
+    if (notified.current || dismissed.current) return;
+
+    const clientVersion = window.APP_VERSION;
+    // Skip in dev mode or if version not set
+    if (!clientVersion || clientVersion === 'dev') return;
+
     try {
       const res = await fetch('/version.json?_t=' + Date.now(), {
         cache: 'no-store',
@@ -23,13 +31,12 @@ export function useVersionPolling() {
 
       const data = await res.json();
       const serverVersion = data.version;
-      const clientVersion = window.APP_VERSION;
 
-      console.log(LOG_PREFIX, 'Client version:', clientVersion);
-      console.log(LOG_PREFIX, 'Server version:', serverVersion);
+      console.log(LOG_PREFIX, 'Client:', clientVersion, '| Server:', serverVersion);
 
-      if (clientVersion && serverVersion && serverVersion !== clientVersion && !dismissed.current) {
+      if (serverVersion && serverVersion !== 'dev' && serverVersion !== clientVersion) {
         console.log(LOG_PREFIX, '🔄 Update detected!', { from: clientVersion, to: serverVersion });
+        notified.current = true;
         setUpdateAvailable(true);
       }
     } catch {
