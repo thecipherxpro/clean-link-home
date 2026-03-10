@@ -11,12 +11,18 @@ import path from 'path';
 export function versionPlugin(): Plugin {
   const version = generateVersion();
   const buildTime = new Date().toISOString();
+  let isDev = false;
 
   return {
     name: 'version-plugin',
 
+    configResolved(config) {
+      isDev = config.command === 'serve';
+    },
+
     // Inject APP_VERSION into HTML so it's available immediately
     transformIndexHtml() {
+      const v = isDev ? 'dev' : version;
       return [
         {
           tag: 'script',
