@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/mobile-sheet';
 import { Textarea } from '@/components/ui/textarea';
 import JobDetailSheet from '@/components/JobDetailSheet';
+import RecurringJobDetailSheet from '@/components/RecurringJobDetailSheet';
 import { useToast } from '@/hooks/use-toast';
 import {
   Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2,
