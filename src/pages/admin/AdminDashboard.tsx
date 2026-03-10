@@ -6,7 +6,7 @@ import {
   IconTotalBookings, IconActiveNow,
 } from '@/components/icons/DashboardIcons';
 import {
-  PurpleAdminUsers, PurpleAdminBookings, PurpleAdminPricing, PurpleAdminAnalytics,
+  PurpleAdminUsers, PurpleAdminBookings, PurpleAdminPricing, PurpleAdminAnalytics, PurpleAdminFinance,
   IconRevenue, IconProviders,
 } from '@/components/icons/AdminQuickIcons';
 
