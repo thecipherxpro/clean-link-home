@@ -183,25 +183,11 @@ const RecurringJobDetailSheet = ({
   const hasMoreDates = bookings.length > 4;
   const extras = Array.isArray(first.extras) ? first.extras : [];
 
-  const dragX = useMotionValue(0);
-  const bgOpacity = useTransform(dragX, [0, 300], [1, 0.3]);
-  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
-  const isEdgeSwipe = useRef(false);
-
-  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
-    // Dismiss if dragged far enough or fast enough to the right
-    if (info.offset.x > 100 || info.velocity.x > 500) {
-      onOpenChange(false);
-      // Haptic feedback
-      if (navigator.vibrate) navigator.vibrate(8);
-    }
-  }, [onOpenChange]);
-
-  // Only allow drag from left 40px edge
-  const handlePointerDown = useCallback((e: React.PointerEvent) => {
-    swipeStartRef.current = { x: e.clientX, y: e.clientY };
-    isEdgeSwipe.current = e.clientX <= 40;
-  }, []);
+  const openDirections = () => {
+    if (!addr) return;
+    const query = encodeURIComponent(`${addr.street}, ${addr.city}${addr.postal_code ? ` ${addr.postal_code}` : ''}`);
+    window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+  };
 
   return (
     <AnimatePresence>
