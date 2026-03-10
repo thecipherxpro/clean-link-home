@@ -41,7 +41,7 @@ export const InviteEmail = ({
         </Section>
         <Hr style={divider} />
         <Section style={contentCard}>
-          <Heading style={h1}>You've been invited 🎉</Heading>
+          <Heading style={h1}>You've been invited</Heading>
           <Text style={text}>
             You've been invited to join{' '}
             <Link href={siteUrl} style={link}><strong>Clinlix</strong></Link>.
@@ -75,22 +75,23 @@ export default InviteEmail
 const brand = '#0f172a'
 const brandLight = '#f5f3ff'
 const mutedText = '#64748b'
+const fontStack = "'Uber Move Text', 'Uber Move', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 
-const main = { backgroundColor: '#ffffff', fontFamily: "'Uber Move Text', 'Helvetica Neue', Arial, sans-serif" }
+const main = { backgroundColor: '#ffffff', fontFamily: fontStack }
 const topBar = { backgroundColor: brand, height: '4px', width: '100%' }
 const container = { maxWidth: '480px', margin: '0 auto', padding: '0 24px' }
 const header = { padding: '28px 0 16px', textAlign: 'center' as const }
 const logo = { margin: '0 auto' }
 const divider = { borderColor: '#e2e8f0', margin: '0' }
 const contentCard = { padding: '32px 0' }
-const h1 = { fontSize: '24px', fontWeight: 'bold' as const, color: brand, margin: '0 0 16px', lineHeight: '1.3' }
+const h1 = { fontSize: '24px', fontWeight: '700' as const, color: brand, margin: '0 0 16px', lineHeight: '1.3', fontFamily: "'Uber Move', 'Uber Move Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" }
 const text = { fontSize: '15px', color: '#334155', lineHeight: '1.7', margin: '0 0 24px' }
 const link = { color: brand, textDecoration: 'underline' }
 const buttonContainer = { textAlign: 'center' as const, margin: '0 0 24px' }
-const button = { backgroundColor: brand, color: brandLight, fontSize: '15px', fontWeight: '600' as const, borderRadius: '10px', padding: '14px 32px', textDecoration: 'none', display: 'inline-block' }
+const button = { backgroundColor: brand, color: brandLight, fontSize: '15px', fontWeight: '600' as const, borderRadius: '10px', padding: '14px 32px', textDecoration: 'none', display: 'inline-block', fontFamily: fontStack }
 const hint = { fontSize: '13px', color: mutedText, lineHeight: '1.6', margin: '0' }
 const footer = { padding: '24px 0 32px', textAlign: 'center' as const }
-const footerBrand = { fontSize: '16px', fontWeight: 'bold' as const, color: brand, margin: '0 0 4px' }
+const footerBrand = { fontSize: '16px', fontWeight: '700' as const, color: brand, margin: '0 0 4px', fontFamily: "'Uber Move', 'Uber Move Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" }
 const footerText = { fontSize: '13px', color: '#475569', margin: '0 0 16px' }
 const footerMuted = { fontSize: '12px', color: '#94a3b8', lineHeight: '1.6', margin: '0 0 8px' }
 const copyright = { fontSize: '11px', color: '#cbd5e1', margin: '8px 0 0' }
