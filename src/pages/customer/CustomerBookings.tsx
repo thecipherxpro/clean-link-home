@@ -27,6 +27,7 @@ import { cn, formatTime12h } from '@/lib/utils';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 import { toast } from 'sonner';
+import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
 
 const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
 
