@@ -89,7 +89,18 @@ const CustomerBookings = () => {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [acceptSheet, setAcceptSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
   const [rejectSheet, setRejectSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
-  const [paymentSheet, setPaymentSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string; amount: number }>({ open: false, app: null, bookingId: '', amount: 0 });
+
+  // Shared acceptance + payment hook
+  const {
+    paymentFlow,
+    startAcceptFlow,
+    cancelFlow,
+    handlePaymentConfirmed: onPaymentDone,
+    rejectApplication,
+  } = useAcceptApplication(() => {
+    fetchBookings();
+    setExpandedId(null);
+  });
 
   const swipeHandlers = useSwipeNavigation({
     onSwipeLeft: () => {
