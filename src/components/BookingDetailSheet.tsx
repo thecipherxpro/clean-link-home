@@ -131,6 +131,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [extraTimeRequest, setExtraTimeRequest] = useState<any>(null);
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
   const [schedule, setSchedule] = useState<RecurringScheduleInfo | null>(null);
+  const [refundSheetOpen, setRefundSheetOpen] = useState(false);
 
   const {
     paymentFlow,
