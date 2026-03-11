@@ -1028,7 +1028,7 @@ const CustomerBookings = () => {
           : `${acceptSheet.app.profile.first_name} ${acceptSheet.app.profile.last_name} will be assigned to this job.`) : ''}
         actionLabel={pt ? 'Sim, aceitar' : 'Yes, accept'}
         cancelLabel={pt ? 'Cancelar' : 'Cancel'}
-        onAction={handleAccept}
+        onAction={handleAcceptConfirm}
       />
       <MobileAlertSheet
         open={rejectSheet.open}
