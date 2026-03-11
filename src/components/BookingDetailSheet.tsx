@@ -15,6 +15,7 @@ import UserProfileCard from '@/components/UserProfileCard';
 import JobStatusStepper from '@/components/JobStatusStepper';
 import ExtraTimeApprovalSheet from '@/components/ExtraTimeApprovalSheet';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
+import { useAcceptApplication } from '@/hooks/use-accept-application';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
