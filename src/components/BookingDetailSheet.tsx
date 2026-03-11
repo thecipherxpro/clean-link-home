@@ -651,6 +651,18 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
       onOpenChange={setExtraTimeSheetOpen}
       request={extraTimeRequest}
     />
+    {currentBooking && (
+      <PaymentConfirmSheet
+        open={paymentSheetOpen}
+        onOpenChange={(open) => {
+          setPaymentSheetOpen(open);
+          if (!open) setPendingAccept(null);
+        }}
+        amount={Number(currentBooking.total_price)}
+        bookingId={currentBooking.id}
+        onPaymentConfirmed={handlePaymentConfirmed}
+      />
+    )}
   </>
   );
 };
