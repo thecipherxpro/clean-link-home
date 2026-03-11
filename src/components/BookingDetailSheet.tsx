@@ -268,44 +268,13 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   };
 
   const handleAccept = (applicationId: string, providerId: string) => {
-    setPendingAccept({ applicationId, providerId });
-    setPaymentSheetOpen(true);
-  };
-
-  const handlePaymentConfirmed = async () => {
-    if (!pendingAccept || !currentBooking) return;
-    const { applicationId, providerId } = pendingAccept;
-    setAccepting(applicationId);
-
-    const { error: appErr } = await supabase
-      .from('job_applications')
-      .update({ status: 'accepted' })
-      .eq('id', applicationId);
-
-    if (appErr) {
-      toast({ title: language === 'pt' ? 'Erro' : 'Error', description: appErr.message, variant: 'destructive' });
-      setAccepting(null);
-      setPendingAccept(null);
-      return;
-    }
-
-    await supabase
-      .from('job_applications')
-      .update({ status: 'rejected' })
-      .eq('booking_id', currentBooking.id)
-      .neq('id', applicationId);
-
-    await supabase
-      .from('bookings')
-      .update({ provider_id: providerId, status: 'accepted' })
-      .eq('id', currentBooking.id);
-
-    toast({ title: language === 'pt' ? 'Prestador aceite!' : 'Provider accepted!' });
-    setAccepting(null);
-    setPendingAccept(null);
-    setPaymentSheetOpen(false);
-    onOpenChange(false);
-    onBookingUpdated?.();
+    if (!currentBooking) return;
+    startAcceptFlow({
+      applicationId,
+      providerId,
+      bookingId: currentBooking.id,
+      amount: Number(currentBooking.total_price),
+    });
   };
 
   const handleReject = async (applicationId: string) => {
