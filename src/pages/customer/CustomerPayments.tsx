@@ -54,6 +54,7 @@ const CustomerPayments = () => {
   const { language } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const pt = language === 'pt';
 
   const [cards, setCards] = useState<PaymentCard[]>([]);
