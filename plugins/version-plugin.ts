@@ -18,6 +18,13 @@ export function versionPlugin(): Plugin {
 
     configResolved(config) {
       isDev = config.command === 'serve';
+
+      // In dev mode, write a static version.json to public/ so the dev server can serve it
+      if (isDev) {
+        const publicDir = config.publicDir || path.resolve(config.root || process.cwd(), 'public');
+        const devMeta = { version: 'dev', build_time: new Date().toISOString() };
+        fs.writeFileSync(path.resolve(publicDir, 'version.json'), JSON.stringify(devMeta));
+      }
     },
 
     // Inject APP_VERSION into HTML so it's available immediately
