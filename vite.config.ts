@@ -79,6 +79,7 @@ export default defineConfig(({ mode }) => {
         workbox: {
           navigateFallback: "/index.html",
           navigateFallbackDenylist: [/^\/~oauth/, /^\/meta\.json/, /^\/version\.json/],
+          ignoreURLParametersMatching: [/^_t$/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}"],
           globIgnores: ["**/version.json", "**/meta.json"],
           cleanupOutdatedCaches: true,
