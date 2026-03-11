@@ -28,6 +28,7 @@ import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 import { toast } from 'sonner';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
+import { useAcceptApplication } from '@/hooks/use-accept-application';
 
 const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
 
@@ -88,7 +89,18 @@ const CustomerBookings = () => {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [acceptSheet, setAcceptSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
   const [rejectSheet, setRejectSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
-  const [paymentSheet, setPaymentSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string; amount: number }>({ open: false, app: null, bookingId: '', amount: 0 });
+
+  // Shared acceptance + payment hook
+  const {
+    paymentFlow,
+    startAcceptFlow,
+    cancelFlow,
+    handlePaymentConfirmed: onPaymentDone,
+    rejectApplication,
+  } = useAcceptApplication(() => {
+    fetchBookings();
+    setExpandedId(null);
+  });
 
   const swipeHandlers = useSwipeNavigation({
     onSwipeLeft: () => {
@@ -280,31 +292,11 @@ const CustomerBookings = () => {
   const handleAcceptConfirm = useCallback(() => {
     const { app, bookingId } = acceptSheet;
     if (!app) return;
-    // Close accept confirmation, open payment sheet
     setAcceptSheet(prev => ({ ...prev, open: false }));
     const booking = bookings.find(b => b.id === bookingId);
     const amount = booking ? Number(booking.total_price) : 0;
-    setPaymentSheet({ open: true, app, bookingId, amount });
-  }, [acceptSheet, bookings]);
-
-  const handlePaymentConfirmed = useCallback(async () => {
-    const { app, bookingId } = paymentSheet;
-    if (!app) return;
-    setActionLoading(app.id);
-    try {
-      await supabase.from('job_applications').update({ status: 'accepted' }).eq('id', app.id);
-      await supabase.from('bookings').update({ provider_id: app.provider_id, status: 'accepted' }).eq('id', bookingId);
-      await supabase.from('job_applications').update({ status: 'rejected' }).eq('booking_id', bookingId).neq('id', app.id).eq('status', 'pending');
-      toast.success(pt ? 'Prestador aceite com sucesso!' : 'Provider accepted successfully!');
-      fetchBookings();
-      setExpandedId(null);
-    } catch {
-      toast.error(pt ? 'Erro ao aceitar candidatura' : 'Failed to accept application');
-    } finally {
-      setActionLoading(null);
-      setPaymentSheet({ open: false, app: null, bookingId: '', amount: 0 });
-    }
-  }, [paymentSheet, pt, fetchBookings]);
+    startAcceptFlow({ applicationId: app.id, providerId: app.provider_id, bookingId, amount });
+  }, [acceptSheet, bookings, startAcceptFlow]);
 
   const handleReject = useCallback(async () => {
     const { app, bookingId } = rejectSheet;
@@ -1055,13 +1047,11 @@ const CustomerBookings = () => {
       />
 
       <PaymentConfirmSheet
-        open={paymentSheet.open}
-        onOpenChange={(open) => {
-          if (!open) setPaymentSheet({ open: false, app: null, bookingId: '', amount: 0 });
-        }}
-        amount={paymentSheet.amount}
-        bookingId={paymentSheet.bookingId}
-        onPaymentConfirmed={handlePaymentConfirmed}
+        open={paymentFlow.isOpen}
+        onOpenChange={(open) => { if (!open) cancelFlow(); }}
+        amount={paymentFlow.amount}
+        bookingId={paymentFlow.bookingId}
+        onPaymentConfirmed={onPaymentDone}
       />
 
       <BottomNav />

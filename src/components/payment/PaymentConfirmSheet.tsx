@@ -2,7 +2,15 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { getStripe } from '@/lib/stripe';
+import {
+  MobileSheet,
+  MobileSheetContent,
+  MobileSheetHeader,
+  MobileSheetTitle,
+  MobileSheetBody,
+  MobileSheetFooter,
+} from '@/components/ui/mobile-sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -65,11 +73,7 @@ const PaymentConfirmSheet = ({ open, onOpenChange, amount, bookingId, onPaymentC
 
     try {
       const { data, error } = await supabase.functions.invoke('create-payment', {
-        body: {
-          bookingId,
-          paymentCardId: selectedCardId,
-          amount,
-        },
+        body: { bookingId, paymentCardId: selectedCardId, amount },
       });
 
       if (error) throw new Error(error.message);
@@ -79,12 +83,26 @@ const PaymentConfirmSheet = ({ open, onOpenChange, amount, bookingId, onPaymentC
         toast({ title: pt ? 'Pagamento confirmado' : 'Payment confirmed' });
         onOpenChange(false);
         onPaymentConfirmed();
-      } else if (data?.status === 'pending') {
-        // Payment requires additional action (3D Secure, etc.)
-        toast({
-          title: pt ? 'Ação necessária' : 'Action required',
-          description: pt ? 'O pagamento requer verificação adicional' : 'Payment requires additional verification',
-        });
+      } else if (data?.status === 'pending' && data?.clientSecret) {
+        // Handle 3D Secure / requires_action
+        const stripe = await getStripe();
+        if (!stripe) throw new Error('Stripe not available');
+
+        const { error: confirmErr, paymentIntent } = await stripe.confirmCardPayment(data.clientSecret);
+        if (confirmErr) throw new Error(confirmErr.message);
+
+        if (paymentIntent?.status === 'succeeded') {
+          // Update transaction status in DB
+          const adminUpdate = await supabase.functions.invoke('create-payment', {
+            body: { action: 'update-status', paymentIntentId: data.paymentIntentId, status: 'succeeded' },
+          });
+
+          toast({ title: pt ? 'Pagamento confirmado' : 'Payment confirmed' });
+          onOpenChange(false);
+          onPaymentConfirmed();
+        } else {
+          throw new Error(pt ? 'Verificação falhou' : 'Verification failed');
+        }
       } else {
         throw new Error(pt ? 'Pagamento falhou' : 'Payment failed');
       }
@@ -103,105 +121,108 @@ const PaymentConfirmSheet = ({ open, onOpenChange, amount, bookingId, onPaymentC
 
   return (
     <>
-      <Sheet open={open && !showAddCard} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className="rounded-t-3xl px-5 pb-8 pt-4">
-          <SheetHeader className="mb-4">
-            <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/20" />
-            <SheetTitle className="text-lg font-bold text-foreground">
+      <MobileSheet open={open && !showAddCard} onOpenChange={onOpenChange}>
+        <MobileSheetContent>
+          <MobileSheetHeader>
+            <MobileSheetTitle>
               {pt ? 'Confirmar pagamento' : 'Confirm payment'}
-            </SheetTitle>
-          </SheetHeader>
+            </MobileSheetTitle>
+          </MobileSheetHeader>
 
-          {/* Amount */}
-          <div className="rounded-2xl border border-border bg-card p-4 mb-4 text-center">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-              {pt ? 'Valor a cobrar' : 'Amount to charge'}
-            </p>
-            <p className="text-3xl font-black text-foreground tracking-tight">€{amount.toFixed(2)}</p>
-          </div>
-
-          {loading ? (
-            <div className="h-20 rounded-2xl bg-muted animate-pulse mb-4" />
-          ) : noCards ? (
-            <div className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4 mb-4">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {pt ? 'Nenhum cartão registrado' : 'No payment card on file'}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {pt ? 'Adicione um cartão para continuar' : 'Add a card to continue'}
-                  </p>
-                </div>
-              </div>
-              <Button
-                size="sm"
-                className="w-full mt-3 gap-2 rounded-xl"
-                onClick={() => setShowAddCard(true)}
-              >
-                <Plus className="h-4 w-4" />
-                {pt ? 'Adicionar cartão' : 'Add card'}
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-2 mb-4">
-              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-                {pt ? 'Pagar com' : 'Pay with'}
+          <MobileSheetBody>
+            {/* Amount */}
+            <div className="rounded-2xl border border-border bg-card p-4 mb-4 text-center">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                {pt ? 'Valor a cobrar' : 'Amount to charge'}
               </p>
-              {cards.map(card => (
-                <button
-                  key={card.id}
-                  onClick={() => setSelectedCardId(card.id)}
-                  className={cn(
-                    'flex items-center gap-3 w-full rounded-xl border p-3 transition-all text-left',
-                    selectedCardId === card.id
-                      ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
-                      : 'border-border bg-card'
-                  )}
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                    <CreditCard className="h-4 w-4 text-foreground" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-foreground capitalize">{card.brand} •••• {card.last_four}</p>
-                    <p className="text-xs text-muted-foreground">{card.exp_month}/{card.exp_year}</p>
-                  </div>
-                  {selectedCardId === card.id && (
-                    <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center">
-                      <div className="h-2 w-2 rounded-full bg-primary-foreground" />
-                    </div>
-                  )}
-                </button>
-              ))}
-              <button
-                onClick={() => setShowAddCard(true)}
-                className="flex items-center gap-3 w-full rounded-xl border border-dashed border-border p-3 text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <Plus className="h-4 w-4" />
-                <span className="text-sm font-medium">{pt ? 'Usar outro cartão' : 'Use different card'}</span>
-              </button>
+              <p className="text-3xl font-black text-foreground tracking-tight">€{amount.toFixed(2)}</p>
             </div>
-          )}
 
-          {/* Secure badge */}
-          <div className="flex items-center justify-center gap-1.5 mb-4">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            <p className="text-[10px] text-muted-foreground font-medium">
-              {pt ? 'Pagamento seguro e encriptado' : 'Secure & encrypted payment'}
-            </p>
-          </div>
+            {loading ? (
+              <div className="h-20 rounded-2xl bg-muted animate-pulse mb-4" />
+            ) : noCards ? (
+              <div className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4 mb-4">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-medium text-foreground">
+                      {pt ? 'Nenhum cartão registrado' : 'No payment card on file'}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {pt ? 'Adicione um cartão para continuar' : 'Add a card to continue'}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  className="w-full mt-3 gap-2 rounded-xl"
+                  onClick={() => setShowAddCard(true)}
+                >
+                  <Plus className="h-4 w-4" />
+                  {pt ? 'Adicionar cartão' : 'Add card'}
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-2 mb-4">
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                  {pt ? 'Pagar com' : 'Pay with'}
+                </p>
+                {cards.map(card => (
+                  <button
+                    key={card.id}
+                    onClick={() => setSelectedCardId(card.id)}
+                    className={cn(
+                      'flex items-center gap-3 w-full rounded-xl border p-3 transition-all text-left',
+                      selectedCardId === card.id
+                        ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                        : 'border-border bg-card'
+                    )}
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+                      <CreditCard className="h-4 w-4 text-foreground" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-semibold text-foreground capitalize">{card.brand} •••• {card.last_four}</p>
+                      <p className="text-xs text-muted-foreground">{card.exp_month}/{card.exp_year}</p>
+                    </div>
+                    {selectedCardId === card.id && (
+                      <div className="h-5 w-5 rounded-full bg-primary flex items-center justify-center">
+                        <div className="h-2 w-2 rounded-full bg-primary-foreground" />
+                      </div>
+                    )}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setShowAddCard(true)}
+                  className="flex items-center gap-3 w-full rounded-xl border border-dashed border-border p-3 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span className="text-sm font-medium">{pt ? 'Usar outro cartão' : 'Use different card'}</span>
+                </button>
+              </div>
+            )}
 
-          <Button
-            onClick={handleConfirm}
-            disabled={processing || noCards || !selectedCardId}
-            className="w-full gap-2 rounded-xl h-12"
-          >
-            {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-            {pt ? `Pagar €${amount.toFixed(2)}` : `Pay €${amount.toFixed(2)}`}
-          </Button>
-        </SheetContent>
-      </Sheet>
+            {/* Secure badge */}
+            <div className="flex items-center justify-center gap-1.5 mb-4">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <p className="text-[10px] text-muted-foreground font-medium">
+                {pt ? 'Pagamento seguro e encriptado' : 'Secure & encrypted payment'}
+              </p>
+            </div>
+          </MobileSheetBody>
+
+          <MobileSheetFooter>
+            <Button
+              onClick={handleConfirm}
+              disabled={processing || noCards || !selectedCardId}
+              className="w-full gap-2 rounded-xl h-12"
+            >
+              {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+              {pt ? `Pagar €${amount.toFixed(2)}` : `Pay €${amount.toFixed(2)}`}
+            </Button>
+          </MobileSheetFooter>
+        </MobileSheetContent>
+      </MobileSheet>
 
       <AddCardSheet
         open={showAddCard}

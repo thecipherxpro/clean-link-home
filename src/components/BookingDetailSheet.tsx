@@ -15,6 +15,7 @@ import UserProfileCard from '@/components/UserProfileCard';
 import JobStatusStepper from '@/components/JobStatusStepper';
 import ExtraTimeApprovalSheet from '@/components/ExtraTimeApprovalSheet';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
+import { useAcceptApplication } from '@/hooks/use-accept-application';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -122,7 +123,6 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const navigate = useNavigate();
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [loadingApplicants, setLoadingApplicants] = useState(false);
-  const [accepting, setAccepting] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [customerProfile, setCustomerProfile] = useState<{ first_name: string; last_name: string; avatar_url: string | null; phone: string | null } | null>(null);
@@ -130,8 +130,16 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [extraTimeRequest, setExtraTimeRequest] = useState<any>(null);
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
   const [schedule, setSchedule] = useState<RecurringScheduleInfo | null>(null);
-  const [paymentSheetOpen, setPaymentSheetOpen] = useState(false);
-  const [pendingAccept, setPendingAccept] = useState<{ applicationId: string; providerId: string } | null>(null);
+
+  const {
+    paymentFlow,
+    startAcceptFlow,
+    cancelFlow,
+    handlePaymentConfirmed: onPaymentDone,
+  } = useAcceptApplication(() => {
+    onOpenChange(false);
+    onBookingUpdated?.();
+  });
 
   // Sync liveBooking with prop
   useEffect(() => { setLiveBooking(booking); }, [booking]);
@@ -260,44 +268,13 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   };
 
   const handleAccept = (applicationId: string, providerId: string) => {
-    setPendingAccept({ applicationId, providerId });
-    setPaymentSheetOpen(true);
-  };
-
-  const handlePaymentConfirmed = async () => {
-    if (!pendingAccept || !currentBooking) return;
-    const { applicationId, providerId } = pendingAccept;
-    setAccepting(applicationId);
-
-    const { error: appErr } = await supabase
-      .from('job_applications')
-      .update({ status: 'accepted' })
-      .eq('id', applicationId);
-
-    if (appErr) {
-      toast({ title: language === 'pt' ? 'Erro' : 'Error', description: appErr.message, variant: 'destructive' });
-      setAccepting(null);
-      setPendingAccept(null);
-      return;
-    }
-
-    await supabase
-      .from('job_applications')
-      .update({ status: 'rejected' })
-      .eq('booking_id', currentBooking.id)
-      .neq('id', applicationId);
-
-    await supabase
-      .from('bookings')
-      .update({ provider_id: providerId, status: 'accepted' })
-      .eq('id', currentBooking.id);
-
-    toast({ title: language === 'pt' ? 'Prestador aceite!' : 'Provider accepted!' });
-    setAccepting(null);
-    setPendingAccept(null);
-    setPaymentSheetOpen(false);
-    onOpenChange(false);
-    onBookingUpdated?.();
+    if (!currentBooking) return;
+    startAcceptFlow({
+      applicationId,
+      providerId,
+      bookingId: currentBooking.id,
+      amount: Number(currentBooking.total_price),
+    });
   };
 
   const handleReject = async (applicationId: string) => {
@@ -575,7 +552,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                                 size="sm"
                                 variant="outline"
                                 className="rounded-lg gap-1 text-destructive border-destructive/30 hover:bg-destructive/10"
-                                disabled={rejecting !== null || accepting !== null}
+                                disabled={rejecting !== null}
                                 onClick={() => handleReject(app.id)}
                               >
                                 {rejecting === app.id ? (
@@ -588,14 +565,10 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                               <Button
                                 size="sm"
                                 className="flex-1 rounded-lg gap-1"
-                                disabled={accepting !== null || rejecting !== null}
+                                disabled={rejecting !== null}
                                 onClick={() => handleAccept(app.id, app.provider_id)}
                               >
-                                {accepting === app.id ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  <CheckCircle className="h-3.5 w-3.5" />
-                                )}
+                                <CheckCircle className="h-3.5 w-3.5" />
                                 {language === 'pt' ? 'Aceitar' : 'Accept'}
                               </Button>
                             </>
@@ -653,14 +626,11 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     />
     {currentBooking && (
       <PaymentConfirmSheet
-        open={paymentSheetOpen}
-        onOpenChange={(open) => {
-          setPaymentSheetOpen(open);
-          if (!open) setPendingAccept(null);
-        }}
-        amount={Number(currentBooking.total_price)}
-        bookingId={currentBooking.id}
-        onPaymentConfirmed={handlePaymentConfirmed}
+        open={paymentFlow.isOpen}
+        onOpenChange={(open) => { if (!open) cancelFlow(); }}
+        amount={paymentFlow.amount}
+        bookingId={paymentFlow.bookingId}
+        onPaymentConfirmed={onPaymentDone}
       />
     )}
   </>
