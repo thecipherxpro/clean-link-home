@@ -27,6 +27,7 @@ import { cn, formatTime12h } from '@/lib/utils';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 import { toast } from 'sonner';
+import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
 
 const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
 
@@ -87,6 +88,7 @@ const CustomerBookings = () => {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [acceptSheet, setAcceptSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
   const [rejectSheet, setRejectSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
+  const [paymentSheet, setPaymentSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string; amount: number }>({ open: false, app: null, bookingId: '', amount: 0 });
 
   const swipeHandlers = useSwipeNavigation({
     onSwipeLeft: () => {
@@ -275,8 +277,18 @@ const CustomerBookings = () => {
     }
   };
 
-  const handleAccept = useCallback(async () => {
+  const handleAcceptConfirm = useCallback(() => {
     const { app, bookingId } = acceptSheet;
+    if (!app) return;
+    // Close accept confirmation, open payment sheet
+    setAcceptSheet(prev => ({ ...prev, open: false }));
+    const booking = bookings.find(b => b.id === bookingId);
+    const amount = booking ? Number(booking.total_price) : 0;
+    setPaymentSheet({ open: true, app, bookingId, amount });
+  }, [acceptSheet, bookings]);
+
+  const handlePaymentConfirmed = useCallback(async () => {
+    const { app, bookingId } = paymentSheet;
     if (!app) return;
     setActionLoading(app.id);
     try {
@@ -290,8 +302,9 @@ const CustomerBookings = () => {
       toast.error(pt ? 'Erro ao aceitar candidatura' : 'Failed to accept application');
     } finally {
       setActionLoading(null);
+      setPaymentSheet({ open: false, app: null, bookingId: '', amount: 0 });
     }
-  }, [acceptSheet, pt, fetchBookings]);
+  }, [paymentSheet, pt, fetchBookings]);
 
   const handleReject = useCallback(async () => {
     const { app, bookingId } = rejectSheet;
@@ -1016,7 +1029,7 @@ const CustomerBookings = () => {
           : `${acceptSheet.app.profile.first_name} ${acceptSheet.app.profile.last_name} will be assigned to this job.`) : ''}
         actionLabel={pt ? 'Sim, aceitar' : 'Yes, accept'}
         cancelLabel={pt ? 'Cancelar' : 'Cancel'}
-        onAction={handleAccept}
+        onAction={handleAcceptConfirm}
       />
       <MobileAlertSheet
         open={rejectSheet.open}
@@ -1039,6 +1052,16 @@ const CustomerBookings = () => {
         cancelLabel={pt ? 'Voltar' : 'Go back'}
         onAction={handleCancelSchedule}
         destructive
+      />
+
+      <PaymentConfirmSheet
+        open={paymentSheet.open}
+        onOpenChange={(open) => {
+          if (!open) setPaymentSheet({ open: false, app: null, bookingId: '', amount: 0 });
+        }}
+        amount={paymentSheet.amount}
+        bookingId={paymentSheet.bookingId}
+        onPaymentConfirmed={handlePaymentConfirmed}
       />
 
       <BottomNav />

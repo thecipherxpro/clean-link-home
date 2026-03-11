@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import UserProfileCard from '@/components/UserProfileCard';
 import JobStatusStepper from '@/components/JobStatusStepper';
 import ExtraTimeApprovalSheet from '@/components/ExtraTimeApprovalSheet';
+import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -129,6 +130,8 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [extraTimeRequest, setExtraTimeRequest] = useState<any>(null);
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
   const [schedule, setSchedule] = useState<RecurringScheduleInfo | null>(null);
+  const [paymentSheetOpen, setPaymentSheetOpen] = useState(false);
+  const [pendingAccept, setPendingAccept] = useState<{ applicationId: string; providerId: string } | null>(null);
 
   // Sync liveBooking with prop
   useEffect(() => { setLiveBooking(booking); }, [booking]);
@@ -256,8 +259,16 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     return `${num} ${language === 'pt' ? 'quartos' : 'beds'}`;
   };
 
-  const handleAccept = async (applicationId: string, providerId: string) => {
+  const handleAccept = (applicationId: string, providerId: string) => {
+    setPendingAccept({ applicationId, providerId });
+    setPaymentSheetOpen(true);
+  };
+
+  const handlePaymentConfirmed = async () => {
+    if (!pendingAccept || !currentBooking) return;
+    const { applicationId, providerId } = pendingAccept;
     setAccepting(applicationId);
+
     const { error: appErr } = await supabase
       .from('job_applications')
       .update({ status: 'accepted' })
@@ -266,6 +277,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     if (appErr) {
       toast({ title: language === 'pt' ? 'Erro' : 'Error', description: appErr.message, variant: 'destructive' });
       setAccepting(null);
+      setPendingAccept(null);
       return;
     }
 
@@ -282,6 +294,8 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
 
     toast({ title: language === 'pt' ? 'Prestador aceite!' : 'Provider accepted!' });
     setAccepting(null);
+    setPendingAccept(null);
+    setPaymentSheetOpen(false);
     onOpenChange(false);
     onBookingUpdated?.();
   };
@@ -637,6 +651,18 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
       onOpenChange={setExtraTimeSheetOpen}
       request={extraTimeRequest}
     />
+    {currentBooking && (
+      <PaymentConfirmSheet
+        open={paymentSheetOpen}
+        onOpenChange={(open) => {
+          setPaymentSheetOpen(open);
+          if (!open) setPendingAccept(null);
+        }}
+        amount={Number(currentBooking.total_price)}
+        bookingId={currentBooking.id}
+        onPaymentConfirmed={handlePaymentConfirmed}
+      />
+    )}
   </>
   );
 };
