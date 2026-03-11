@@ -648,6 +648,17 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
         bookingId={paymentFlow.bookingId}
         onPaymentConfirmed={onPaymentDone}
       />
+    {currentBooking && (
+      <RefundSheet
+        open={refundSheetOpen}
+        onOpenChange={setRefundSheetOpen}
+        bookingId={currentBooking.id}
+        amount={Number(currentBooking.total_price)}
+        onRefunded={async () => {
+          await handleCancel();
+          onBookingUpdated?.();
+        }}
+      />
     )}
   </>
   );
