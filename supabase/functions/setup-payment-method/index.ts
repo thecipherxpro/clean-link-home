@@ -23,6 +23,18 @@ serve(async (req) => {
     const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
     if (authError || !user) throw new Error("Not authenticated");
 
+    // Parse body once
+    const body = await req.json();
+    const { action } = body;
+
+    if (action === "get-config") {
+      return new Response(
+        JSON.stringify({ publishableKey: Deno.env.get("STRIPE_PUBLISHABLE_KEY") }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
+      );
+    }
+
+    // All other actions need Stripe
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
     });
@@ -37,18 +49,7 @@ serve(async (req) => {
       customerId = customer.id;
     }
 
-    const { action } = await req.json();
-
-    if (action === "get-config") {
-      // Return publishable key for frontend Stripe initialization
-      return new Response(
-        JSON.stringify({ publishableKey: Deno.env.get("STRIPE_PUBLISHABLE_KEY") }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
-      );
-    }
-
     if (action === "create-setup-intent") {
-      // Create SetupIntent for saving a card
       const setupIntent = await stripe.setupIntents.create({
         customer: customerId,
         payment_method_types: ["card"],
@@ -62,9 +63,7 @@ serve(async (req) => {
     }
 
     if (action === "save-payment-method") {
-      const { paymentMethodId, isDefault } = await req.json();
-      // This action is called AFTER the SetupIntent succeeds on the frontend.
-      // We need to read the payment method from Stripe and save it to our DB.
+      const { paymentMethodId, isDefault } = body;
 
       const pm = await stripe.paymentMethods.retrieve(paymentMethodId);
       if (!pm.card) throw new Error("Not a card payment method");
@@ -81,10 +80,8 @@ serve(async (req) => {
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
       );
 
-      // If setting as default, unset others
       if (isDefault) {
         await adminClient.from("payment_cards").update({ is_default: false }).eq("user_id", user.id);
-        // Also set as default on Stripe
         await stripe.customers.update(customerId, {
           invoice_settings: { default_payment_method: paymentMethodId },
         });
