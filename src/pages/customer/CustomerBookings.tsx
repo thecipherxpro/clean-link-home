@@ -1054,6 +1054,16 @@ const CustomerBookings = () => {
         destructive
       />
 
+      <PaymentConfirmSheet
+        open={paymentSheet.open}
+        onOpenChange={(open) => {
+          if (!open) setPaymentSheet({ open: false, app: null, bookingId: '', amount: 0 });
+        }}
+        amount={paymentSheet.amount}
+        bookingId={paymentSheet.bookingId}
+        onPaymentConfirmed={handlePaymentConfirmed}
+      />
+
       <BottomNav />
     </div>
   );
