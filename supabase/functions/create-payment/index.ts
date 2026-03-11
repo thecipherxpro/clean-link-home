@@ -14,7 +14,6 @@ serve(async (req) => {
   }
 
   try {
-    // Auth
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_ANON_KEY") ?? ""
@@ -24,10 +23,28 @@ serve(async (req) => {
     const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
     if (authError || !user) throw new Error("Not authenticated");
 
-    const { bookingId, paymentCardId, amount } = await req.json();
+    const body = await req.json();
+
+    // Handle status update after 3DS confirmation
+    if (body.action === "update-status") {
+      const adminClient = createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+      );
+      await adminClient.from("customer_transactions")
+        .update({ status: body.status })
+        .eq("stripe_charge_id", body.paymentIntentId)
+        .eq("customer_id", user.id);
+
+      return new Response(
+        JSON.stringify({ success: true }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
+      );
+    }
+
+    const { bookingId, paymentCardId, amount } = body;
     if (!bookingId || !amount) throw new Error("Missing bookingId or amount");
 
-    // Init Stripe
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
     });
@@ -42,13 +59,14 @@ serve(async (req) => {
       customerId = customer.id;
     }
 
-    // If we have a payment card with a stripe_payment_method_id, attach and use it
+    // Look up stripe_payment_method_id from our DB
+    const adminClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
     let paymentMethodId: string | undefined;
     if (paymentCardId) {
-      const adminClient = createClient(
-        Deno.env.get("SUPABASE_URL") ?? "",
-        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-      );
       const { data: card } = await adminClient
         .from("payment_cards")
         .select("stripe_payment_method_id")
@@ -74,25 +92,33 @@ serve(async (req) => {
       automatic_payment_methods: { enabled: true },
     };
 
-    // If we have a saved payment method, confirm immediately
+    // If we have a saved payment method, try to confirm immediately (off-session)
     if (paymentMethodId) {
       intentParams.payment_method = paymentMethodId;
       intentParams.confirm = true;
       intentParams.off_session = true;
+      // Return URL for 3DS redirects
+      intentParams.return_url = `${req.headers.get("origin") || "https://clean-link-home.lovable.app"}/customer/bookings`;
     }
 
-    const paymentIntent = await stripe.paymentIntents.create(intentParams);
-
-    // Use service role to insert transaction
-    const adminClient = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
+    let paymentIntent;
+    try {
+      paymentIntent = await stripe.paymentIntents.create(intentParams);
+    } catch (stripeErr: any) {
+      // If off-session fails due to authentication_required, create without confirm
+      if (stripeErr.code === "authentication_required" && paymentMethodId) {
+        delete intentParams.confirm;
+        delete intentParams.off_session;
+        paymentIntent = await stripe.paymentIntents.create(intentParams);
+      } else {
+        throw stripeErr;
+      }
+    }
 
     const txnStatus =
       paymentIntent.status === "succeeded"
         ? "succeeded"
-        : paymentIntent.status === "requires_action" || paymentIntent.status === "requires_payment_method"
+        : paymentIntent.status === "requires_action" || paymentIntent.status === "requires_payment_method" || paymentIntent.status === "requires_confirmation"
         ? "pending"
         : "failed";
 
