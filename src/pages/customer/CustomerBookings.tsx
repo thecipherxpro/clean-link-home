@@ -276,8 +276,18 @@ const CustomerBookings = () => {
     }
   };
 
-  const handleAccept = useCallback(async () => {
+  const handleAcceptConfirm = useCallback(() => {
     const { app, bookingId } = acceptSheet;
+    if (!app) return;
+    // Close accept confirmation, open payment sheet
+    setAcceptSheet(prev => ({ ...prev, open: false }));
+    const booking = bookings.find(b => b.id === bookingId);
+    const amount = booking ? Number(booking.total_price) : 0;
+    setPaymentSheet({ open: true, app, bookingId, amount });
+  }, [acceptSheet, bookings]);
+
+  const handlePaymentConfirmed = useCallback(async () => {
+    const { app, bookingId } = paymentSheet;
     if (!app) return;
     setActionLoading(app.id);
     try {
@@ -291,8 +301,9 @@ const CustomerBookings = () => {
       toast.error(pt ? 'Erro ao aceitar candidatura' : 'Failed to accept application');
     } finally {
       setActionLoading(null);
+      setPaymentSheet({ open: false, app: null, bookingId: '', amount: 0 });
     }
-  }, [acceptSheet, pt, fetchBookings]);
+  }, [paymentSheet, pt, fetchBookings]);
 
   const handleReject = useCallback(async () => {
     const { app, bookingId } = rejectSheet;
