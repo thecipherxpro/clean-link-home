@@ -292,31 +292,11 @@ const CustomerBookings = () => {
   const handleAcceptConfirm = useCallback(() => {
     const { app, bookingId } = acceptSheet;
     if (!app) return;
-    // Close accept confirmation, open payment sheet
     setAcceptSheet(prev => ({ ...prev, open: false }));
     const booking = bookings.find(b => b.id === bookingId);
     const amount = booking ? Number(booking.total_price) : 0;
-    setPaymentSheet({ open: true, app, bookingId, amount });
-  }, [acceptSheet, bookings]);
-
-  const handlePaymentConfirmed = useCallback(async () => {
-    const { app, bookingId } = paymentSheet;
-    if (!app) return;
-    setActionLoading(app.id);
-    try {
-      await supabase.from('job_applications').update({ status: 'accepted' }).eq('id', app.id);
-      await supabase.from('bookings').update({ provider_id: app.provider_id, status: 'accepted' }).eq('id', bookingId);
-      await supabase.from('job_applications').update({ status: 'rejected' }).eq('booking_id', bookingId).neq('id', app.id).eq('status', 'pending');
-      toast.success(pt ? 'Prestador aceite com sucesso!' : 'Provider accepted successfully!');
-      fetchBookings();
-      setExpandedId(null);
-    } catch {
-      toast.error(pt ? 'Erro ao aceitar candidatura' : 'Failed to accept application');
-    } finally {
-      setActionLoading(null);
-      setPaymentSheet({ open: false, app: null, bookingId: '', amount: 0 });
-    }
-  }, [paymentSheet, pt, fetchBookings]);
+    startAcceptFlow({ applicationId: app.id, providerId: app.provider_id, bookingId, amount });
+  }, [acceptSheet, bookings, startAcceptFlow]);
 
   const handleReject = useCallback(async () => {
     const { app, bookingId } = rejectSheet;
