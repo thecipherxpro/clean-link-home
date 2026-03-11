@@ -258,8 +258,16 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     return `${num} ${language === 'pt' ? 'quartos' : 'beds'}`;
   };
 
-  const handleAccept = async (applicationId: string, providerId: string) => {
+  const handleAccept = (applicationId: string, providerId: string) => {
+    setPendingAccept({ applicationId, providerId });
+    setPaymentSheetOpen(true);
+  };
+
+  const handlePaymentConfirmed = async () => {
+    if (!pendingAccept || !currentBooking) return;
+    const { applicationId, providerId } = pendingAccept;
     setAccepting(applicationId);
+
     const { error: appErr } = await supabase
       .from('job_applications')
       .update({ status: 'accepted' })
@@ -268,6 +276,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     if (appErr) {
       toast({ title: language === 'pt' ? 'Erro' : 'Error', description: appErr.message, variant: 'destructive' });
       setAccepting(null);
+      setPendingAccept(null);
       return;
     }
 
@@ -284,6 +293,8 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
 
     toast({ title: language === 'pt' ? 'Prestador aceite!' : 'Provider accepted!' });
     setAccepting(null);
+    setPendingAccept(null);
+    setPaymentSheetOpen(false);
     onOpenChange(false);
     onBookingUpdated?.();
   };
