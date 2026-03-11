@@ -123,7 +123,6 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const navigate = useNavigate();
   const [applicants, setApplicants] = useState<Applicant[]>([]);
   const [loadingApplicants, setLoadingApplicants] = useState(false);
-  const [accepting, setAccepting] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [customerProfile, setCustomerProfile] = useState<{ first_name: string; last_name: string; avatar_url: string | null; phone: string | null } | null>(null);
@@ -131,8 +130,16 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [extraTimeRequest, setExtraTimeRequest] = useState<any>(null);
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
   const [schedule, setSchedule] = useState<RecurringScheduleInfo | null>(null);
-  const [paymentSheetOpen, setPaymentSheetOpen] = useState(false);
-  const [pendingAccept, setPendingAccept] = useState<{ applicationId: string; providerId: string } | null>(null);
+
+  const {
+    paymentFlow,
+    startAcceptFlow,
+    cancelFlow,
+    handlePaymentConfirmed: onPaymentDone,
+  } = useAcceptApplication(() => {
+    onOpenChange(false);
+    onBookingUpdated?.();
+  });
 
   // Sync liveBooking with prop
   useEffect(() => { setLiveBooking(booking); }, [booking]);
