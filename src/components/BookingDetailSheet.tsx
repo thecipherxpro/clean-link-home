@@ -661,8 +661,6 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
         }}
       />
     )}
-      />
-    )}
   </>
   );
 };
