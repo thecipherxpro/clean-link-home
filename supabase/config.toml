@@ -5,3 +5,5 @@ project_id = "rgxgmhnwfbhsvthdwtqt"
     verify_jwt = false
   [functions.create-payment]
     verify_jwt = false
+  [functions.setup-payment-method]
+    verify_jwt = false
