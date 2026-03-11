@@ -590,7 +590,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
           )}
 
           {/* Cancel button for customer on cancellable bookings */}
-          {isCustomerOwner && ['posted', 'applied', 'accepted'].includes(currentBooking.status) && (
+          {isCustomerOwner && ['posted', 'applied'].includes(currentBooking.status) && (
             <div className="mb-5">
               <Button
                 variant="outline"
@@ -600,6 +600,20 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
               >
                 {cancelling ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
                 {language === 'pt' ? 'Cancelar Reserva' : 'Cancel Booking'}
+              </Button>
+            </div>
+          )}
+
+          {/* Cancel + Refund for accepted bookings (already paid) */}
+          {isCustomerOwner && currentBooking.status === 'accepted' && (
+            <div className="mb-5">
+              <Button
+                variant="outline"
+                className="w-full rounded-xl gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 h-12"
+                onClick={() => setRefundSheetOpen(true)}
+              >
+                <XCircle className="h-4 w-4" />
+                {language === 'pt' ? 'Cancelar e Reembolsar' : 'Cancel & Refund'}
               </Button>
             </div>
           )}
