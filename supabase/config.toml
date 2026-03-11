@@ -7,3 +7,5 @@ project_id = "rgxgmhnwfbhsvthdwtqt"
     verify_jwt = false
   [functions.setup-payment-method]
     verify_jwt = false
+  [functions.process-refund]
+    verify_jwt = false

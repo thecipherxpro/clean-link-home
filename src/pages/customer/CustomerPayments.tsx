@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -53,6 +54,7 @@ const CustomerPayments = () => {
   const { language } = useLanguage();
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const pt = language === 'pt';
 
   const [cards, setCards] = useState<PaymentCard[]>([]);
@@ -200,7 +202,15 @@ const CustomerPayments = () => {
               const cfg = statusConfig[txn.status] || statusConfig.pending;
               const Icon = cfg.icon;
               return (
-                <div key={txn.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+                <button
+                  key={txn.id}
+                  onClick={() => txn.booking_id && navigate(`/customer/booking/${txn.booking_id}`)}
+                  disabled={!txn.booking_id}
+                  className={cn(
+                    'flex items-center gap-3 rounded-xl border border-border bg-card p-3 w-full text-left transition-all',
+                    txn.booking_id && 'active:scale-[0.98]'
+                  )}
+                >
                   <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', cfg.bg)}>
                     <Icon className={cn('h-5 w-5', cfg.color)} />
                   </div>
@@ -214,13 +224,13 @@ const CustomerPayments = () => {
                   </div>
                   <div className="text-right shrink-0">
                     <p className={cn('text-sm font-bold', txn.status === 'refunded' ? 'text-blue-600 dark:text-blue-400' : 'text-foreground')}>
-                      €{Math.abs(txn.amount).toFixed(2)}
+                      {txn.status === 'refunded' ? '-' : ''}€{Math.abs(txn.amount).toFixed(2)}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
                       {format(new Date(txn.created_at), 'h:mm a')}
                     </p>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>

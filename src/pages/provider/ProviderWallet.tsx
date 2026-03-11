@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -57,6 +58,7 @@ const typeConfig = {
 const ProviderWallet = () => {
   const { language } = useLanguage();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [balance, setBalance] = useState<number>(0);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -239,7 +241,15 @@ const ProviderWallet = () => {
                   const cfg = typeConfig[txn.type] || typeConfig.earning;
                   const Icon = cfg.icon;
                   return (
-                    <div key={txn.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+                    <button
+                      key={txn.id}
+                      onClick={() => txn.booking_id && navigate(`/provider/active-job/${txn.booking_id}`)}
+                      disabled={!txn.booking_id}
+                      className={cn(
+                        'flex items-center gap-3 rounded-xl border border-border bg-card p-3 w-full text-left transition-all',
+                        txn.booking_id && 'active:scale-[0.98]'
+                      )}
+                    >
                       <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', cfg.bg)}>
                         <Icon className={cn('h-5 w-5', cfg.color)} />
                       </div>
@@ -257,7 +267,7 @@ const ProviderWallet = () => {
                           {format(new Date(txn.created_at), 'h:mm a')}
                         </p>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
