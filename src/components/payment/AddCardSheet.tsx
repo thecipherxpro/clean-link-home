@@ -1,14 +1,23 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { FloatingInput } from '@/components/ui/FloatingInput';
+import { getStripe } from '@/lib/stripe';
+import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
+import type { Stripe } from '@stripe/stripe-js';
+import {
+  MobileSheet,
+  MobileSheetContent,
+  MobileSheetHeader,
+  MobileSheetTitle,
+  MobileSheetBody,
+  MobileSheetFooter,
+} from '@/components/ui/mobile-sheet';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { CreditCard, Loader2 } from 'lucide-react';
+import { CreditCard, Loader2, ShieldCheck } from 'lucide-react';
 
 interface Props {
   open: boolean;
@@ -16,122 +25,82 @@ interface Props {
   onCardAdded: () => void;
 }
 
-const AddCardSheet = ({ open, onOpenChange, onCardAdded }: Props) => {
+const CardForm = ({ onCardAdded, onClose }: { onCardAdded: () => void; onClose: () => void }) => {
+  const stripe = useStripe();
+  const elements = useElements();
   const { user } = useAuth();
   const { language } = useLanguage();
   const { toast } = useToast();
   const pt = language === 'pt';
 
-  const [cardNumber, setCardNumber] = useState('');
-  const [expiry, setExpiry] = useState('');
-  const [name, setName] = useState('');
   const [isDefault, setIsDefault] = useState(false);
   const [saving, setSaving] = useState(false);
-
-  const formatCardNumber = (value: string) => {
-    const digits = value.replace(/\D/g, '').slice(0, 16);
-    return digits.replace(/(.{4})/g, '$1 ').trim();
-  };
-
-  const formatExpiry = (value: string) => {
-    const digits = value.replace(/\D/g, '').slice(0, 4);
-    if (digits.length >= 3) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-    return digits;
-  };
-
-  const detectBrand = (num: string): string => {
-    const d = num.replace(/\D/g, '');
-    if (d.startsWith('4')) return 'visa';
-    if (/^5[1-5]/.test(d) || /^2[2-7]/.test(d)) return 'mastercard';
-    if (d.startsWith('34') || d.startsWith('37')) return 'amex';
-    return 'visa';
-  };
+  const [cardComplete, setCardComplete] = useState(false);
 
   const handleSave = async () => {
-    if (!user) return;
-    const digits = cardNumber.replace(/\D/g, '');
-    if (digits.length < 13) {
-      toast({ title: pt ? 'Número de cartão inválido' : 'Invalid card number', variant: 'destructive' });
-      return;
-    }
-    const [m, y] = expiry.split('/');
-    if (!m || !y || parseInt(m) < 1 || parseInt(m) > 12) {
-      toast({ title: pt ? 'Data de validade inválida' : 'Invalid expiry date', variant: 'destructive' });
-      return;
-    }
-    if (!name.trim()) {
-      toast({ title: pt ? 'Nome do titular obrigatório' : 'Cardholder name required', variant: 'destructive' });
-      return;
-    }
+    if (!stripe || !elements || !user) return;
+    const cardElement = elements.getElement(CardElement);
+    if (!cardElement) return;
 
     setSaving(true);
 
-    // If setting as default, unset others first
-    if (isDefault) {
-      await supabase.from('payment_cards').update({ is_default: false }).eq('user_id', user.id);
-    }
+    try {
+      // 1. Create SetupIntent on backend
+      const { data: setupData, error: setupErr } = await supabase.functions.invoke('setup-payment-method', {
+        body: { action: 'create-setup-intent' },
+      });
+      if (setupErr || !setupData?.clientSecret) throw new Error(setupErr?.message || 'Failed to create setup');
 
-    const { error } = await supabase.from('payment_cards').insert({
-      user_id: user.id,
-      brand: detectBrand(digits),
-      last_four: digits.slice(-4),
-      exp_month: parseInt(m),
-      exp_year: 2000 + parseInt(y),
-      cardholder_name: name.trim(),
-      is_default: isDefault,
-    });
+      // 2. Confirm SetupIntent with card element
+      const { error: confirmErr, setupIntent } = await stripe.confirmCardSetup(setupData.clientSecret, {
+        payment_method: { card: cardElement },
+      });
+      if (confirmErr) throw new Error(confirmErr.message);
+      if (!setupIntent?.payment_method) throw new Error('No payment method created');
 
-    setSaving(false);
-    if (error) {
-      toast({ title: pt ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
-    } else {
+      // 3. Save payment method to our DB via edge function
+      const pmId = typeof setupIntent.payment_method === 'string'
+        ? setupIntent.payment_method
+        : setupIntent.payment_method.id;
+
+      const { data: saveData, error: saveErr } = await supabase.functions.invoke('setup-payment-method', {
+        body: { action: 'save-payment-method', paymentMethodId: pmId, isDefault },
+      });
+      if (saveErr || saveData?.error) throw new Error(saveErr?.message || saveData?.error);
+
       toast({ title: pt ? 'Cartão adicionado' : 'Card added' });
-      setCardNumber('');
-      setExpiry('');
-      setName('');
-      setIsDefault(false);
-      onOpenChange(false);
+      onClose();
       onCardAdded();
+    } catch (err: any) {
+      toast({ title: pt ? 'Erro' : 'Error', description: err.message, variant: 'destructive' });
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-3xl px-5 pb-8 pt-4">
-        <SheetHeader className="mb-5">
-          <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/20" />
-          <SheetTitle className="text-lg font-bold text-foreground">
-            {pt ? 'Adicionar cartão' : 'Add payment card'}
-          </SheetTitle>
-        </SheetHeader>
-
-        <div className="space-y-4">
-          {/* Card number */}
-          <div className="relative">
-            <FloatingInput
-              label={pt ? 'Número do cartão' : 'Card number'}
-              value={cardNumber}
-              onChange={e => setCardNumber(formatCardNumber(e.target.value))}
-              maxLength={19}
-              inputMode="numeric"
-            />
-            <CreditCard className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/40" />
-          </div>
-
-          {/* Row: expiry + name */}
-          <div className="grid grid-cols-2 gap-3">
-            <FloatingInput
-              label={pt ? 'Validade' : 'MM/YY'}
-              value={expiry}
-              onChange={e => setExpiry(formatExpiry(e.target.value))}
-              maxLength={5}
-              inputMode="numeric"
-            />
-            <FloatingInput
-              label={pt ? 'Nome do titular' : 'Name on card'}
-              value={name}
-              onChange={e => setName(e.target.value)}
-              maxLength={50}
+    <>
+      <MobileSheetBody>
+        <div className="space-y-5">
+          {/* Stripe Card Element */}
+          <div className="rounded-xl border border-border bg-card p-4">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
+              {pt ? 'Dados do cartão' : 'Card details'}
+            </p>
+            <CardElement
+              onChange={(e) => setCardComplete(e.complete)}
+              options={{
+                style: {
+                  base: {
+                    fontSize: '16px',
+                    fontFamily: 'system-ui, sans-serif',
+                    color: 'hsl(var(--foreground))',
+                    '::placeholder': { color: 'hsl(var(--muted-foreground))' },
+                  },
+                  invalid: { color: 'hsl(var(--destructive))' },
+                },
+                hidePostalCode: true,
+              }}
             />
           </div>
 
@@ -143,17 +112,68 @@ const AddCardSheet = ({ open, onOpenChange, onCardAdded }: Props) => {
             <Switch checked={isDefault} onCheckedChange={setIsDefault} />
           </div>
 
-          <Button
-            onClick={handleSave}
-            disabled={saving}
-            className="w-full gap-2 rounded-xl h-12"
-          >
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-            {pt ? 'Guardar cartão' : 'Save card'}
-          </Button>
+          {/* Security badge */}
+          <div className="flex items-center justify-center gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+            <p className="text-[10px] text-muted-foreground font-medium">
+              {pt ? 'Seguro via Stripe — nunca armazenamos dados do cartão' : 'Secured by Stripe — we never store card data'}
+            </p>
+          </div>
         </div>
-      </SheetContent>
-    </Sheet>
+      </MobileSheetBody>
+
+      <MobileSheetFooter>
+        <Button
+          onClick={handleSave}
+          disabled={saving || !cardComplete || !stripe}
+          className="w-full gap-2 rounded-xl h-12"
+        >
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+          {pt ? 'Guardar cartão' : 'Save card'}
+        </Button>
+      </MobileSheetFooter>
+    </>
+  );
+};
+
+const AddCardSheet = ({ open, onOpenChange, onCardAdded }: Props) => {
+  const { language } = useLanguage();
+  const pt = language === 'pt';
+  const [stripeObj, setStripeObj] = useState<Stripe | null>(null);
+  const [loadingStripe, setLoadingStripe] = useState(true);
+
+  useEffect(() => {
+    if (open) {
+      setLoadingStripe(true);
+      getStripe().then((s) => {
+        setStripeObj(s);
+        setLoadingStripe(false);
+      });
+    }
+  }, [open]);
+
+  return (
+    <MobileSheet open={open} onOpenChange={onOpenChange}>
+      <MobileSheetContent>
+        <MobileSheetHeader>
+          <MobileSheetTitle>
+            {pt ? 'Adicionar cartão' : 'Add payment card'}
+          </MobileSheetTitle>
+        </MobileSheetHeader>
+
+        {loadingStripe || !stripeObj ? (
+          <MobileSheetBody>
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          </MobileSheetBody>
+        ) : (
+          <Elements stripe={stripeObj}>
+            <CardForm onCardAdded={onCardAdded} onClose={() => onOpenChange(false)} />
+          </Elements>
+        )}
+      </MobileSheetContent>
+    </MobileSheet>
   );
 };
 
