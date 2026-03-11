@@ -552,7 +552,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                                 size="sm"
                                 variant="outline"
                                 className="rounded-lg gap-1 text-destructive border-destructive/30 hover:bg-destructive/10"
-                                disabled={rejecting !== null || accepting !== null}
+                                disabled={rejecting !== null}
                                 onClick={() => handleReject(app.id)}
                               >
                                 {rejecting === app.id ? (
@@ -565,14 +565,10 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                               <Button
                                 size="sm"
                                 className="flex-1 rounded-lg gap-1"
-                                disabled={accepting !== null || rejecting !== null}
+                                disabled={rejecting !== null}
                                 onClick={() => handleAccept(app.id, app.provider_id)}
                               >
-                                {accepting === app.id ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  <CheckCircle className="h-3.5 w-3.5" />
-                                )}
+                                <CheckCircle className="h-3.5 w-3.5" />
                                 {language === 'pt' ? 'Aceitar' : 'Accept'}
                               </Button>
                             </>
