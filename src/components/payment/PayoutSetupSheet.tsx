@@ -2,7 +2,14 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import {
+  MobileSheet,
+  MobileSheetContent,
+  MobileSheetHeader,
+  MobileSheetTitle,
+  MobileSheetBody,
+  MobileSheetFooter,
+} from '@/components/ui/mobile-sheet';
 import { FloatingInput } from '@/components/ui/FloatingInput';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -95,87 +102,90 @@ const PayoutSetupSheet = ({ open, onOpenChange, existingInfo, onSaved }: Props) 
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-3xl px-5 pb-8 pt-4 max-h-[90vh] overflow-y-auto">
-        <SheetHeader className="mb-4">
-          <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/20" />
-          <SheetTitle className="text-lg font-bold text-foreground flex items-center gap-2">
+    <MobileSheet open={open} onOpenChange={onOpenChange}>
+      <MobileSheetContent>
+        <MobileSheetHeader>
+          <MobileSheetTitle className="flex items-center gap-2">
             <Building2 className="h-5 w-5 text-primary" />
             {pt ? 'Dados de pagamento' : 'Payout details'}
-          </SheetTitle>
-        </SheetHeader>
+          </MobileSheetTitle>
+        </MobileSheetHeader>
 
-        <div className="space-y-4">
-          <FloatingInput
-            label="IBAN"
-            value={iban}
-            onChange={e => setIban(formatIban(e.target.value))}
-            maxLength={42}
-            placeholder="PT50 0000 0000 0000 0000 0000 0"
-          />
+        <MobileSheetBody>
+          <div className="space-y-4">
+            <FloatingInput
+              label="IBAN"
+              value={iban}
+              onChange={e => setIban(formatIban(e.target.value))}
+              maxLength={42}
+              placeholder="PT50 0000 0000 0000 0000 0000 0"
+            />
 
-          <FloatingInput
-            label={pt ? 'Nome legal completo' : 'Legal full name'}
-            value={legalName}
-            onChange={e => setLegalName(e.target.value)}
-            maxLength={100}
-          />
+            <FloatingInput
+              label={pt ? 'Nome legal completo' : 'Legal full name'}
+              value={legalName}
+              onChange={e => setLegalName(e.target.value)}
+              maxLength={100}
+            />
 
-          <FloatingInput
-            label={pt ? 'Data de nascimento' : 'Date of birth'}
-            type="date"
-            value={dob}
-            onChange={e => setDob(e.target.value)}
-          />
+            <FloatingInput
+              label={pt ? 'Data de nascimento' : 'Date of birth'}
+              type="date"
+              value={dob}
+              onChange={e => setDob(e.target.value)}
+            />
 
-          <div className="pt-2">
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-              {pt ? 'Morada residencial' : 'Residential address'}
-            </p>
-            <div className="space-y-3">
-              <FloatingInput
-                label={pt ? 'Rua' : 'Street'}
-                value={street}
-                onChange={e => setStreet(e.target.value)}
-                maxLength={200}
-              />
-              <div className="grid grid-cols-2 gap-3">
+            <div className="pt-2">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
+                {pt ? 'Morada residencial' : 'Residential address'}
+              </p>
+              <div className="space-y-3">
                 <FloatingInput
-                  label={pt ? 'Cidade' : 'City'}
-                  value={city}
-                  onChange={e => setCity(e.target.value)}
-                  maxLength={100}
+                  label={pt ? 'Rua' : 'Street'}
+                  value={street}
+                  onChange={e => setStreet(e.target.value)}
+                  maxLength={200}
                 />
+                <div className="grid grid-cols-2 gap-3">
+                  <FloatingInput
+                    label={pt ? 'Cidade' : 'City'}
+                    value={city}
+                    onChange={e => setCity(e.target.value)}
+                    maxLength={100}
+                  />
+                  <FloatingInput
+                    label={pt ? 'Código postal' : 'Postal code'}
+                    value={postalCode}
+                    onChange={e => setPostalCode(e.target.value)}
+                    maxLength={20}
+                  />
+                </div>
                 <FloatingInput
-                  label={pt ? 'Código postal' : 'Postal code'}
-                  value={postalCode}
-                  onChange={e => setPostalCode(e.target.value)}
-                  maxLength={20}
+                  label={pt ? 'País' : 'Country'}
+                  value={country}
+                  onChange={e => setCountry(e.target.value)}
+                  maxLength={50}
                 />
               </div>
-              <FloatingInput
-                label={pt ? 'País' : 'Country'}
-                value={country}
-                onChange={e => setCountry(e.target.value)}
-                maxLength={50}
-              />
+            </div>
+
+            <div className="flex items-center justify-center gap-1.5 pt-2">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <p className="text-[10px] text-muted-foreground font-medium">
+                {pt ? 'Dados encriptados e seguros' : 'Encrypted & secure data'}
+              </p>
             </div>
           </div>
+        </MobileSheetBody>
 
-          <div className="flex items-center justify-center gap-1.5 pt-2">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            <p className="text-[10px] text-muted-foreground font-medium">
-              {pt ? 'Dados encriptados e seguros' : 'Encrypted & secure data'}
-            </p>
-          </div>
-
+        <MobileSheetFooter>
           <Button onClick={handleSave} disabled={saving} className="w-full gap-2 rounded-xl h-12">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             {pt ? 'Guardar' : 'Save'}
           </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </MobileSheetFooter>
+      </MobileSheetContent>
+    </MobileSheet>
   );
 };
 
