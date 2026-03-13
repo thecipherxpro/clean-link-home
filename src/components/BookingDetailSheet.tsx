@@ -135,6 +135,9 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
   const [schedule, setSchedule] = useState<RecurringScheduleInfo | null>(null);
   const [refundSheetOpen, setRefundSheetOpen] = useState(false);
+  const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
+  const [existingReview, setExistingReview] = useState<{ rating: number; comment: string | null } | null>(null);
+  const [providerProfile, setProviderProfile] = useState<{ first_name: string; last_name: string; avatar_url: string | null } | null>(null);
 
   const {
     paymentFlow,

@@ -519,6 +519,13 @@ export const translations = {
     good_afternoon: 'Boa Tarde',
     good_evening: 'Boa Noite',
     notifications: 'Notificações',
+
+    // Reviews
+    rate_provider: 'Avaliar Prestador',
+    reviews: 'Avaliações',
+    your_review: 'Sua Avaliação',
+    new_provider: 'Novo',
+    rating: 'Avaliação',
   },
 } as const;
 
