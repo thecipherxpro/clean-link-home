@@ -13,9 +13,10 @@ const transportIcons: Record<string, React.ElementType> = {
 };
 
 const ProviderProfile = () => {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const { t, language } = useLanguage();
   const navigate = useNavigate();
+  const { avgRating, reviewCount } = useProviderRating(user?.id);
 
   const TransportIcon = profile?.transport ? transportIcons[profile.transport] || Car : null;
   const transportLabel = profile?.transport
