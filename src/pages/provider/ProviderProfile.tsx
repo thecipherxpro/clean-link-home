@@ -45,6 +45,14 @@ const ProviderProfile = () => {
 
         {/* Quick stats */}
         <div className="grid grid-cols-3 gap-2 mb-5">
+          {/* Rating stat */}
+          <div className="rounded-2xl border border-border bg-card p-3 text-center">
+            <Star className="h-5 w-5 mx-auto mb-1 fill-amber-400 text-amber-400" />
+            <p className="text-lg font-bold text-foreground">{reviewCount > 0 ? avgRating : '—'}</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              {language === 'pt' ? 'Avaliação' : 'Rating'}
+            </p>
+          </div>
           {profile?.years_experience != null && (
             <div className="rounded-2xl border border-border bg-card p-3 text-center">
               <Briefcase className="h-5 w-5 mx-auto mb-1 text-primary" />
