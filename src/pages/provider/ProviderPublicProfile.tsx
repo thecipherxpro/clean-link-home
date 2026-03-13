@@ -162,6 +162,18 @@ const ProviderPublicProfile = () => {
             <MapPin className="h-3.5 w-3.5" />
             {profile.country === 'PT' ? '🇵🇹 Portugal' : profile.country === 'CA' ? '🇨🇦 Canada' : '—'}
           </p>
+          {/* Rating */}
+          <div className="flex items-center gap-1.5 mt-1">
+            {reviewCount > 0 ? (
+              <>
+                <StarRating rating={avgRating} size="sm" />
+                <span className="text-sm font-medium text-foreground">{avgRating}</span>
+                <span className="text-xs text-muted-foreground">({reviewCount} {language === 'pt' ? 'avaliações' : 'reviews'})</span>
+              </>
+            ) : (
+              <span className="text-xs text-muted-foreground italic">{language === 'pt' ? 'Novo prestador' : 'New provider'}</span>
+            )}
+          </div>
           <Badge variant="secondary" className="mt-2 text-[10px] uppercase tracking-wider">
             {language === 'pt' ? 'Prestador' : 'Provider'}
           </Badge>
