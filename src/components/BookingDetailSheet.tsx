@@ -238,6 +238,23 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     fetchApplicants();
   }, [open, booking?.id, booking?.customer_id, showApplicants, isProvider]);
 
+  // Fetch existing review + provider profile for completed bookings
+  useEffect(() => {
+    if (!open || !booking) {
+      setExistingReview(null);
+      setProviderProfile(null);
+      return;
+    }
+    if (currentBooking?.status === 'completed') {
+      supabase.from('reviews').select('rating, comment').eq('booking_id', booking.id).maybeSingle()
+        .then(({ data }) => setExistingReview(data || null));
+    }
+    if (isCustomerOwner && currentBooking?.provider_id) {
+      supabase.from('profiles').select('first_name, last_name, avatar_url').eq('user_id', currentBooking.provider_id).single()
+        .then(({ data }) => setProviderProfile(data || null));
+    }
+  }, [open, booking?.id, currentBooking?.status, currentBooking?.provider_id, isCustomerOwner]);
+
   // Fetch recurring schedule
   useEffect(() => {
     if (!open || !booking?.schedule_id) {
