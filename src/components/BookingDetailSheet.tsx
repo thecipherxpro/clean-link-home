@@ -26,7 +26,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { formatTime12h } from '@/lib/utils';
 import {
-  Calendar, Clock, MapPin, Package, FileText, Hash, Timer, User,
+  Calendar, Clock, MapPin, Package, FileText, Hash, Timer, User, Star,
   CheckCircle, XCircle, Loader2, Home, Building2, BedDouble, PawPrint,
   Navigation, Lock, CalendarClock, Repeat,
 } from 'lucide-react';
