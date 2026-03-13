@@ -34,6 +34,13 @@ const ProviderProfile = () => {
           <UserAvatar firstName={profile?.first_name} lastName={profile?.last_name} avatarUrl={profile?.avatar_url} size="lg" className="mb-3" />
           <h2 className="text-xl font-bold text-foreground">{profile?.first_name} {profile?.last_name}</h2>
           <p className="text-sm text-muted-foreground">{t('provider')}</p>
+          {reviewCount > 0 && (
+            <div className="flex items-center gap-1.5 mt-1">
+              <StarRating rating={avgRating} size="sm" />
+              <span className="text-sm font-medium text-foreground">{avgRating}</span>
+              <span className="text-xs text-muted-foreground">({reviewCount})</span>
+            </div>
+          )}
         </div>
 
         {/* Quick stats */}
