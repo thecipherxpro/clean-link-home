@@ -1,9 +1,11 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useProviderRating } from '@/hooks/use-provider-rating';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import UserAvatar from '@/components/UserAvatar';
-import { Settings, Car, Bus, Bike, Footprints, PawPrint, Briefcase, FileText, Wallet } from 'lucide-react';
+import StarRating from '@/components/StarRating';
+import { Settings, Car, Bus, Bike, Footprints, PawPrint, Briefcase, FileText, Wallet, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const transportIcons: Record<string, React.ElementType> = {

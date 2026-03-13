@@ -254,6 +254,22 @@ const ProviderPublicProfile = () => {
             ))}
           </div>
         )}
+
+        {/* Reviews */}
+        {userId && (
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <Star className="h-4 w-4 text-muted-foreground" />
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                {language === 'pt' ? 'Avaliações' : 'Reviews'}
+              </h3>
+              {reviewCount > 0 && (
+                <span className="text-xs text-muted-foreground">({reviewCount})</span>
+              )}
+            </div>
+            <ReviewList providerId={userId} />
+          </div>
+        )}
       </div>
     </div>
   );
