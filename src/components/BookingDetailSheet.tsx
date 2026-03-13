@@ -720,6 +720,18 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
         }}
       />
     )}
+    {currentBooking && currentBooking.provider_id && (
+      <ReviewSheet
+        open={reviewSheetOpen}
+        onOpenChange={setReviewSheetOpen}
+        bookingId={currentBooking.id}
+        providerId={currentBooking.provider_id}
+        onReviewSubmitted={() => {
+          supabase.from('reviews').select('rating, comment').eq('booking_id', currentBooking.id).maybeSingle()
+            .then(({ data }) => setExistingReview(data || null));
+        }}
+      />
+    )}
   </>
   );
 };
