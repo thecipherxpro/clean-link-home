@@ -255,6 +255,13 @@ export const translations = {
     good_afternoon: 'Good Afternoon',
     good_evening: 'Good Evening',
     notifications: 'Notifications',
+
+    // Reviews
+    rate_provider: 'Rate Provider',
+    reviews: 'Reviews',
+    your_review: 'Your Review',
+    new_provider: 'New',
+    rating: 'Rating',
   },
   pt: {
     // Common
