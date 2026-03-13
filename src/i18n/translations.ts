@@ -255,6 +255,13 @@ export const translations = {
     good_afternoon: 'Good Afternoon',
     good_evening: 'Good Evening',
     notifications: 'Notifications',
+
+    // Reviews
+    rate_provider: 'Rate Provider',
+    reviews: 'Reviews',
+    your_review: 'Your Review',
+    new_provider: 'New',
+    rating: 'Rating',
   },
   pt: {
     // Common
@@ -512,6 +519,13 @@ export const translations = {
     good_afternoon: 'Boa Tarde',
     good_evening: 'Boa Noite',
     notifications: 'Notificações',
+
+    // Reviews
+    rate_provider: 'Avaliar Prestador',
+    reviews: 'Avaliações',
+    your_review: 'Sua Avaliação',
+    new_provider: 'Novo',
+    rating: 'Avaliação',
   },
 } as const;
 

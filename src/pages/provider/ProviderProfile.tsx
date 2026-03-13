@@ -1,9 +1,11 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useProviderRating } from '@/hooks/use-provider-rating';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import UserAvatar from '@/components/UserAvatar';
-import { Settings, Car, Bus, Bike, Footprints, PawPrint, Briefcase, FileText, Wallet } from 'lucide-react';
+import StarRating from '@/components/StarRating';
+import { Settings, Car, Bus, Bike, Footprints, PawPrint, Briefcase, FileText, Wallet, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const transportIcons: Record<string, React.ElementType> = {
@@ -11,9 +13,10 @@ const transportIcons: Record<string, React.ElementType> = {
 };
 
 const ProviderProfile = () => {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const { t, language } = useLanguage();
   const navigate = useNavigate();
+  const { avgRating, reviewCount } = useProviderRating(user?.id);
 
   const TransportIcon = profile?.transport ? transportIcons[profile.transport] || Car : null;
   const transportLabel = profile?.transport
@@ -31,10 +34,25 @@ const ProviderProfile = () => {
           <UserAvatar firstName={profile?.first_name} lastName={profile?.last_name} avatarUrl={profile?.avatar_url} size="lg" className="mb-3" />
           <h2 className="text-xl font-bold text-foreground">{profile?.first_name} {profile?.last_name}</h2>
           <p className="text-sm text-muted-foreground">{t('provider')}</p>
+          {reviewCount > 0 && (
+            <div className="flex items-center gap-1.5 mt-1">
+              <StarRating rating={avgRating} size="sm" />
+              <span className="text-sm font-medium text-foreground">{avgRating}</span>
+              <span className="text-xs text-muted-foreground">({reviewCount})</span>
+            </div>
+          )}
         </div>
 
         {/* Quick stats */}
         <div className="grid grid-cols-3 gap-2 mb-5">
+          {/* Rating stat */}
+          <div className="rounded-2xl border border-border bg-card p-3 text-center">
+            <Star className="h-5 w-5 mx-auto mb-1 fill-amber-400 text-amber-400" />
+            <p className="text-lg font-bold text-foreground">{reviewCount > 0 ? avgRating : '—'}</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              {language === 'pt' ? 'Avaliação' : 'Rating'}
+            </p>
+          </div>
           {profile?.years_experience != null && (
             <div className="rounded-2xl border border-border bg-card p-3 text-center">
               <Briefcase className="h-5 w-5 mx-auto mb-1 text-primary" />

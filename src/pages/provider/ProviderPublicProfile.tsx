@@ -3,7 +3,10 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import UserAvatar from '@/components/UserAvatar';
-import { ArrowLeft, MapPin, Car, Bus, Bike, Footprints, PawPrint, Briefcase, FileText, Phone, User, Globe } from 'lucide-react';
+import StarRating from '@/components/StarRating';
+import ReviewList from '@/components/ReviewList';
+import { useProviderRating } from '@/hooks/use-provider-rating';
+import { ArrowLeft, MapPin, Car, Bus, Bike, Footprints, PawPrint, Briefcase, FileText, Phone, User, Globe, Star } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -56,6 +59,8 @@ const ProviderPublicProfile = () => {
     };
     load();
   }, [userId]);
+
+  const { avgRating, reviewCount } = useProviderRating(userId);
 
   const TransportIcon = profile?.transport ? transportIcons[profile.transport] || Car : null;
   const transportLabel = profile?.transport
@@ -157,6 +162,18 @@ const ProviderPublicProfile = () => {
             <MapPin className="h-3.5 w-3.5" />
             {profile.country === 'PT' ? '🇵🇹 Portugal' : profile.country === 'CA' ? '🇨🇦 Canada' : '—'}
           </p>
+          {/* Rating */}
+          <div className="flex items-center gap-1.5 mt-1">
+            {reviewCount > 0 ? (
+              <>
+                <StarRating rating={avgRating} size="sm" />
+                <span className="text-sm font-medium text-foreground">{avgRating}</span>
+                <span className="text-xs text-muted-foreground">({reviewCount} {language === 'pt' ? 'avaliações' : 'reviews'})</span>
+              </>
+            ) : (
+              <span className="text-xs text-muted-foreground italic">{language === 'pt' ? 'Novo prestador' : 'New provider'}</span>
+            )}
+          </div>
           <Badge variant="secondary" className="mt-2 text-[10px] uppercase tracking-wider">
             {language === 'pt' ? 'Prestador' : 'Provider'}
           </Badge>
@@ -166,6 +183,14 @@ const ProviderPublicProfile = () => {
       <div className="px-5 pt-5 space-y-4">
         {/* Quick stats */}
         <div className="grid grid-cols-3 gap-2">
+          {/* Rating stat */}
+          <div className="rounded-2xl border border-border bg-card p-3 text-center">
+            <Star className="h-5 w-5 mx-auto mb-1 fill-amber-400 text-amber-400" />
+            <p className="text-lg font-bold text-foreground">{reviewCount > 0 ? avgRating : '—'}</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider">
+              {language === 'pt' ? 'Avaliação' : 'Rating'}
+            </p>
+          </div>
           {profile.years_experience != null && (
             <div className="rounded-2xl border border-border bg-card p-3 text-center">
               <Briefcase className="h-5 w-5 mx-auto mb-1 text-primary" />
@@ -227,6 +252,22 @@ const ProviderPublicProfile = () => {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Reviews */}
+        {userId && (
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <Star className="h-4 w-4 text-muted-foreground" />
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                {language === 'pt' ? 'Avaliações' : 'Reviews'}
+              </h3>
+              {reviewCount > 0 && (
+                <span className="text-xs text-muted-foreground">({reviewCount})</span>
+              )}
+            </div>
+            <ReviewList providerId={userId} />
           </div>
         )}
       </div>

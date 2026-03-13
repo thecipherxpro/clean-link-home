@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   MobileSheet,
@@ -16,6 +16,9 @@ import JobStatusStepper from '@/components/JobStatusStepper';
 import ExtraTimeApprovalSheet from '@/components/ExtraTimeApprovalSheet';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
 import RefundSheet from '@/components/payment/RefundSheet';
+import ReviewSheet from '@/components/ReviewSheet';
+import StarRating from '@/components/StarRating';
+import ProviderProfileCard from '@/components/ProviderProfileCard';
 import { useAcceptApplication } from '@/hooks/use-accept-application';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,7 +26,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { formatTime12h } from '@/lib/utils';
 import {
-  Calendar, Clock, MapPin, Package, FileText, Hash, Timer, User,
+  Calendar, Clock, MapPin, Package, FileText, Hash, Timer, User, Star,
   CheckCircle, XCircle, Loader2, Home, Building2, BedDouble, PawPrint,
   Navigation, Lock, CalendarClock, Repeat,
 } from 'lucide-react';
@@ -65,6 +68,7 @@ interface BookingData {
   extras: any;
   created_at: string;
   customer_id?: string;
+  provider_id?: string | null;
   schedule_id?: string | null;
   addresses: BookingAddress | null;
   packages: BookingPackage | null;
@@ -132,6 +136,9 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
   const [schedule, setSchedule] = useState<RecurringScheduleInfo | null>(null);
   const [refundSheetOpen, setRefundSheetOpen] = useState(false);
+  const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
+  const [existingReview, setExistingReview] = useState<{ rating: number; comment: string | null } | null>(null);
+  const [providerProfile, setProviderProfile] = useState<{ first_name: string; last_name: string; avatar_url: string | null } | null>(null);
 
   const {
     paymentFlow,
@@ -231,6 +238,23 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
     };
     fetchApplicants();
   }, [open, booking?.id, booking?.customer_id, showApplicants, isProvider]);
+
+  // Fetch existing review + provider profile for completed bookings
+  useEffect(() => {
+    if (!open || !booking) {
+      setExistingReview(null);
+      setProviderProfile(null);
+      return;
+    }
+    if (currentBooking?.status === 'completed') {
+      supabase.from('reviews').select('rating, comment').eq('booking_id', booking.id).maybeSingle()
+        .then(({ data }) => setExistingReview(data || null));
+    }
+    if (isCustomerOwner && currentBooking?.provider_id) {
+      supabase.from('profiles').select('first_name, last_name, avatar_url').eq('user_id', currentBooking.provider_id).single()
+        .then(({ data }) => setProviderProfile(data || null));
+    }
+  }, [open, booking?.id, currentBooking?.status, currentBooking?.provider_id, isCustomerOwner]);
 
   // Fetch recurring schedule
   useEffect(() => {
@@ -589,6 +613,41 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
             </SectionBlock>
           )}
 
+          {/* Provider card + Review for completed bookings (customer view) */}
+          {isCustomerOwner && currentBooking.status === 'completed' && currentBooking.provider_id && (
+            <SectionBlock label={language === 'pt' ? 'Prestador' : 'Provider'}>
+              {providerProfile && (
+                <ProviderProfileCard
+                  providerId={currentBooking.provider_id}
+                  firstName={providerProfile.first_name}
+                  lastName={providerProfile.last_name}
+                  avatarUrl={providerProfile.avatar_url}
+                  className="mb-3"
+                />
+              )}
+              {existingReview ? (
+                <div className="rounded-xl border border-border bg-card p-3">
+                  <div className="flex items-center gap-2 mb-1">
+                    <StarRating rating={existingReview.rating} size="sm" />
+                    <span className="text-xs text-muted-foreground">{language === 'pt' ? 'Sua Avaliação' : 'Your Review'}</span>
+                  </div>
+                  {existingReview.comment && (
+                    <p className="text-sm text-foreground/80">{existingReview.comment}</p>
+                  )}
+                </div>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="w-full rounded-xl gap-2 h-12"
+                  onClick={() => setReviewSheetOpen(true)}
+                >
+                  <Star className="h-4 w-4" />
+                  {language === 'pt' ? 'Avaliar Prestador' : 'Rate Provider'}
+                </Button>
+              )}
+            </SectionBlock>
+          )}
+
           {/* Cancel button for customer on cancellable bookings */}
           {isCustomerOwner && ['posted', 'applied'].includes(currentBooking.status) && (
             <div className="mb-5">
@@ -658,6 +717,18 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
         onRefunded={async () => {
           await handleCancel();
           onBookingUpdated?.();
+        }}
+      />
+    )}
+    {currentBooking && currentBooking.provider_id && (
+      <ReviewSheet
+        open={reviewSheetOpen}
+        onOpenChange={setReviewSheetOpen}
+        bookingId={currentBooking.id}
+        providerId={currentBooking.provider_id}
+        onReviewSubmitted={() => {
+          supabase.from('reviews').select('rating, comment').eq('booking_id', currentBooking.id).maybeSingle()
+            .then(({ data }) => setExistingReview(data || null));
         }}
       />
     )}
