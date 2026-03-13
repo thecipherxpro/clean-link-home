@@ -60,6 +60,8 @@ const ProviderPublicProfile = () => {
     load();
   }, [userId]);
 
+  const { avgRating, reviewCount } = useProviderRating(userId);
+
   const TransportIcon = profile?.transport ? transportIcons[profile.transport] || Car : null;
   const transportLabel = profile?.transport
     ? language === 'pt'
