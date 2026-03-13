@@ -613,6 +613,41 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
             </SectionBlock>
           )}
 
+          {/* Provider card + Review for completed bookings (customer view) */}
+          {isCustomerOwner && currentBooking.status === 'completed' && currentBooking.provider_id && (
+            <SectionBlock label={language === 'pt' ? 'Prestador' : 'Provider'}>
+              {providerProfile && (
+                <ProviderProfileCard
+                  providerId={currentBooking.provider_id}
+                  firstName={providerProfile.first_name}
+                  lastName={providerProfile.last_name}
+                  avatarUrl={providerProfile.avatar_url}
+                  className="mb-3"
+                />
+              )}
+              {existingReview ? (
+                <div className="rounded-xl border border-border bg-card p-3">
+                  <div className="flex items-center gap-2 mb-1">
+                    <StarRating rating={existingReview.rating} size="sm" />
+                    <span className="text-xs text-muted-foreground">{language === 'pt' ? 'Sua Avaliação' : 'Your Review'}</span>
+                  </div>
+                  {existingReview.comment && (
+                    <p className="text-sm text-foreground/80">{existingReview.comment}</p>
+                  )}
+                </div>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="w-full rounded-xl gap-2 h-12"
+                  onClick={() => setReviewSheetOpen(true)}
+                >
+                  <Star className="h-4 w-4" />
+                  {language === 'pt' ? 'Avaliar Prestador' : 'Rate Provider'}
+                </Button>
+              )}
+            </SectionBlock>
+          )}
+
           {/* Cancel button for customer on cancellable bookings */}
           {isCustomerOwner && ['posted', 'applied'].includes(currentBooking.status) && (
             <div className="mb-5">
