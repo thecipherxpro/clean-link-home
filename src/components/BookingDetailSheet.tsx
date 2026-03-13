@@ -68,6 +68,7 @@ interface BookingData {
   extras: any;
   created_at: string;
   customer_id?: string;
+  provider_id?: string | null;
   schedule_id?: string | null;
   addresses: BookingAddress | null;
   packages: BookingPackage | null;
