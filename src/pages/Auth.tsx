@@ -277,17 +277,17 @@ const Auth = () => {
                     <div
                       className={cn(
                         'flex items-center gap-3 rounded-2xl bg-muted/60 px-4 transition-all duration-200',
-                        emailFocused && 'ring-2 ring-foreground'
+                        emailFocused ? 'ring-2 ring-foreground' : ''
                       )}
                     >
                       <Mail className="h-5 w-5 shrink-0 text-muted-foreground/60" />
-                      <div className="relative flex-1 py-1">
+                      <div className="relative flex-1 min-h-[56px] flex items-center">
                         <label
                           className={cn(
-                            'pointer-events-none absolute left-0 transition-all duration-200 text-muted-foreground',
+                            'pointer-events-none absolute left-0 origin-top-left transition-all duration-200 ease-out',
                             emailActive
-                              ? 'top-1.5 text-[11px] font-medium'
-                              : 'top-1/2 -translate-y-1/2 text-base'
+                              ? '-top-0.5 translate-y-0 scale-75 text-muted-foreground font-medium'
+                              : 'top-1/2 -translate-y-1/2 scale-100 text-muted-foreground'
                           )}
                         >
                           {language === 'pt' ? 'Endereço de email' : 'Email address'}
@@ -300,8 +300,10 @@ const Auth = () => {
                           onBlur={() => setEmailFocused(false)}
                           required
                           autoComplete="email"
-                          className="w-full bg-transparent pt-5 pb-2 text-base text-foreground outline-none placeholder:text-transparent"
-                          placeholder="you@example.com"
+                          className={cn(
+                            'w-full bg-transparent text-base text-foreground outline-none transition-all duration-200',
+                            emailActive ? 'pt-5 pb-1' : 'pt-0 pb-0'
+                          )}
                         />
                       </div>
                     </div>
@@ -312,7 +314,7 @@ const Auth = () => {
                     <div
                       className={cn(
                         'flex items-center gap-3 rounded-2xl bg-muted/60 px-4 transition-all duration-200',
-                        passwordFocused && 'ring-2 ring-foreground'
+                        passwordFocused ? 'ring-2 ring-foreground' : ''
                       )}
                     >
                       <Lock className="h-5 w-5 shrink-0 text-muted-foreground/60" />
