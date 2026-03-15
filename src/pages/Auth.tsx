@@ -5,8 +5,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { FloatingInput } from '@/components/ui/FloatingInput';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import LanguageToggle from '@/components/LanguageToggle';
-import { Loader2, Home, Wrench, ArrowLeft, Check } from 'lucide-react';
+import { Loader2, Home, Wrench, ArrowLeft, Check, Mail, Lock, Eye, EyeOff, Fingerprint } from 'lucide-react';
 import clinlixLogo from '@/assets/clinlix-logo.png';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -24,6 +23,9 @@ const Auth = () => {
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [emailFocused, setEmailFocused] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
 
   // Signup fields
   const [role, setRole] = useState<Role | null>(null);
@@ -42,7 +44,6 @@ const Auth = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  // Redirect if already logged in
   useEffect(() => {
     if (!initialized) return;
     if (user && userRole) {
@@ -50,7 +51,6 @@ const Auth = () => {
     }
   }, [user, userRole, initialized, navigate]);
 
-  // Load remembered email
   useEffect(() => {
     const saved = localStorage.getItem(REMEMBER_KEY);
     if (saved) {
@@ -103,7 +103,6 @@ const Auth = () => {
         title: t('success'),
         description: language === 'pt' ? 'Conta criada! Verifique seu email.' : 'Account created! Please check your email.',
       });
-      // Reset to login tab
       setTab('login');
       setSignupStep(0);
     } catch (err: any) {
@@ -114,12 +113,13 @@ const Auth = () => {
   };
 
   const totalSignupSteps = 3;
+  const emailActive = emailFocused || loginEmail !== '';
+  const passwordActive = passwordFocused || loginPassword !== '';
 
-  // If in signup flow (step > 0), show signup steps
+  // Signup steps (unchanged)
   if (tab === 'signup' && signupStep > 0) {
     return (
-      <div className="flex min-h-screen flex-col bg-background">
-        {/* Header with back + progress */}
+      <div className="flex min-h-[100dvh] flex-col bg-background">
         <div className="flex items-center gap-3 px-6 pt-12 pb-4">
           <button onClick={() => setSignupStep(signupStep - 1)} className="rounded-lg p-2 hover:bg-accent active:scale-95 transition-transform">
             <ArrowLeft className="h-5 w-5 text-foreground" />
@@ -148,7 +148,6 @@ const Auth = () => {
                 exit={{ opacity: 0, x: -30 }}
                 transition={{ duration: 0.2 }}
               >
-                {/* Step 1: Personal Info */}
                 {signupStep === 1 && (
                   <>
                     <h2 className="mb-6 text-2xl font-bold text-foreground">{t('personal_info')}</h2>
@@ -177,7 +176,7 @@ const Auth = () => {
                       </div>
                     </div>
                     <Button
-                      className="mt-8 w-full rounded-xl py-6 text-base font-semibold"
+                      className="mt-8 w-full rounded-2xl py-7 text-base font-bold bg-foreground text-background hover:bg-foreground/90 shadow-none"
                       onClick={() => setSignupStep(2)}
                       disabled={!firstName || !lastName}
                     >
@@ -186,7 +185,6 @@ const Auth = () => {
                   </>
                 )}
 
-                {/* Step 2: Account Info */}
                 {signupStep === 2 && (
                   <>
                     <h2 className="mb-6 text-2xl font-bold text-foreground">{t('create_account')}</h2>
@@ -196,7 +194,7 @@ const Auth = () => {
                       <FloatingInput label={t('confirm_password')} type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
                     </div>
                     <Button
-                      className="mt-8 w-full rounded-xl py-6 text-base font-semibold"
+                      className="mt-8 w-full rounded-2xl py-7 text-base font-bold bg-foreground text-background hover:bg-foreground/90 shadow-none"
                       onClick={() => setSignupStep(3)}
                       disabled={!signupEmail || !signupPassword || !confirmPassword}
                     >
@@ -205,7 +203,6 @@ const Auth = () => {
                   </>
                 )}
 
-                {/* Step 3: Review */}
                 {signupStep === 3 && (
                   <>
                     <h2 className="mb-6 text-2xl font-bold text-foreground">{language === 'pt' ? 'Revise seus dados' : 'Review your details'}</h2>
@@ -232,7 +229,7 @@ const Auth = () => {
                       </div>
                     </div>
                     <Button
-                      className="mt-8 w-full rounded-xl py-6 text-base font-semibold"
+                      className="mt-8 w-full rounded-2xl py-7 text-base font-bold bg-foreground text-background hover:bg-foreground/90 shadow-none"
                       onClick={handleSignup}
                       disabled={loading}
                     >
@@ -248,46 +245,17 @@ const Auth = () => {
     );
   }
 
-  // Main auth screen with tabs
+  // Main auth screen
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      {/* Header */}
-      <div className="flex items-center justify-between px-6 pt-12 pb-4">
-        <div className="flex items-center gap-2">
-          <img src={clinlixLogo} alt="Clinlix" className="h-10 w-10 rounded-xl object-contain" />
-          <span className="text-2xl font-extrabold tracking-tight text-foreground">Clinlix</span>
-        </div>
-        <LanguageToggle />
-      </div>
-
-      {/* Tab Switcher */}
-      <div className="mx-6 mt-2 mb-6 flex rounded-2xl bg-muted p-1">
-        <button
-          onClick={() => setTab('login')}
-          className={cn(
-            'flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all',
-            tab === 'login'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground'
-          )}
-        >
-          {t('login')}
-        </button>
-        <button
-          onClick={() => { setTab('signup'); setSignupStep(0); }}
-          className={cn(
-            'flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all',
-            tab === 'signup'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground'
-          )}
-        >
-          {t('signup')}
-        </button>
+    <div className="flex min-h-[100dvh] flex-col bg-background">
+      {/* Logo */}
+      <div className="flex items-center gap-3 px-6 pt-14 pb-2">
+        <img src={clinlixLogo} alt="Clinlix" className="h-12 w-12 rounded-2xl object-contain" />
+        <span className="text-2xl font-extrabold tracking-tight text-foreground">Clinlix</span>
       </div>
 
       {/* Content */}
-      <div className="flex flex-1 flex-col px-6 pb-12">
+      <div className="flex flex-1 flex-col px-6 pb-10">
         <div className="mx-auto w-full max-w-sm">
           <AnimatePresence mode="wait">
             {tab === 'login' ? (
@@ -298,47 +266,138 @@ const Auth = () => {
                 exit={{ opacity: 0, x: 20 }}
                 transition={{ duration: 0.2 }}
               >
-                <h1 className="mb-2 text-3xl font-bold text-foreground">{t('welcome_back')}</h1>
-                <p className="mb-8 text-muted-foreground">{language === 'pt' ? 'Entre na sua conta' : 'Sign in to your account'}</p>
+                <h1 className="mb-1 mt-6 text-3xl font-bold text-foreground">{t('welcome_back')}</h1>
+                <p className="mb-8 text-muted-foreground">
+                  {language === 'pt' ? 'Faça login na sua conta para continuar.' : 'Sign in to your account to continue.'}
+                </p>
 
                 <form onSubmit={handleLogin} className="space-y-4">
-                  <FloatingInput
-                    label={t('email')}
-                    type="email"
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    required
-                    autoComplete="email"
-                  />
-                  <FloatingInput
-                    label={t('password')}
-                    type="password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    required
-                    autoComplete="current-password"
-                  />
+                  {/* Email field */}
+                  <div className="relative">
+                    <div
+                      className={cn(
+                        'flex items-center gap-3 rounded-2xl bg-muted/60 px-4 transition-all duration-200',
+                        emailFocused && 'ring-2 ring-foreground'
+                      )}
+                    >
+                      <Mail className="h-5 w-5 shrink-0 text-muted-foreground/60" />
+                      <div className="relative flex-1 py-1">
+                        <label
+                          className={cn(
+                            'pointer-events-none absolute left-0 transition-all duration-200 text-muted-foreground',
+                            emailActive
+                              ? 'top-1.5 text-[11px] font-medium'
+                              : 'top-1/2 -translate-y-1/2 text-base'
+                          )}
+                        >
+                          {language === 'pt' ? 'Endereço de email' : 'Email address'}
+                        </label>
+                        <input
+                          type="email"
+                          value={loginEmail}
+                          onChange={(e) => setLoginEmail(e.target.value)}
+                          onFocus={() => setEmailFocused(true)}
+                          onBlur={() => setEmailFocused(false)}
+                          required
+                          autoComplete="email"
+                          className="w-full bg-transparent pt-5 pb-2 text-base text-foreground outline-none placeholder:text-transparent"
+                          placeholder="you@example.com"
+                        />
+                      </div>
+                    </div>
+                  </div>
 
-                  <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-2 cursor-pointer select-none">
+                  {/* Password field */}
+                  <div className="relative">
+                    <div
+                      className={cn(
+                        'flex items-center gap-3 rounded-2xl bg-muted/60 px-4 transition-all duration-200',
+                        passwordFocused && 'ring-2 ring-foreground'
+                      )}
+                    >
+                      <Lock className="h-5 w-5 shrink-0 text-muted-foreground/60" />
+                      <div className="relative flex-1 py-1">
+                        <label
+                          className={cn(
+                            'pointer-events-none absolute left-0 transition-all duration-200 text-muted-foreground',
+                            passwordActive
+                              ? 'top-1.5 text-[11px] font-medium'
+                              : 'top-1/2 -translate-y-1/2 text-base'
+                          )}
+                        >
+                          {t('password')}
+                        </label>
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          value={loginPassword}
+                          onChange={(e) => setLoginPassword(e.target.value)}
+                          onFocus={() => setPasswordFocused(true)}
+                          onBlur={() => setPasswordFocused(false)}
+                          required
+                          autoComplete="current-password"
+                          className="w-full bg-transparent pt-5 pb-2 text-base text-foreground outline-none"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="shrink-0 p-1 text-muted-foreground/60 hover:text-foreground transition-colors"
+                      >
+                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Remember me + Forgot */}
+                  <div className="flex items-center justify-between pt-1">
+                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
                       <Checkbox
                         checked={rememberMe}
                         onCheckedChange={(checked) => setRememberMe(checked === true)}
-                        className="rounded"
+                        className="rounded border-muted-foreground/40 h-5 w-5"
                       />
                       <span className="text-sm text-muted-foreground">
                         {language === 'pt' ? 'Lembrar-me' : 'Remember me'}
                       </span>
                     </label>
-                    <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
-                      {t('forgot_password')}
+                    <Link to="/forgot-password" className="text-sm font-bold text-foreground">
+                      {language === 'pt' ? 'Esqueceu a senha?' : 'Forgot password?'}
                     </Link>
                   </div>
 
-                  <Button type="submit" className="w-full rounded-xl py-6 text-base font-semibold" disabled={loading}>
-                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : t('login')}
-                  </Button>
+                  {/* Sign In + Biometric */}
+                  <div className="flex items-center gap-3 pt-3">
+                    <Button
+                      type="submit"
+                      disabled={loading}
+                      className="flex-1 rounded-2xl py-7 text-base font-bold bg-foreground text-background hover:bg-foreground/90 shadow-none"
+                    >
+                      {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (language === 'pt' ? 'Entrar' : 'Sign In')}
+                    </Button>
+                    <button
+                      type="button"
+                      className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-2xl border-2 border-border bg-background transition-colors hover:bg-muted"
+                    >
+                      <Fingerprint className="h-7 w-7 text-muted-foreground" />
+                    </button>
+                  </div>
                 </form>
+
+                {/* Divider */}
+                <div className="flex items-center gap-4 py-6">
+                  <div className="h-px flex-1 bg-border" />
+                  <span className="text-sm text-muted-foreground">{language === 'pt' ? 'ou' : 'or'}</span>
+                  <div className="h-px flex-1 bg-border" />
+                </div>
+
+                {/* Create Account */}
+                <p className="text-center text-sm text-muted-foreground">
+                  {language === 'pt' ? 'Não tem uma conta?' : "Don't have an account?"}{' '}
+                  <button onClick={() => { setTab('signup'); setSignupStep(0); }} className="font-bold text-foreground">
+                    {language === 'pt' ? 'Criar Conta' : 'Create Account'}
+                  </button>
+                </p>
               </motion.div>
             ) : (
               <motion.div
@@ -348,7 +407,7 @@ const Auth = () => {
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.2 }}
               >
-                <h1 className="mb-2 text-3xl font-bold text-foreground">{t('create_account')}</h1>
+                <h1 className="mb-2 mt-6 text-3xl font-bold text-foreground">{t('create_account')}</h1>
                 <p className="mb-8 text-muted-foreground">{t('select_role')}</p>
 
                 <div className="space-y-3">
@@ -384,6 +443,19 @@ const Auth = () => {
                     </div>
                   </button>
                 </div>
+
+                {/* Back to login */}
+                <div className="flex items-center gap-4 py-6">
+                  <div className="h-px flex-1 bg-border" />
+                  <span className="text-sm text-muted-foreground">{language === 'pt' ? 'ou' : 'or'}</span>
+                  <div className="h-px flex-1 bg-border" />
+                </div>
+                <p className="text-center text-sm text-muted-foreground">
+                  {language === 'pt' ? 'Já tem uma conta?' : 'Already have an account?'}{' '}
+                  <button onClick={() => setTab('login')} className="font-bold text-foreground">
+                    {language === 'pt' ? 'Entrar' : 'Sign In'}
+                  </button>
+                </p>
               </motion.div>
             )}
           </AnimatePresence>
