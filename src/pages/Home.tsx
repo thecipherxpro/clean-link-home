@@ -1,11 +1,10 @@
 import { useNavigate } from 'react-router-dom';
-import { useState, useCallback, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
+import gsap from 'gsap';
 import clinlixLogo from '@/assets/clinlix-logo.png';
-import LanguageToggle from '@/components/LanguageToggle';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/i18n/LanguageContext';
 import onboarding1 from '@/assets/onboarding-1.jpg';
 import onboarding2 from '@/assets/onboarding-2.jpg';
 import onboarding3 from '@/assets/onboarding-3.jpg';
@@ -13,17 +12,20 @@ import onboarding3 from '@/assets/onboarding-3.jpg';
 const slides = [
   {
     image: onboarding1,
-    title: 'Professional Cleaners',
+    tag: 'Cleaning',
+    title: 'Professional\nCleaners',
     description: 'Book trusted and verified cleaning professionals with just a few taps.',
   },
   {
     image: onboarding2,
-    title: 'Easy Booking',
+    tag: 'Booking',
+    title: 'Easy\nBooking',
     description: 'Schedule your cleaning at a time that works best for you. Fast and simple.',
   },
   {
     image: onboarding3,
-    title: 'Spotless Results',
+    tag: 'Results',
+    title: 'Spotless\nResults',
     description: 'Enjoy a sparkling clean home every time. Quality guaranteed.',
   },
 ];
@@ -31,147 +33,170 @@ const slides = [
 const Home = () => {
   const navigate = useNavigate();
   const { user, role, profile, loading, initialized } = useAuth();
+  const { language } = useLanguage();
   const [current, setCurrent] = useState(0);
-  const [direction, setDirection] = useState(1);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
+  const tagRef = useRef<HTMLSpanElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const descRef = useRef<HTMLParagraphElement>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
+  const btnsRef = useRef<HTMLDivElement>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
+  const hasAnimated = useRef(false);
 
-  // Redirect authenticated users to their dashboard
+  // Redirect authenticated users
   useEffect(() => {
     if (loading || !initialized) return;
     if (!user || !role) return;
-
     if (profile && !profile.onboarding_completed) {
-      if (role === 'provider') {
-        navigate('/provider-onboarding', { replace: true });
-      } else {
-        navigate('/onboarding', { replace: true });
-      }
+      navigate(role === 'provider' ? '/provider-onboarding' : '/onboarding', { replace: true });
       return;
     }
-
     if (role === 'admin') navigate('/admin', { replace: true });
     else if (role === 'provider') navigate('/provider', { replace: true });
     else navigate('/customer', { replace: true });
   }, [user, role, profile, loading, initialized, navigate]);
 
-  const goNext = useCallback(() => {
-    if (current === slides.length - 1) {
-      navigate('/auth');
-    } else {
-      setDirection(1);
-      setCurrent((p) => p + 1);
-    }
-  }, [current, navigate]);
+  // GSAP entrance animation
+  useEffect(() => {
+    if (loading || !initialized || hasAnimated.current) return;
+    if (user && role) return;
+    hasAnimated.current = true;
 
-  const skip = () => navigate('/auth');
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-  const variants = {
-    enter: (d: number) => ({ x: d > 0 ? 300 : -300, opacity: 0 }),
-    center: { x: 0, opacity: 1 },
-    exit: (d: number) => ({ x: d > 0 ? -300 : 300, opacity: 0 }),
-  };
+      // Set initial states
+      gsap.set([logoRef.current, tagRef.current, titleRef.current, descRef.current, dotsRef.current, btnsRef.current, skipRef.current], {
+        opacity: 0,
+      });
+      gsap.set(logoRef.current, { scale: 0.5, y: 40 });
+      gsap.set(tagRef.current, { y: 20 });
+      gsap.set(titleRef.current, { y: 30 });
+      gsap.set(descRef.current, { y: 20 });
+      gsap.set(dotsRef.current, { y: 15 });
+      gsap.set(btnsRef.current, { y: 30 });
+      gsap.set(skipRef.current, { x: 20 });
+
+      tl.to(logoRef.current, { opacity: 1, scale: 1, y: 0, duration: 0.8 })
+        .to(skipRef.current, { opacity: 1, x: 0, duration: 0.4 }, '-=0.4')
+        .to(tagRef.current, { opacity: 1, y: 0, duration: 0.5 }, '-=0.2')
+        .to(titleRef.current, { opacity: 1, y: 0, duration: 0.6 }, '-=0.3')
+        .to(descRef.current, { opacity: 1, y: 0, duration: 0.5 }, '-=0.3')
+        .to(dotsRef.current, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2')
+        .to(btnsRef.current, { opacity: 1, y: 0, duration: 0.6 }, '-=0.3');
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, [loading, initialized, user, role]);
+
+  // Slide change animation
+  const animateSlideChange = useCallback((index: number) => {
+    if (index === current) return;
+    const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
+
+    tl.to([tagRef.current, titleRef.current, descRef.current], {
+      opacity: 0, y: -15, duration: 0.25, stagger: 0.05,
+    })
+      .call(() => setCurrent(index))
+      .set([tagRef.current, titleRef.current, descRef.current], { y: 20 })
+      .to([tagRef.current, titleRef.current, descRef.current], {
+        opacity: 1, y: 0, duration: 0.35, stagger: 0.08,
+      });
+  }, [current]);
+
+  // Auto-advance slides
+  useEffect(() => {
+    if (loading || !initialized || (user && role)) return;
+    const timer = setInterval(() => {
+      const next = current >= slides.length - 1 ? 0 : current + 1;
+      animateSlideChange(next);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [current, loading, initialized, user, role, animateSlideChange]);
+
+  if (loading || !initialized || (user && role)) {
+    return (
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-background gap-4">
+        <img src={clinlixLogo} alt="Clinlix" className="h-14 w-14 rounded-2xl object-contain animate-pulse" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   const slide = slides[current];
 
-  // Show loading while checking auth
-  if (loading || !initialized) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background gap-4">
-        <img src={clinlixLogo} alt="Clinlix" className="h-14 w-14 rounded-2xl object-contain animate-pulse" />
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  // If user is authenticated, the useEffect will redirect — don't render onboarding
-  if (user && role) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background gap-4">
-        <img src={clinlixLogo} alt="Clinlix" className="h-14 w-14 rounded-2xl object-contain animate-pulse" />
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
-  }
-
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      {/* Sticky header card */}
-      <div className="sticky top-0 z-50">
-        <div className="flex items-center justify-between bg-card px-5 py-4">
-          <div className="flex items-center gap-2">
-            <img src={clinlixLogo} alt="Clinlix" className="h-8 w-8 object-contain" />
-            <span className="text-lg font-bold text-foreground">Clinlix</span>
+    <div ref={containerRef} className="flex min-h-[100dvh] flex-col bg-background">
+      {/* Skip */}
+      <div className="flex justify-end px-5 pt-4">
+        <button
+          ref={skipRef}
+          onClick={() => navigate('/auth')}
+          className="text-sm font-semibold text-foreground"
+        >
+          Skip
+        </button>
+      </div>
+
+      {/* Logo icon area */}
+      <div className="flex flex-1 flex-col items-center justify-center px-6">
+        <div ref={logoRef} className="mb-6">
+          <div className="flex h-44 w-44 items-center justify-center rounded-[2rem] bg-muted/50">
+            <div className="flex h-28 w-28 items-center justify-center rounded-[1.5rem] bg-muted/70">
+              <img src={clinlixLogo} alt="Clinlix" className="h-16 w-16 rounded-xl object-contain" />
+            </div>
           </div>
-          <LanguageToggle />
         </div>
-        <div className="pointer-events-none h-6 bg-gradient-to-b from-card to-transparent" aria-hidden="true" />
+
+        {/* Tag */}
+        <span ref={tagRef} className="mb-4 rounded-full bg-muted/60 px-5 py-1.5 text-xs font-semibold text-foreground tracking-wide">
+          {slide.tag}
+        </span>
+
+        {/* Title */}
+        <h1
+          ref={titleRef}
+          className="text-center text-[1.75rem] font-extrabold leading-tight text-foreground whitespace-pre-line"
+        >
+          {slide.title}
+        </h1>
+
+        {/* Description */}
+        <p ref={descRef} className="mt-3 text-center text-sm leading-relaxed text-muted-foreground max-w-[280px]">
+          {slide.description}
+        </p>
       </div>
 
-      {/* Image area */}
-      <div className="relative w-full flex-1 min-h-0 overflow-hidden rounded-b-[2rem] mx-auto max-w-md">
-        <AnimatePresence custom={direction} mode="wait">
-          <motion.img
-            key={current}
-            src={slide.image}
-            alt={slide.title}
-            custom={direction}
-            variants={variants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.35, ease: 'easeInOut' }}
-            className="absolute inset-0 h-full w-full object-cover rounded-b-[2rem]"
-          />
-        </AnimatePresence>
-      </div>
-
-      {/* Bottom content */}
-      <div className="px-6 pt-8 pb-10 space-y-6 max-w-md mx-auto w-full">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="text-center space-y-3"
-          >
-            <h1 className="text-2xl font-extrabold tracking-tight text-primary uppercase">
-              {slide.title}
-            </h1>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {slide.description}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-
+      {/* Bottom section */}
+      <div className="px-6 pb-[env(safe-area-inset-bottom,16px)]">
         {/* Dots */}
-        <div className="flex items-center justify-center gap-2">
+        <div ref={dotsRef} className="flex items-center justify-center gap-2 mb-6">
           {slides.map((_, i) => (
             <button
               key={i}
-              onClick={() => { setDirection(i > current ? 1 : -1); setCurrent(i); }}
+              onClick={() => animateSlideChange(i)}
               className={`h-2 rounded-full transition-all duration-300 ${
-                i === current
-                  ? 'w-7 bg-primary'
-                  : 'w-2 bg-muted-foreground/25'
+                i === current ? 'w-7 bg-foreground' : 'w-2 bg-muted-foreground/30'
               }`}
             />
           ))}
         </div>
 
-        {/* Skip / Next */}
-        <div className="flex items-center justify-between pt-2">
+        {/* Buttons */}
+        <div ref={btnsRef} className="space-y-3 pb-4">
           <button
-            onClick={skip}
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+            onClick={() => navigate('/auth', { state: { mode: 'signup' } })}
+            className="w-full rounded-2xl bg-foreground py-4 text-base font-bold text-background active:scale-[0.98] transition-transform"
           >
-            Skip
+            {language === 'pt' ? 'Criar Conta' : 'Create Account'}
           </button>
           <button
-            onClick={goNext}
-            className="h-14 w-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+            onClick={() => navigate('/auth', { state: { mode: 'login' } })}
+            className="w-full rounded-2xl border-2 border-foreground bg-background py-4 text-base font-bold text-foreground active:scale-[0.98] transition-transform"
           >
-            <ArrowRight className="h-6 w-6" />
+            {language === 'pt' ? 'Entrar' : 'Sign In'}
           </button>
         </div>
       </div>
