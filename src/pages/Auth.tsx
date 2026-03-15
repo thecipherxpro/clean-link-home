@@ -273,86 +273,81 @@ const Auth = () => {
 
                 <form onSubmit={handleLogin} className="space-y-4">
                   {/* Email field */}
-                  <div className="relative">
-                    <div
-                      className={cn(
-                        'flex items-center gap-3 rounded-2xl bg-muted/60 px-4 transition-all duration-200',
-                        emailFocused ? 'ring-2 ring-foreground' : ''
-                      )}
-                    >
-                      <Mail className="h-5 w-5 shrink-0 text-muted-foreground/60" />
-                      <div className="relative flex-1 min-h-[56px] flex items-center">
-                        <label
-                          className={cn(
-                            'pointer-events-none absolute left-0 origin-top-left transition-all duration-200 ease-out',
-                            emailActive
-                              ? '-top-0.5 translate-y-0 scale-75 text-muted-foreground font-medium'
-                              : 'top-1/2 -translate-y-1/2 scale-100 text-muted-foreground'
-                          )}
-                        >
+                  <fieldset
+                    className={cn(
+                      'relative flex items-center gap-3 rounded-2xl px-4 transition-all duration-200 min-h-[60px] m-0',
+                      emailActive
+                        ? 'border-[2.5px] border-foreground bg-background'
+                        : 'border-2 border-transparent bg-muted/60'
+                    )}
+                  >
+                    {emailActive && (
+                      <legend className="ml-2 px-1.5 text-[13px] font-semibold text-foreground">
+                        {language === 'pt' ? 'Endereço de email' : 'Email address'}
+                      </legend>
+                    )}
+                    <Mail className="h-5 w-5 shrink-0 text-muted-foreground/60" />
+                    <div className="relative flex-1 flex items-center">
+                      {!emailActive && (
+                        <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-base text-muted-foreground">
                           {language === 'pt' ? 'Endereço de email' : 'Email address'}
-                        </label>
-                        <input
-                          type="email"
-                          value={loginEmail}
-                          onChange={(e) => setLoginEmail(e.target.value)}
-                          onFocus={() => setEmailFocused(true)}
-                          onBlur={() => setEmailFocused(false)}
-                          required
-                          autoComplete="email"
-                          className={cn(
-                            'w-full bg-transparent text-base text-foreground outline-none transition-all duration-200',
-                            emailActive ? 'pt-5 pb-1' : 'pt-0 pb-0'
-                          )}
-                        />
-                      </div>
+                        </span>
+                      )}
+                      <input
+                        type="email"
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
+                        onFocus={() => setEmailFocused(true)}
+                        onBlur={() => setEmailFocused(false)}
+                        required
+                        autoComplete="email"
+                        placeholder={emailActive ? 'you@example.com' : ''}
+                        className="w-full bg-transparent text-base text-foreground outline-none py-2 placeholder:text-muted-foreground/50"
+                      />
                     </div>
-                  </div>
+                  </fieldset>
 
                   {/* Password field */}
-                  <div className="relative">
-                    <div
-                      className={cn(
-                        'flex items-center gap-3 rounded-2xl bg-muted/60 px-4 transition-all duration-200',
-                        passwordFocused ? 'ring-2 ring-foreground' : ''
-                      )}
-                    >
-                      <Lock className="h-5 w-5 shrink-0 text-muted-foreground/60" />
-                      <div className="relative flex-1 min-h-[56px] flex items-center">
-                        <label
-                          className={cn(
-                            'pointer-events-none absolute left-0 origin-top-left transition-all duration-200 ease-out',
-                            passwordActive
-                              ? '-top-0.5 translate-y-0 scale-75 text-muted-foreground font-medium'
-                              : 'top-1/2 -translate-y-1/2 scale-100 text-muted-foreground'
-                          )}
-                        >
+                  <fieldset
+                    className={cn(
+                      'relative flex items-center gap-3 rounded-2xl px-4 transition-all duration-200 min-h-[60px] m-0',
+                      passwordActive
+                        ? 'border-[2.5px] border-foreground bg-background'
+                        : 'border-2 border-transparent bg-muted/60'
+                    )}
+                  >
+                    {passwordActive && (
+                      <legend className="ml-2 px-1.5 text-[13px] font-semibold text-foreground">
+                        {t('password')}
+                      </legend>
+                    )}
+                    <Lock className="h-5 w-5 shrink-0 text-muted-foreground/60" />
+                    <div className="relative flex-1 flex items-center">
+                      {!passwordActive && (
+                        <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-base text-muted-foreground">
                           {t('password')}
-                        </label>
-                        <input
-                          type={showPassword ? 'text' : 'password'}
-                          value={loginPassword}
-                          onChange={(e) => setLoginPassword(e.target.value)}
-                          onFocus={() => setPasswordFocused(true)}
-                          onBlur={() => setPasswordFocused(false)}
-                          required
-                          autoComplete="current-password"
-                          className={cn(
-                            'w-full bg-transparent text-base text-foreground outline-none transition-all duration-200',
-                            passwordActive ? 'pt-5 pb-1' : 'pt-0 pb-0'
-                          )}
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => setShowPassword((v) => !v)}
-                        className="shrink-0 p-1 text-muted-foreground/60 hover:text-foreground transition-colors"
-                      >
-                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                      </button>
+                        </span>
+                      )}
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                        onFocus={() => setPasswordFocused(true)}
+                        onBlur={() => setPasswordFocused(false)}
+                        required
+                        autoComplete="current-password"
+                        className="w-full bg-transparent text-base text-foreground outline-none py-2"
+                      />
                     </div>
-                  </div>
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="shrink-0 p-1 text-muted-foreground/60 hover:text-foreground transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
+                  </fieldset>
 
                   {/* Remember me + Forgot */}
                   <div className="flex items-center justify-between pt-1">
