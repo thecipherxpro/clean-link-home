@@ -318,13 +318,13 @@ const Auth = () => {
                       )}
                     >
                       <Lock className="h-5 w-5 shrink-0 text-muted-foreground/60" />
-                      <div className="relative flex-1 py-1">
+                      <div className="relative flex-1 min-h-[56px] flex items-center">
                         <label
                           className={cn(
-                            'pointer-events-none absolute left-0 transition-all duration-200 text-muted-foreground',
+                            'pointer-events-none absolute left-0 origin-top-left transition-all duration-200 ease-out',
                             passwordActive
-                              ? 'top-1.5 text-[11px] font-medium'
-                              : 'top-1/2 -translate-y-1/2 text-base'
+                              ? '-top-0.5 translate-y-0 scale-75 text-muted-foreground font-medium'
+                              : 'top-1/2 -translate-y-1/2 scale-100 text-muted-foreground'
                           )}
                         >
                           {t('password')}
@@ -337,7 +337,10 @@ const Auth = () => {
                           onBlur={() => setPasswordFocused(false)}
                           required
                           autoComplete="current-password"
-                          className="w-full bg-transparent pt-5 pb-2 text-base text-foreground outline-none"
+                          className={cn(
+                            'w-full bg-transparent text-base text-foreground outline-none transition-all duration-200',
+                            passwordActive ? 'pt-5 pb-1' : 'pt-0 pb-0'
+                          )}
                         />
                       </div>
                       <button
