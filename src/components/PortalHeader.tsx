@@ -30,11 +30,13 @@ interface PortalHeaderProps {
 }
 
 const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) => {
-  const { profile, role, signOut } = useAuth();
+  const { profile, role, signOut, user } = useAuth();
   const { t, language, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const { data: unreadCount = 0 } = useUnreadCount(user?.id);
+  const notificationsPath = role === 'admin' ? '/admin/notifications' : role === 'provider' ? '/provider/notifications' : '/customer/notifications';
 
   const handleBack = () => {
     if (onBack) onBack();
