@@ -1,15 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { requestPermissionAndSubscribe, sendWelcomeNotification } from '@/lib/push-notifications';
 
 import clinlixLogo from '@/assets/clinlix-logo.png';
 
 const Index = () => {
   const { user, role, profile, loading, initialized } = useAuth();
   const navigate = useNavigate();
+  const welcomeSent = useRef(false);
 
   useEffect(() => {
-    // Wait until auth is fully loaded AND profile/role are fetched
     if (loading || !initialized) return;
 
     if (!user) {
@@ -31,12 +32,24 @@ const Index = () => {
       return;
     }
 
+    // Navigate to role home
     if (role === 'admin') {
       navigate('/admin', { replace: true });
     } else if (role === 'provider') {
       navigate('/provider', { replace: true });
     } else {
       navigate('/customer', { replace: true });
+    }
+
+    // Request push permission + welcome notification after 3 seconds
+    if (!welcomeSent.current && user && role) {
+      welcomeSent.current = true;
+      setTimeout(async () => {
+        const subscribed = await requestPermissionAndSubscribe(user.id);
+        if (subscribed) {
+          await sendWelcomeNotification(user.id, role);
+        }
+      }, 3000);
     }
   }, [user, role, profile, loading, initialized, navigate]);
 
