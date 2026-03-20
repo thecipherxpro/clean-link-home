@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { useRegisterRefresh } from '@/contexts/RefreshContext';
+import { useCustomerBookings, useCustomerSchedules } from '@/hooks/use-bookings';
+import { useQueryClient } from '@tanstack/react-query';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import StickyTabBar from '@/components/StickyTabBar';
@@ -72,13 +73,11 @@ const CustomerBookings = () => {
   const navigate = useNavigate();
   const pt = language === 'pt';
 
-  const [bookings, setBookings] = useState<BookingWithRelations[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: bookings = [], isLoading: loading, refetch: refetchBookings } = useCustomerBookings(user?.id);
+  const { data: schedules = [], isLoading: schedulesLoading } = useCustomerSchedules(user?.id);
+  const queryClient = useQueryClient();
   const [tab, setTab] = useState<TabKey>('active');
 
-  // Schedules state
-  const [schedules, setSchedules] = useState<ScheduleWithRelations[]>([]);
-  const [schedulesLoading, setSchedulesLoading] = useState(true);
   const [selectedSchedule, setSelectedSchedule] = useState<ScheduleWithRelations | null>(null);
   const [cancelSheet, setCancelSheet] = useState<{ open: boolean; id: string }>({ open: false, id: '' });
 
@@ -98,7 +97,7 @@ const CustomerBookings = () => {
     handlePaymentConfirmed: onPaymentDone,
     rejectApplication,
   } = useAcceptApplication(() => {
-    fetchBookings();
+    refetchBookings();
     setExpandedId(null);
   });
 
@@ -112,38 +111,6 @@ const CustomerBookings = () => {
       if (idx > 0) setTab(tabOrder[idx - 1]);
     },
   });
-
-  const fetchBookings = useCallback(async () => {
-    if (!user) return;
-    const { data } = await supabase
-      .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt)')
-      .eq('customer_id', user.id)
-      .order('scheduled_date', { ascending: false });
-    setBookings((data as BookingWithRelations[]) || []);
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => { fetchBookings(); }, [fetchBookings]);
-
-  // Fetch schedules
-  const fetchSchedules = useCallback(async () => {
-    if (!user) return;
-    const { data } = await supabase
-      .from('recurring_schedules')
-      .select('*, packages(name_en, name_pt), addresses(label, city, street)')
-      .eq('customer_id', user.id)
-      .order('created_at', { ascending: false });
-    setSchedules((data as ScheduleWithRelations[]) || []);
-    setSchedulesLoading(false);
-  }, [user]);
-
-  useEffect(() => { fetchSchedules(); }, [fetchSchedules]);
-
-  const refreshAll = useCallback(async () => {
-    await Promise.all([fetchBookings(), fetchSchedules()]);
-  }, [fetchBookings, fetchSchedules]);
-  useRegisterRefresh(refreshAll);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -214,14 +181,14 @@ const CustomerBookings = () => {
   const toggleSchedulePause = async (id: string, current: string) => {
     const newStatus = current === 'active' ? 'paused' : 'active';
     await supabase.from('recurring_schedules').update({ status: newStatus }).eq('id', id);
-    setSchedules(prev => prev.map(s => s.id === id ? { ...s, status: newStatus } : s));
+    queryClient.invalidateQueries({ queryKey: ['schedules', 'customer', user?.id] });
     if (selectedSchedule?.id === id) setSelectedSchedule(prev => prev ? { ...prev, status: newStatus } : null);
     toast.success(pt ? 'Agenda atualizada' : 'Schedule updated');
   };
 
   const handleCancelSchedule = async () => {
     await supabase.from('recurring_schedules').update({ status: 'cancelled' }).eq('id', cancelSheet.id);
-    setSchedules(prev => prev.map(s => s.id === cancelSheet.id ? { ...s, status: 'cancelled' } : s));
+    queryClient.invalidateQueries({ queryKey: ['schedules', 'customer', user?.id] });
     if (selectedSchedule?.id === cancelSheet.id) setSelectedSchedule(prev => prev ? { ...prev, status: 'cancelled' } : null);
     toast.success(pt ? 'Agenda cancelada' : 'Schedule cancelled');
   };

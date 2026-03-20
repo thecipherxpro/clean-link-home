@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
-import { useRegisterRefresh } from '@/contexts/RefreshContext';
+import { useProviderWallet } from '@/hooks/use-wallet';
+import { useQueryClient } from '@tanstack/react-query';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
@@ -59,51 +59,21 @@ const ProviderWallet = () => {
   const { language } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [balance, setBalance] = useState<number>(0);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [payoutInfo, setPayoutInfo] = useState<PayoutInfo | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [completedCount, setCompletedCount] = useState(0);
-  const [totalGrossEarned, setTotalGrossEarned] = useState(0);
+  const queryClient = useQueryClient();
   const [showPayoutSetup, setShowPayoutSetup] = useState(false);
   const [activeTab, setActiveTab] = useState<'transactions' | 'invoices'>('transactions');
 
   const pt = language === 'pt';
 
-  const load = useCallback(async () => {
-    if (!user) return;
+  const { data: walletData, isLoading: loading } = useProviderWallet(user?.id);
+  const balance = walletData?.balance ?? 0;
+  const transactions = (walletData?.transactions ?? []) as Transaction[];
+  const invoices = (walletData?.invoices ?? []) as Invoice[];
+  const payoutInfo = walletData?.payoutInfo as PayoutInfo | null;
+  const completedCount = walletData?.completedCount ?? 0;
+  const totalGrossEarned = walletData?.totalGrossEarned ?? 0;
 
-    const [walletRes, completedRes, payoutRes, invoiceRes] = await Promise.all([
-      supabase.from('wallets').select('id, balance').eq('user_id', user.id).single(),
-      supabase.from('bookings').select('total_price').eq('provider_id', user.id).eq('status', 'completed'),
-      supabase.from('provider_payout_info').select('*').eq('user_id', user.id).single(),
-      supabase.from('provider_invoices').select('*').eq('provider_id', user.id).order('period_end', { ascending: false }).limit(20),
-    ]);
-
-    if (walletRes.data) {
-      setBalance(Number(walletRes.data.balance));
-      const { data: txns } = await supabase
-        .from('transactions')
-        .select('*')
-        .eq('wallet_id', walletRes.data.id)
-        .order('created_at', { ascending: false })
-        .limit(50);
-      setTransactions((txns as Transaction[]) || []);
-    }
-
-    if (completedRes.data) {
-      setCompletedCount(completedRes.data.length);
-      setTotalGrossEarned(completedRes.data.reduce((s, b) => s + Number(b.total_price), 0));
-    }
-
-    setPayoutInfo(payoutRes.data as PayoutInfo | null);
-    setInvoices((invoiceRes.data as Invoice[]) || []);
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => { load(); }, [load]);
-  useRegisterRefresh(load);
+  const reload = () => queryClient.invalidateQueries({ queryKey: ['wallet', user?.id] });
 
   const totalNetEarned = calcProviderEarnings(totalGrossEarned);
   const avgPerJob = completedCount > 0 ? totalNetEarned / completedCount : 0;
@@ -340,7 +310,7 @@ const ProviderWallet = () => {
         open={showPayoutSetup}
         onOpenChange={setShowPayoutSetup}
         existingInfo={payoutInfo}
-        onSaved={load}
+        onSaved={reload}
       />
       <BottomNav />
     </div>
