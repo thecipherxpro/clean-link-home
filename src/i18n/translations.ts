@@ -255,6 +255,12 @@ export const translations = {
     good_afternoon: 'Good Afternoon',
     good_evening: 'Good Evening',
     notifications: 'Notifications',
+    mark_all_read: 'Mark all as read',
+    no_notifications: 'No notifications yet',
+    delete_notification: 'Delete',
+    today: 'Today',
+    yesterday: 'Yesterday',
+    earlier: 'Earlier',
 
     // Reviews
     rate_provider: 'Rate Provider',
