@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -101,27 +101,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [fetchProfile]);
 
-  // Push notification permission request — 3s after login with profile+role ready
-  const pushRequested = useRef(false);
-  useEffect(() => {
-    if (!initialized || !user || !role || !profile) return;
-    if (pushRequested.current) return;
-    pushRequested.current = true;
-
-    const timer = setTimeout(async () => {
-      try {
-        const { requestPermissionAndSubscribe, sendWelcomeNotification } = await import('@/lib/push-notifications');
-        const subscribed = await requestPermissionAndSubscribe(user.id);
-        if (subscribed) {
-          await sendWelcomeNotification(user.id, role);
-        }
-      } catch (err) {
-        console.error('Push notification setup failed:', err);
-      }
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, [initialized, user, role, profile]);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });

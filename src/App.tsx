@@ -8,6 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import UpdatePrompt from "@/components/UpdatePrompt";
 import PullToRefresh from "@/components/PullToRefresh";
+import { PushNotificationPrompt } from "@/components/PushNotificationPrompt";
 
 import Home from "./pages/Home";
 import Index from "./pages/Index";
@@ -76,6 +77,7 @@ const App = () => (
         
         <BrowserRouter>
           <AuthProvider>
+            <PushNotificationPrompt />
             <PullToRefresh>
             <Routes>
               <Route path="/" element={<Home />} />
