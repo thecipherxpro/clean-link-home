@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { useAdminDashboardStats } from '@/hooks/use-admin-stats';
 import {
   IconTotalBookings, IconActiveNow,
 } from '@/components/icons/DashboardIcons';
@@ -13,32 +13,14 @@ import {
 const AdminDashboard = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const [stats, setStats] = useState({ users: 0, bookings: 0, providers: 0, revenue: 0 });
-
-  const load = useCallback(async () => {
-    const [profilesRes, bookingsRes, rolesRes] = await Promise.all([
-      supabase.from('profiles').select('id', { count: 'exact', head: true }),
-      supabase.from('bookings').select('id, total_price'),
-      supabase.from('user_roles').select('id', { count: 'exact', head: true }).eq('role', 'provider'),
-    ]);
-
-    const revenue = (bookingsRes.data || []).reduce((sum, b) => sum + Number(b.total_price), 0);
-
-    setStats({
-      users: profilesRes.count || 0,
-      bookings: bookingsRes.data?.length || 0,
-      providers: rolesRes.count || 0,
-      revenue,
-    });
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
+  const { data: stats } = useAdminDashboardStats();
+  const s = stats || { users: 0, bookings: 0, providers: 0, revenue: 0 };
 
   const statCards = [
-    { icon: IconTotalBookings, value: stats.users, label: t('users'), path: '/admin/users' },
-    { icon: IconActiveNow, value: stats.bookings, label: t('bookings'), path: '/admin/bookings' },
-    { icon: IconProviders, value: stats.providers, label: t('provider'), path: '/admin/users' },
-    { icon: IconRevenue, value: `€${stats.revenue.toFixed(2)}`, label: 'Revenue', path: '/admin/analytics' },
+    { icon: IconTotalBookings, value: s.users, label: t('users'), path: '/admin/users' },
+    { icon: IconActiveNow, value: s.bookings, label: t('bookings'), path: '/admin/bookings' },
+    { icon: IconProviders, value: s.providers, label: t('provider'), path: '/admin/users' },
+    { icon: IconRevenue, value: `€${s.revenue.toFixed(2)}`, label: 'Revenue', path: '/admin/analytics' },
   ];
 
   const quickAccess = [
@@ -51,7 +33,6 @@ const AdminDashboard = () => {
 
   return (
     <div className="space-y-5">
-      {/* Stats — 2x2 Grid */}
       <div className="grid grid-cols-2 gap-3">
         {statCards.map((card, i) => {
           const Icon = card.icon;
@@ -69,7 +50,6 @@ const AdminDashboard = () => {
         })}
       </div>
 
-      {/* Quick Access — 2-Column Grid */}
       <div>
         <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
         <div className="grid grid-cols-2 gap-3">

@@ -5,11 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
-import { RefreshProvider } from "@/contexts/RefreshContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import UpdatePrompt from "@/components/UpdatePrompt";
 import PullToRefresh from "@/components/PullToRefresh";
-
 
 import Home from "./pages/Home";
 import Index from "./pages/Index";
@@ -33,7 +31,6 @@ import CustomerAddresses from "./pages/customer/CustomerAddresses";
 import CustomerSettings from "./pages/customer/CustomerSettings";
 import CustomerPayments from "./pages/customer/CustomerPayments";
 import CustomerActiveJob from "./pages/customer/CustomerActiveJob";
-// CustomerSchedules is now integrated into CustomerBookings as a tab
 
 // Provider
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
@@ -57,8 +54,16 @@ import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminFinance from "./pages/admin/AdminFinance";
 import AdminProfile from "./pages/admin/AdminProfile";
 
-const queryClient = new QueryClient();
-
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      refetchOnWindowFocus: true,
+      retry: 1,
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -70,7 +75,6 @@ const App = () => (
         
         <BrowserRouter>
           <AuthProvider>
-            <RefreshProvider>
             <PullToRefresh>
             <Routes>
               <Route path="/" element={<Home />} />
@@ -84,7 +88,6 @@ const App = () => (
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/install" element={<InstallPage />} />
 
-              {/* Provider public profile (accessible by customers) */}
               <Route path="/provider-profile/:userId" element={<ProviderPublicProfile />} />
 
               {/* Customer routes */}
@@ -100,8 +103,6 @@ const App = () => (
               <Route path="/customer/active-job/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><CustomerActiveJob /></ProtectedRoute>} />
               <Route path="/customer/help" element={<ProtectedRoute allowedRoles={['customer']}><HelpPage /></ProtectedRoute>} />
               <Route path="/customer/schedules" element={<Navigate to="/customer/bookings" replace />} />
-
-              {/* Redirects for old routes */}
               <Route path="/customer/active" element={<Navigate to="/customer/bookings" replace />} />
               <Route path="/customer/posted-jobs" element={<Navigate to="/customer/bookings" replace />} />
 
@@ -132,7 +133,6 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             </PullToRefresh>
-            </RefreshProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
