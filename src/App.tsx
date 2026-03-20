@@ -20,6 +20,7 @@ import NotFound from "./pages/NotFound";
 import InstallPage from "./pages/Install";
 import BookingDetail from "./pages/BookingDetail";
 import HelpPage from "./pages/HelpPage";
+import NotificationsPage from "./pages/notifications/NotificationsPage";
 
 // Customer
 import CustomerHome from "./pages/customer/CustomerHome";
@@ -102,6 +103,7 @@ const App = () => (
               <Route path="/customer/booking/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><BookingDetail /></ProtectedRoute>} />
               <Route path="/customer/active-job/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><CustomerActiveJob /></ProtectedRoute>} />
               <Route path="/customer/help" element={<ProtectedRoute allowedRoles={['customer']}><HelpPage /></ProtectedRoute>} />
+              <Route path="/customer/notifications" element={<ProtectedRoute allowedRoles={['customer']}><NotificationsPage /></ProtectedRoute>} />
               <Route path="/customer/schedules" element={<Navigate to="/customer/bookings" replace />} />
               <Route path="/customer/active" element={<Navigate to="/customer/bookings" replace />} />
               <Route path="/customer/posted-jobs" element={<Navigate to="/customer/bookings" replace />} />
@@ -117,6 +119,7 @@ const App = () => (
               <Route path="/provider/active-job/:bookingId" element={<ProtectedRoute allowedRoles={['provider']}><ProviderActiveJob /></ProtectedRoute>} />
               <Route path="/provider/settings" element={<ProtectedRoute allowedRoles={['provider']}><ProviderSettings /></ProtectedRoute>} />
               <Route path="/provider/help" element={<ProtectedRoute allowedRoles={['provider']}><HelpPage /></ProtectedRoute>} />
+              <Route path="/provider/notifications" element={<ProtectedRoute allowedRoles={['provider']}><NotificationsPage /></ProtectedRoute>} />
               <Route path="/provider/booking/:bookingId" element={<ProtectedRoute allowedRoles={['provider']}><BookingDetail /></ProtectedRoute>} />
 
               {/* Admin routes */}
@@ -128,6 +131,7 @@ const App = () => (
                 <Route path="analytics" element={<AdminAnalytics />} />
                 <Route path="finance" element={<AdminFinance />} />
                 <Route path="profile" element={<AdminProfile />} />
+                <Route path="notifications" element={<NotificationsPage />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

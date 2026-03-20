@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useUnreadCount } from '@/hooks/use-notifications';
 import UserAvatar from '@/components/UserAvatar';
 import { SearchIcon, BellIcon, MenuIcon, BackIcon } from '@/components/icons/NavIcons';
 import { User, Settings, MapPin, LogOut, Globe, HelpCircle } from 'lucide-react';
@@ -29,11 +30,13 @@ interface PortalHeaderProps {
 }
 
 const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) => {
-  const { profile, role, signOut } = useAuth();
+  const { profile, role, signOut, user } = useAuth();
   const { t, language, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const { data: unreadCount = 0 } = useUnreadCount(user?.id);
+  const notificationsPath = role === 'admin' ? '/admin/notifications' : role === 'provider' ? '/provider/notifications' : '/customer/notifications';
 
   const handleBack = () => {
     if (onBack) onBack();
@@ -85,8 +88,13 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
               <button className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('search')}>
                 <SearchIcon className="h-[21px] w-[21px]" />
               </button>
-              <button className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('notifications')}>
+              <button onClick={() => { haptic(); navigate(notificationsPath); }} className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('notifications')}>
                 <BellIcon className="h-[21px] w-[21px]" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
               </button>
               <button onClick={() => { haptic(); setSheetOpen(true); }} className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('settings')}>
                 <MenuIcon className="h-[21px] w-[21px]" />
@@ -120,8 +128,13 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
             <h1 className="truncate text-[17px] font-semibold text-foreground">{title}</h1>
           </div>
           <div className="flex items-center gap-0.5">
-            <button className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('notifications')}>
+            <button onClick={() => { haptic(); navigate(notificationsPath); }} className="relative flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('notifications')}>
               <BellIcon className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <span className="absolute top-0.5 right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-destructive px-0.5 text-[9px] font-bold text-white">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
             </button>
             <button
               onClick={() => { haptic(); setSheetOpen(true); }}
