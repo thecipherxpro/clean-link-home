@@ -77,6 +77,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
+          importScripts: ["/sw-push.js"],
           navigateFallback: "/index.html",
           navigateFallbackDenylist: [/^\/~oauth/, /^\/meta\.json/, /^\/version\.json/],
           ignoreURLParametersMatching: [/^_t$/],
