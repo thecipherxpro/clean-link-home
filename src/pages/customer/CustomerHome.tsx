@@ -1,10 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { HelpCircle, ChevronRight as ChevronRightIcon } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { useRegisterRefresh } from '@/contexts/RefreshContext';
+import { useCustomerHomeBookings } from '@/hooks/use-bookings';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
@@ -20,52 +18,18 @@ import {
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
-import type { Tables } from '@/integrations/supabase/types';
-
-type Booking = Tables<'bookings'>;
-
-interface BookingWithPkg extends Booking {
-  packages?: { name_en: string; name_pt: string } | null;
-  addresses?: { label: string; city: string } | null;
-}
-
-const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'] as const;
-
-const statusColor = (status: string) => {
-  switch (status) {
-    case 'posted': return 'bg-muted text-muted-foreground';
-    case 'applied': return 'bg-chart-4/15 text-chart-4';
-    case 'accepted': return 'bg-chart-2/15 text-chart-2';
-    case 'on_the_way': case 'arrived': case 'job_started': case 'in_progress': return 'bg-primary/15 text-primary';
-    case 'completed': return 'bg-success/15 text-success';
-    case 'cancelled': return 'bg-destructive/15 text-destructive';
-    default: return 'bg-muted text-muted-foreground';
-  }
-};
+import { ACTIVE_STATUSES, statusColor } from '@/lib/booking-utils';
 
 const CustomerHome = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
   const pt = language === 'pt';
-  const [recent, setRecent] = useState<BookingWithPkg[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [activeCount, setActiveCount] = useState(0);
 
-  const load = useCallback(async () => {
-    if (!user) return;
-    const [recentRes, totalRes, activeRes] = await Promise.all([
-      supabase.from('bookings').select('*, packages(name_en, name_pt), addresses(label, city)').eq('customer_id', user.id).order('created_at', { ascending: false }).limit(6),
-      supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('customer_id', user.id),
-      supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('customer_id', user.id).in('status', ACTIVE_STATUSES),
-    ]);
-    setRecent(recentRes.data as BookingWithPkg[] || []);
-    setTotalCount(totalRes.count || 0);
-    setActiveCount(activeRes.count || 0);
-  }, [user]);
-
-  useEffect(() => { load(); }, [load]);
-  useRegisterRefresh(load);
+  const { data } = useCustomerHomeBookings(user?.id);
+  const recent = data?.recent || [];
+  const totalCount = data?.totalCount || 0;
+  const activeCount = data?.activeCount || 0;
 
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 

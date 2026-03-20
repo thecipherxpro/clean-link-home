@@ -1,31 +1,26 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
+import { usePackagesAndExtras } from '@/hooks/use-packages';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  MobileSheet,
-  MobileSheetContent,
-  MobileSheetHeader,
-  MobileSheetTitle,
-  MobileSheetBody,
-  MobileSheetFooter,
+  MobileSheet, MobileSheetContent, MobileSheetHeader, MobileSheetTitle,
+  MobileSheetBody, MobileSheetFooter,
 } from '@/components/ui/mobile-sheet';
 import { useToast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
-import type { Tables } from '@/integrations/supabase/types';
-
-type PackageRow = Tables<'packages'>;
-type ExtraRow = Tables<'extras'>;
 
 const AdminPricing = () => {
   const { t, language } = useLanguage();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const [packages, setPackages] = useState<PackageRow[]>([]);
-  const [extras, setExtras] = useState<ExtraRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading: loading } = usePackagesAndExtras();
+  const packages = data?.packages || [];
+  const extras = data?.extras || [];
 
   const [editType, setEditType] = useState<'package' | 'extra'>('package');
   const [editItem, setEditItem] = useState<any>(null);
@@ -33,18 +28,6 @@ const AdminPricing = () => {
   const [price, setPrice] = useState('');
   const [time, setTime] = useState('');
   const [saving, setSaving] = useState(false);
-
-  const load = async () => {
-    const [pkgRes, extRes] = await Promise.all([
-      supabase.from('packages').select('*').order('country').order('package_type'),
-      supabase.from('extras').select('*').order('country').order('name_en'),
-    ]);
-    setPackages(pkgRes.data || []);
-    setExtras(extRes.data || []);
-    setLoading(false);
-  };
-
-  useEffect(() => { load(); }, []);
 
   const openEdit = (type: 'package' | 'extra', item: any) => {
     setEditType(type);
@@ -64,15 +47,13 @@ const AdminPricing = () => {
     setSaving(false);
     setDialogOpen(false);
     toast({ title: t('success') });
-    load();
+    queryClient.invalidateQueries({ queryKey: ['packages-extras'] });
   };
 
   const countries = ['PT', 'CA'];
 
   return (
     <div>
-      
-
       {loading ? (
         <div className="space-y-3">
           {[1,2,3].map(i => <div key={i} className="h-16 rounded-xl bg-muted animate-pulse" />)}

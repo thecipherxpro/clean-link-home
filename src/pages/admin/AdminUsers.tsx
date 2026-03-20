@@ -1,21 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useAdminUsers, type UserWithRole } from '@/hooks/use-users-admin';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import UserAvatar from '@/components/UserAvatar';
 import { Search, Users as UsersIcon } from 'lucide-react';
-
-interface UserWithRole {
-  id: string;
-  user_id: string;
-  first_name: string;
-  last_name: string;
-  phone: string | null;
-  country: string | null;
-  created_at: string;
-  roles: string[];
-}
 
 const roleColor: Record<string, string> = {
   admin: 'bg-destructive/10 text-destructive',
@@ -25,31 +14,8 @@ const roleColor: Record<string, string> = {
 
 const AdminUsers = () => {
   const { t } = useLanguage();
-  const [users, setUsers] = useState<UserWithRole[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: users = [], isLoading: loading } = useAdminUsers();
   const [search, setSearch] = useState('');
-
-  useEffect(() => {
-    const load = async () => {
-      const { data: profiles } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
-      const { data: roles } = await supabase.from('user_roles').select('*');
-
-      const roleMap: Record<string, string[]> = {};
-      (roles || []).forEach(r => {
-        if (!roleMap[r.user_id]) roleMap[r.user_id] = [];
-        roleMap[r.user_id].push(r.role);
-      });
-
-      const merged: UserWithRole[] = (profiles || []).map(p => ({
-        ...p,
-        roles: roleMap[p.user_id] || [],
-      }));
-
-      setUsers(merged);
-      setLoading(false);
-    };
-    load();
-  }, []);
 
   const filtered = users.filter(u => {
     const q = search.toLowerCase();
@@ -58,8 +24,6 @@ const AdminUsers = () => {
 
   return (
     <div>
-      
-
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
@@ -81,22 +45,20 @@ const AdminUsers = () => {
         </div>
       ) : (
         <div className="space-y-2">
-          {filtered.map(u => {
-            return (
-              <div key={u.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-                <UserAvatar firstName={u.first_name} lastName={u.last_name} size="md" />
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-foreground truncate">{u.first_name} {u.last_name}</p>
-                  <p className="text-xs text-muted-foreground">{u.country || '—'} · {u.phone || '—'}</p>
-                </div>
-                <div className="flex gap-1">
-                  {u.roles.map(r => (
-                    <Badge key={r} variant="secondary" className={roleColor[r] || 'bg-muted'}>{r}</Badge>
-                  ))}
-                </div>
+          {filtered.map(u => (
+            <div key={u.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+              <UserAvatar firstName={u.first_name} lastName={u.last_name} size="md" />
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-foreground truncate">{u.first_name} {u.last_name}</p>
+                <p className="text-xs text-muted-foreground">{u.country || '—'} · {u.phone || '—'}</p>
               </div>
-            );
-          })}
+              <div className="flex gap-1">
+                {u.roles.map(r => (
+                  <Badge key={r} variant="secondary" className={roleColor[r] || 'bg-muted'}>{r}</Badge>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
