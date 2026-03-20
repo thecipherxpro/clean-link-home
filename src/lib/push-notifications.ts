@@ -11,67 +11,139 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return arr;
 }
 
+/**
+ * Check if the browser supports Push notifications
+ */
+export function isPushSupported(): boolean {
+  return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+}
+
+/**
+ * Get current push subscription status
+ */
+export async function getSubscriptionStatus(): Promise<'subscribed' | 'unsubscribed' | 'denied' | 'unsupported'> {
+  if (!isPushSupported()) return 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    return subscription ? 'subscribed' : 'unsubscribed';
+  } catch {
+    return 'unsubscribed';
+  }
+}
+
+/**
+ * Request notification permission and subscribe for Web Push.
+ * Returns true if permission was granted (push subscription may or may not succeed).
+ */
 export async function requestPermissionAndSubscribe(userId: string): Promise<boolean> {
-  // Check basic Notification API support (works on all modern desktop & mobile browsers)
-  if (!('Notification' in window)) {
-    console.warn('Notifications not supported in this browser');
+  // Check PushManager support (hides/disables UI if not available)
+  if (!isPushSupported()) {
+    console.warn('Push API is not supported in this browser');
     return false;
   }
 
-  // Already denied — don't bother
+  // Already denied — don't prompt again
   if (Notification.permission === 'denied') {
     console.warn('Notification permission was previously denied');
     return false;
   }
 
-  // Request permission (this shows the browser prompt on both desktop & mobile)
+  // Request permission first (gives more control over when the prompt shows)
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return false;
 
-  // If Push API + Service Worker are available, subscribe for push notifications
-  if ('serviceWorker' in navigator && 'PushManager' in window) {
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      let subscription = await registration.pushManager.getSubscription();
+  // Subscribe via PushManager
+  try {
+    const registration = await navigator.serviceWorker.ready;
 
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as BufferSource,
-        });
-      }
+    // Check existing subscription first
+    let subscription = await registration.pushManager.getSubscription();
 
-      const key = subscription.getKey('p256dh');
-      const auth = subscription.getKey('auth');
-      if (!key || !auth) {
-        console.warn('Push subscription keys unavailable, permission granted but push not saved');
-        return true; // Permission was granted even if push sub failed
-      }
-
-      const p256dh = btoa(String.fromCharCode(...new Uint8Array(key)));
-      const authKey = btoa(String.fromCharCode(...new Uint8Array(auth)));
-
-      const { error } = await supabase.from('push_subscriptions').upsert(
-        {
-          user_id: userId,
-          endpoint: subscription.endpoint,
-          p256dh: p256dh,
-          auth: authKey,
-        },
-        { onConflict: 'user_id,endpoint' }
-      );
-
-      if (error) console.error('Failed to save push subscription:', error);
-      return true;
-    } catch (err) {
-      console.error('Push subscription failed, but permission was granted:', err);
-      return true; // Permission granted — push subscription can retry later
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as BufferSource,
+      });
     }
+
+    // Save subscription to backend
+    await saveSubscription(userId, subscription);
+    return true;
+  } catch (err) {
+    console.error('Push subscription failed, but permission was granted:', err);
+    return true; // Permission granted — push subscription can retry later
+  }
+}
+
+/**
+ * Unsubscribe from push notifications
+ */
+export async function unsubscribeFromPush(userId: string): Promise<boolean> {
+  if (!('serviceWorker' in navigator)) return false;
+
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+
+    if (subscription) {
+      const endpoint = subscription.endpoint;
+      await subscription.unsubscribe();
+
+      // Remove from database
+      await supabase
+        .from('push_subscriptions')
+        .delete()
+        .eq('user_id', userId)
+        .eq('endpoint', endpoint);
+    }
+
+    return true;
+  } catch (err) {
+    console.error('Unsubscribe failed:', err);
+    return false;
+  }
+}
+
+/**
+ * Save push subscription to the backend
+ */
+async function saveSubscription(userId: string, subscription: PushSubscription): Promise<void> {
+  const key = subscription.getKey('p256dh');
+  const auth = subscription.getKey('auth');
+
+  if (!key || !auth) {
+    console.warn('Push subscription keys unavailable');
+    return;
   }
 
-  // No SW/PushManager (e.g. dev mode) but permission was granted
-  console.info('Notification permission granted (no push subscription — SW not available)');
-  return true;
+  // Convert to base64url (not base64) to match Web Push standard
+  const p256dh = arrayBufferToBase64Url(key);
+  const authKey = arrayBufferToBase64Url(auth);
+
+  const { error } = await supabase.from('push_subscriptions').upsert(
+    {
+      user_id: userId,
+      endpoint: subscription.endpoint,
+      p256dh: p256dh,
+      auth: authKey,
+    },
+    { onConflict: 'user_id,endpoint' }
+  );
+
+  if (error) console.error('Failed to save push subscription:', error);
+}
+
+/**
+ * Convert ArrayBuffer to base64url string (Web Push standard format)
+ */
+function arrayBufferToBase64Url(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 export async function sendWelcomeNotification(userId: string, role: string): Promise<void> {
