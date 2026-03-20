@@ -20,6 +20,7 @@ import NotFound from "./pages/NotFound";
 import InstallPage from "./pages/Install";
 import BookingDetail from "./pages/BookingDetail";
 import HelpPage from "./pages/HelpPage";
+import NotificationsPage from "./pages/notifications/NotificationsPage";
 
 // Customer
 import CustomerHome from "./pages/customer/CustomerHome";
