@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
-import { useRefreshContext } from '@/contexts/RefreshContext';
+import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 
 interface PullToRefreshProps {
@@ -13,13 +13,13 @@ interface PullToRefreshProps {
 }
 
 const PullToRefresh = ({ onRefresh, children, className, disabled }: PullToRefreshProps) => {
-  const ctx = useRefreshContext();
+  const queryClient = useQueryClient();
 
   const handleRefresh = async () => {
     if (onRefresh) {
       await onRefresh();
-    } else if (ctx) {
-      await ctx.triggerRefresh();
+    } else {
+      await queryClient.invalidateQueries();
     }
   };
 
