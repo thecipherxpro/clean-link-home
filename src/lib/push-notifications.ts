@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 
-const VAPID_PUBLIC_KEY = 'BM_S0p8MSLMM6u190pjqaALMkV3XJnuFcPGPJInt8VQxeH2mESAYrhuPDJaKi7ZOWAUgCNvuZZGCXhpoO63dAfI';
+const VAPID_PUBLIC_KEY = 'BGr83YP76QvkZcEFNqvfvteg8_w_QW8kliISKUHiZoEakinru_JeKU6gRyELVd8Td-gerkfvaKdTnC0cRbOwaYM';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
