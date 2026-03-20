@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { requestPermissionAndSubscribe, sendWelcomeNotification } from '@/lib/push-notifications';
 
 type AppRole = 'admin' | 'customer' | 'provider';
 
