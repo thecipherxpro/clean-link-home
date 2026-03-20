@@ -97,7 +97,7 @@ const CustomerBookings = () => {
     handlePaymentConfirmed: onPaymentDone,
     rejectApplication,
   } = useAcceptApplication(() => {
-    fetchBookings();
+    refetchBookings();
     setExpandedId(null);
   });
 
@@ -111,38 +111,6 @@ const CustomerBookings = () => {
       if (idx > 0) setTab(tabOrder[idx - 1]);
     },
   });
-
-  const fetchBookings = useCallback(async () => {
-    if (!user) return;
-    const { data } = await supabase
-      .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt)')
-      .eq('customer_id', user.id)
-      .order('scheduled_date', { ascending: false });
-    setBookings((data as BookingWithRelations[]) || []);
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => { fetchBookings(); }, [fetchBookings]);
-
-  // Fetch schedules
-  const fetchSchedules = useCallback(async () => {
-    if (!user) return;
-    const { data } = await supabase
-      .from('recurring_schedules')
-      .select('*, packages(name_en, name_pt), addresses(label, city, street)')
-      .eq('customer_id', user.id)
-      .order('created_at', { ascending: false });
-    setSchedules((data as ScheduleWithRelations[]) || []);
-    setSchedulesLoading(false);
-  }, [user]);
-
-  useEffect(() => { fetchSchedules(); }, [fetchSchedules]);
-
-  const refreshAll = useCallback(async () => {
-    await Promise.all([fetchBookings(), fetchSchedules()]);
-  }, [fetchBookings, fetchSchedules]);
-  useRegisterRefresh(refreshAll);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
