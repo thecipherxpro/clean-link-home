@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
-import { useRegisterRefresh } from '@/contexts/RefreshContext';
+import { useProviderWallet } from '@/hooks/use-wallet';
+import { useQueryClient } from '@tanstack/react-query';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
