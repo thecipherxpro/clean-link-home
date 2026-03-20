@@ -45,8 +45,7 @@ export function PushNotificationPrompt() {
             icon: '/icons/icon-192.png',
             badge: '/icons/icon-72.png',
             tag: 'clinlix-welcome',
-            vibrate: [100, 50, 100],
-          });
+          } as NotificationOptions);
         }
       } catch (err) {
         console.error('Push notification prompt failed:', err);
