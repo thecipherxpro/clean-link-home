@@ -12,7 +12,7 @@ export const useCustomerHomeBookings = (userId: string | undefined) =>
     queryKey: ['bookings', 'customer-home', userId],
     queryFn: async () => {
       if (!userId) return { recent: [] as BookingWithPkg[], totalCount: 0, activeCount: 0 };
-      const ACTIVE = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
+      const ACTIVE = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'] as const;
       const [recentRes, totalRes, activeRes] = await Promise.all([
         supabase.from('bookings').select(BOOKINGS_SELECT).eq('customer_id', userId).order('created_at', { ascending: false }).limit(6),
         supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('customer_id', userId),
