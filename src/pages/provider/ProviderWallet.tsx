@@ -310,7 +310,7 @@ const ProviderWallet = () => {
         open={showPayoutSetup}
         onOpenChange={setShowPayoutSetup}
         existingInfo={payoutInfo}
-        onSaved={load}
+        onSaved={reload}
       />
       <BottomNav />
     </div>

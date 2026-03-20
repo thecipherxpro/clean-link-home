@@ -181,14 +181,14 @@ const CustomerBookings = () => {
   const toggleSchedulePause = async (id: string, current: string) => {
     const newStatus = current === 'active' ? 'paused' : 'active';
     await supabase.from('recurring_schedules').update({ status: newStatus }).eq('id', id);
-    setSchedules(prev => prev.map(s => s.id === id ? { ...s, status: newStatus } : s));
+    queryClient.invalidateQueries({ queryKey: ['schedules', 'customer', user?.id] });
     if (selectedSchedule?.id === id) setSelectedSchedule(prev => prev ? { ...prev, status: newStatus } : null);
     toast.success(pt ? 'Agenda atualizada' : 'Schedule updated');
   };
 
   const handleCancelSchedule = async () => {
     await supabase.from('recurring_schedules').update({ status: 'cancelled' }).eq('id', cancelSheet.id);
-    setSchedules(prev => prev.map(s => s.id === cancelSheet.id ? { ...s, status: 'cancelled' } : s));
+    queryClient.invalidateQueries({ queryKey: ['schedules', 'customer', user?.id] });
     if (selectedSchedule?.id === cancelSheet.id) setSelectedSchedule(prev => prev ? { ...prev, status: 'cancelled' } : null);
     toast.success(pt ? 'Agenda cancelada' : 'Schedule cancelled');
   };
