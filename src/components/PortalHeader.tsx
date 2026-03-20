@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useUnreadCount } from '@/hooks/use-notifications';
 import UserAvatar from '@/components/UserAvatar';
 import { SearchIcon, BellIcon, MenuIcon, BackIcon } from '@/components/icons/NavIcons';
 import { User, Settings, MapPin, LogOut, Globe, HelpCircle } from 'lucide-react';
