@@ -525,6 +525,12 @@ export const translations = {
     good_afternoon: 'Boa Tarde',
     good_evening: 'Boa Noite',
     notifications: 'Notificações',
+    mark_all_read: 'Marcar tudo como lido',
+    no_notifications: 'Sem notificações ainda',
+    delete_notification: 'Eliminar',
+    today: 'Hoje',
+    yesterday: 'Ontem',
+    earlier: 'Anteriores',
 
     // Reviews
     rate_provider: 'Avaliar Prestador',
