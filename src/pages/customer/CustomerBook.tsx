@@ -21,6 +21,9 @@ import BookingStepSchedule, { DISCOUNT_MAP, generateCleaningDates, type Frequenc
 import BookingStepReview from '@/components/booking/BookingStepReview';
 import BookingPriceBar from '@/components/booking/BookingPriceBar';
 
+import { useAddresses } from '@/hooks/use-addresses';
+import { useActivePackagesAndExtras } from '@/hooks/use-packages';
+
 type Address = Tables<'addresses'>;
 type PackageRow = Tables<'packages'>;
 type ExtraRow = Tables<'extras'>;
@@ -51,11 +54,13 @@ const CustomerBook = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
+  const { data: addresses = [], isLoading: addressesLoading } = useAddresses(user?.id);
+  const { data: pkgData, isLoading: pkgLoading } = useActivePackagesAndExtras();
+  const packages = pkgData?.packages || [];
+  const extras = pkgData?.extras || [];
+  const loading = addressesLoading || pkgLoading;
+
   const [step, setStep] = useState(0);
-  const [addresses, setAddresses] = useState<Address[]>([]);
-  const [packages, setPackages] = useState<PackageRow[]>([]);
-  const [extras, setExtras] = useState<ExtraRow[]>([]);
-  const [loading, setLoading] = useState(true);
 
   // Selections
   const [selectedAddressId, setSelectedAddressId] = useState('');
@@ -72,22 +77,6 @@ const CustomerBook = () => {
     onSwipeLeft: () => { if (step < STEPS.length - 1 && canNext()) setStep(s => s + 1); },
     onSwipeRight: () => { if (step > 0) setStep(s => s - 1); },
   });
-
-  useEffect(() => {
-    const load = async () => {
-      if (!user) return;
-      const [addrRes, pkgRes, extRes] = await Promise.all([
-        supabase.from('addresses').select('*').eq('user_id', user.id).order('created_at'),
-        supabase.from('packages').select('*').eq('is_active', true),
-        supabase.from('extras').select('*').eq('is_active', true),
-      ]);
-      setAddresses(addrRes.data || []);
-      setPackages(pkgRes.data || []);
-      setExtras(extRes.data || []);
-      setLoading(false);
-    };
-    load();
-  }, [user]);
 
   const selectedAddress = addresses.find(a => a.id === selectedAddressId);
 

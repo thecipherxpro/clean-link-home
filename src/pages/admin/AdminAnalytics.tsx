@@ -1,47 +1,14 @@
-import { useState, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useAdminAnalytics } from '@/hooks/use-admin-analytics';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { BarChart3 } from 'lucide-react';
 
 const COLORS = ['hsl(213, 94%, 48%)', 'hsl(152, 69%, 40%)', 'hsl(38, 92%, 50%)', 'hsl(280, 60%, 50%)', 'hsl(0, 84%, 60%)'];
 
 const AdminAnalytics = () => {
   const { t } = useLanguage();
-  const [statusData, setStatusData] = useState<{ name: string; value: number }[]>([]);
-  const [revenueData, setRevenueData] = useState<{ date: string; revenue: number }[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const load = async () => {
-      const { data: bookings } = await supabase.from('bookings').select('status, total_price, scheduled_date');
-
-      if (bookings) {
-        // Status distribution
-        const statusCounts: Record<string, number> = {};
-        bookings.forEach(b => {
-          statusCounts[b.status] = (statusCounts[b.status] || 0) + 1;
-        });
-        setStatusData(Object.entries(statusCounts).map(([name, value]) => ({ name, value })));
-
-        // Revenue by date (last 30 days)
-        const revByDate: Record<string, number> = {};
-        bookings.forEach(b => {
-          if (b.scheduled_date) {
-            revByDate[b.scheduled_date] = (revByDate[b.scheduled_date] || 0) + Number(b.total_price);
-          }
-        });
-        const sorted = Object.entries(revByDate)
-          .sort(([a], [b]) => a.localeCompare(b))
-          .slice(-30)
-          .map(([date, revenue]) => ({ date, revenue }));
-        setRevenueData(sorted);
-      }
-
-      setLoading(false);
-    };
-    load();
-  }, []);
+  const { data, isLoading: loading } = useAdminAnalytics();
+  const statusData = data?.statusData || [];
+  const revenueData = data?.revenueData || [];
 
   return (
     <div>
