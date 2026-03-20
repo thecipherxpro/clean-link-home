@@ -1,4 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  buildPushPayload,
+} from "https://esm.sh/@block65/webcrypto-web-push@1.0.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -6,56 +9,32 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Web Push crypto helpers for Deno
-async function sendWebPush(
-  subscription: { endpoint: string; p256dh: string; auth: string },
-  payload: string,
-  vapidPublicKey: string,
-  vapidPrivateKey: string,
-  subject: string
-): Promise<boolean> {
-  // For simplicity, we'll use the fetch API with the web push protocol
-  // This is a simplified implementation that works with most push services
-  try {
-    const response = await fetch(subscription.endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/octet-stream",
-        TTL: "86400",
-      },
-      body: payload,
-    });
-    return response.ok || response.status === 201;
-  } catch (err) {
-    console.error("Push delivery failed:", err);
-    return false;
-  }
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const authHeader = req.headers.get("Authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY") || "";
+    const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY") || "";
 
-    // Use service role to insert notifications for any user
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    // Optionally verify caller is authenticated
+    // Optionally verify caller
+    const authHeader = req.headers.get("Authorization");
     if (authHeader?.startsWith("Bearer ")) {
       const anonClient = createClient(
         supabaseUrl,
         Deno.env.get("SUPABASE_ANON_KEY")!,
         { global: { headers: { Authorization: authHeader } } }
       );
-      const { data, error } = await anonClient.auth.getClaims(
-        authHeader.replace("Bearer ", "")
-      );
-      if (error) {
+      const {
+        data: { user },
+        error,
+      } = await anonClient.auth.getUser();
+      if (error || !user) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -90,31 +69,75 @@ Deno.serve(async (req: Request) => {
       console.error("Failed to insert notification:", insertError);
     }
 
-    // 2. Send push notifications to all subscriptions
+    // 2. Send push notifications using proper Web Push protocol
     const { data: subscriptions } = await supabase
       .from("push_subscriptions")
       .select("*")
       .eq("user_id", user_id);
 
     let pushSent = 0;
-    if (subscriptions && subscriptions.length > 0) {
-      const payload = JSON.stringify({
+    const failedEndpoints: string[] = [];
+
+    if (subscriptions && subscriptions.length > 0 && vapidPublicKey && vapidPrivateKey) {
+      const payloadData = JSON.stringify({
         title,
         body,
         icon: "/icons/icon-192.png",
         badge: "/icons/icon-72.png",
         data: notifData,
+        tag: notifData?.type ? `clinlix-${notifData.type}-${Date.now()}` : undefined,
       });
 
       for (const sub of subscriptions) {
-        const sent = await sendWebPush(
-          sub,
-          payload,
-          Deno.env.get("VAPID_PUBLIC_KEY") || "",
-          Deno.env.get("VAPID_PRIVATE_KEY") || "",
-          "mailto:info@clinlix.com"
-        );
-        if (sent) pushSent++;
+        try {
+          // Build the subscription object in the format the library expects
+          const pushSubscription = {
+            endpoint: sub.endpoint,
+            keys: {
+              p256dh: sub.p256dh,
+              auth: sub.auth,
+            },
+          };
+
+          // Build the encrypted payload with VAPID authentication
+          const payload = await buildPushPayload(
+            {
+              data: payloadData,
+              options: {},
+              urgency: "normal",
+              sub: "mailto:info@clinlix.com",
+              ttl: 86400,
+            },
+            pushSubscription,
+            { publicKey: vapidPublicKey, privateKey: vapidPrivateKey }
+          );
+
+          // Send the push message to the push service
+          const response = await fetch(sub.endpoint, payload);
+
+          if (response.ok || response.status === 201) {
+            pushSent++;
+          } else if (response.status === 404 || response.status === 410) {
+            // Subscription expired or invalid — clean up
+            failedEndpoints.push(sub.endpoint);
+            console.log(`Removing expired subscription: ${sub.endpoint.slice(0, 60)}...`);
+          } else {
+            console.error(
+              `Push failed for ${sub.endpoint.slice(0, 60)}... status=${response.status}`,
+              await response.text()
+            );
+          }
+        } catch (err) {
+          console.error("Push delivery error:", err);
+        }
+      }
+
+      // Clean up expired subscriptions
+      if (failedEndpoints.length > 0) {
+        await supabase
+          .from("push_subscriptions")
+          .delete()
+          .in("endpoint", failedEndpoints);
       }
     }
 
@@ -123,6 +146,7 @@ Deno.serve(async (req: Request) => {
         success: true,
         in_app: !insertError,
         push_sent: pushSent,
+        expired_removed: failedEndpoints.length,
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
