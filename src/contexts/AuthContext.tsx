@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { requestPermissionAndSubscribe, sendWelcomeNotification } from '@/lib/push-notifications';
 
 type AppRole = 'admin' | 'customer' | 'provider';
 
@@ -111,6 +110,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const timer = setTimeout(async () => {
       try {
+        const { requestPermissionAndSubscribe, sendWelcomeNotification } = await import('@/lib/push-notifications');
         const subscribed = await requestPermissionAndSubscribe(user.id);
         if (subscribed) {
           await sendWelcomeNotification(user.id, role);
