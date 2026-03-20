@@ -29,9 +29,9 @@ const ProviderBookings = () => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [bookings, setBookings] = useState<BookingWithRelations[]>([]);
-  const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<TabFilter>('active');
+
+  const { data: bookings = [], isLoading: loading } = useProviderBookings(user?.id);
 
   const swipeHandlers = useSwipeNavigation({
     onSwipeLeft: () => {
@@ -43,20 +43,6 @@ const ProviderBookings = () => {
       if (idx > 0) setTab(tabOrder[idx - 1]);
     },
   });
-
-  const fetchBookings = useCallback(async () => {
-    if (!user) return;
-    const { data } = await supabase
-      .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt)')
-      .eq('provider_id', user.id)
-      .order('scheduled_date', { ascending: false });
-    setBookings((data as BookingWithRelations[]) || []);
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => { fetchBookings(); }, [fetchBookings]);
-  useRegisterRefresh(fetchBookings);
 
   // Active job (currently working)
   const activeJob = bookings.find(b => ['on_the_way', 'arrived', 'job_started'].includes(b.status));

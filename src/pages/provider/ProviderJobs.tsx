@@ -78,62 +78,26 @@ const ProviderJobs = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const pt = language === 'pt';
+  const queryClient = useQueryClient();
 
   const [tab, setTab] = useState('market');
-  const [jobs, setJobs] = useState<JobWithDetails[]>([]);
-  const [myApps, setMyApps] = useState<MyApplication[]>([]);
-  const [loading, setLoading] = useState(true);
   const [selectedJob, setSelectedJob] = useState<JobWithDetails | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [applySheetOpen, setApplySheetOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [applying, setApplying] = useState(false);
-  const [appliedIds, setAppliedIds] = useState<Set<string>>(new Set());
   const [sortKey, setSortKey] = useState<SortKey>('newest');
   const [cityFilter, setCityFilter] = useState('');
   const [showSort, setShowSort] = useState(false);
   const [recurringDetailOpen, setRecurringDetailOpen] = useState(false);
   const [selectedRecurringGroup, setSelectedRecurringGroup] = useState<JobWithDetails[]>([]);
 
-  const fetchJobs = useCallback(async () => {
-    if (!user) return;
+  const { data: jobsData, isLoading: loading } = useProviderJobs(user?.id);
+  const jobs = (jobsData?.jobs ?? []) as JobWithDetails[];
+  const myApps = (jobsData?.myApps ?? []) as MyApplication[];
+  const appliedIds = jobsData?.appliedIds ?? new Set<string>();
 
-    const [jobsRes, appsRes] = await Promise.all([
-      supabase
-        .from('bookings')
-        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes), recurring_schedules(frequency, start_date, end_date, preferred_day, preferred_time, discount_percent, status)')
-        .eq('status', 'posted')
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('job_applications')
-        .select('id, booking_id, status, message, created_at')
-        .eq('provider_id', user.id)
-        .order('created_at', { ascending: false }),
-    ]);
-
-    setJobs((jobsRes.data as JobWithDetails[]) || []);
-    const apps = appsRes.data || [];
-    setAppliedIds(new Set(apps.map(a => a.booking_id)));
-
-    // Fetch booking details for my applications
-    if (apps.length > 0) {
-      const bookingIds = apps.map(a => a.booking_id);
-      const { data: bookingData } = await supabase
-        .from('bookings')
-        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes), recurring_schedules(frequency, start_date, end_date, preferred_day, preferred_time, discount_percent, status)')
-        .in('id', bookingIds);
-
-      const bookingsMap = new Map((bookingData || []).map(b => [b.id, b]));
-      setMyApps(apps.map(a => ({ ...a, booking: (bookingsMap.get(a.booking_id) as JobWithDetails) || null })));
-    } else {
-      setMyApps([]);
-    }
-
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => { fetchJobs(); }, [fetchJobs]);
-  useRegisterRefresh(fetchJobs);
+  const fetchJobs = () => queryClient.invalidateQueries({ queryKey: ['bookings', 'provider-jobs', user?.id] });
 
   // Derived: unique cities for filter
   const cities = useMemo(() => {

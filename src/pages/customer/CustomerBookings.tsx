@@ -73,13 +73,11 @@ const CustomerBookings = () => {
   const navigate = useNavigate();
   const pt = language === 'pt';
 
-  const [bookings, setBookings] = useState<BookingWithRelations[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: bookings = [], isLoading: loading, refetch: refetchBookings } = useCustomerBookings(user?.id);
+  const { data: schedules = [], isLoading: schedulesLoading } = useCustomerSchedules(user?.id);
+  const queryClient = useQueryClient();
   const [tab, setTab] = useState<TabKey>('active');
 
-  // Schedules state
-  const [schedules, setSchedules] = useState<ScheduleWithRelations[]>([]);
-  const [schedulesLoading, setSchedulesLoading] = useState(true);
   const [selectedSchedule, setSelectedSchedule] = useState<ScheduleWithRelations | null>(null);
   const [cancelSheet, setCancelSheet] = useState<{ open: boolean; id: string }>({ open: false, id: '' });
 
