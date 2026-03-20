@@ -77,6 +77,7 @@ const App = () => (
         
         <BrowserRouter>
           <AuthProvider>
+            <PushNotificationPrompt />
             <PullToRefresh>
             <Routes>
               <Route path="/" element={<Home />} />
