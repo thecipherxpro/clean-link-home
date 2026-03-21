@@ -170,6 +170,18 @@ export const FinanceIcon: React.FC<IconProps> = ({ filled, className }) =>
     </svg>
   );
 
+export const ChatIcon: React.FC<IconProps> = ({ filled, className }) =>
+  filled ? (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" fill={C} opacity="0.15"/>
+      <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+    </svg>
+  ) : (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke={C} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+    </svg>
+  );
+
 /* ── Header action icons (purple-themed) ── */
 
 export const SearchIcon: React.FC<{ className?: string }> = ({ className }) => (
