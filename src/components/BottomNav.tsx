@@ -6,6 +6,7 @@ import {
   HomeIcon, BookIcon, CalendarIcon, ProfileIcon,
   DashboardIcon, JobsIcon, WalletIcon,
   UsersIcon, PricingIcon, AnalyticsIcon, FinanceIcon,
+  ChatIcon,
 } from '@/components/icons/NavIcons';
 
 interface NavItem {
@@ -22,16 +23,16 @@ const BottomNav = () => {
 
   const customerItems: NavItem[] = [
     { icon: HomeIcon, label: t('home'), path: '/customer' },
-    { icon: BookIcon, label: t('book'), path: '/customer/book' },
     { icon: CalendarIcon, label: t('bookings'), path: '/customer/bookings' },
+    { icon: ChatIcon, label: t('chat'), path: '/customer/chat' },
     { icon: ProfileIcon, label: t('profile'), path: '/customer/profile' },
   ];
 
   const providerItems: NavItem[] = [
     { icon: DashboardIcon, label: t('dashboard'), path: '/provider' },
     { icon: JobsIcon, label: t('jobs'), path: '/provider/jobs' },
+    { icon: ChatIcon, label: t('chat'), path: '/provider/chat' },
     { icon: CalendarIcon, label: t('bookings'), path: '/provider/bookings' },
-    { icon: WalletIcon, label: t('wallet'), path: '/provider/wallet' },
   ];
 
   const adminItems: NavItem[] = [
