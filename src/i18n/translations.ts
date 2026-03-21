@@ -508,6 +508,8 @@ export const translations = {
     caged_or_free: 'Contenção do animal',
     no_conversations: 'Sem conversas ainda',
     no_messages_yet: 'Sem mensagens ainda',
+    messages: 'Mensagens',
+    search_conversations: 'Pesquisar conversas',
     transactions: 'Transações',
     no_transactions: 'Sem transações ainda',
     earning: 'Ganho',
