@@ -6,6 +6,7 @@ import {
   HomeIcon, BookIcon, CalendarIcon, ProfileIcon,
   DashboardIcon, JobsIcon, WalletIcon,
   UsersIcon, PricingIcon, AnalyticsIcon, FinanceIcon,
+  ChatIcon,
 } from '@/components/icons/NavIcons';
 
 interface NavItem {
