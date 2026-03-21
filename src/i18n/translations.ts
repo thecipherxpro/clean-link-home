@@ -236,6 +236,8 @@ export const translations = {
     caged_or_free: 'Pet containment',
     no_conversations: 'No conversations yet',
     no_messages_yet: 'No messages yet',
+    messages: 'Messages',
+    search_conversations: 'Search conversations',
     transactions: 'Transactions',
     no_transactions: 'No transactions yet',
     earning: 'Earning',
