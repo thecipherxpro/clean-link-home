@@ -23,8 +23,8 @@ const BottomNav = () => {
 
   const customerItems: NavItem[] = [
     { icon: HomeIcon, label: t('home'), path: '/customer' },
-    { icon: BookIcon, label: t('book'), path: '/customer/book' },
     { icon: CalendarIcon, label: t('bookings'), path: '/customer/bookings' },
+    { icon: ChatIcon, label: t('chat'), path: '/customer/chat' },
     { icon: ProfileIcon, label: t('profile'), path: '/customer/profile' },
   ];
 
