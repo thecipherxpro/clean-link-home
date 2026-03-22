@@ -766,7 +766,8 @@ const CustomerBookings = () => {
             )}
           </>
         )}
-      </div>
+
+
 
         {/* ══════ SCHEDULES TAB ══════ */}
         {tab === 'schedules' && (
