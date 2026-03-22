@@ -1,37 +1,88 @@
 
 
-## Plan: Redesign Customer Public Profile to Match Design
+## Plan: Fix 10 Critical Booking Flow Issues
 
-The design shows a **single scrollable page** (no tabs) for customers with a clean layout.
+### Issues Identified
 
-### Current vs Target
-- **Current**: Customer public profile uses a tabbed layout (Reviews / Stats tabs)
-- **Target**: No tabs — single scroll with avatar → name → rating → member since → stats grid → reviews list
+1. **Payment Bypass in CustomerPostedJobs** — Accepts providers directly without triggering Stripe payment flow (lines 107-152). CustomerBookings uses `useAcceptApplication` + `PaymentConfirmSheet` correctly, but CustomerPostedJobs does raw DB updates.
 
-### Changes to `src/pages/shared/PublicProfile.tsx`
+2. **Hardcoded Provider Rating in CustomerActiveJob** — Line 341: `★ 4.5 (10 reviews)` is hardcoded instead of fetching real data via `useProviderRating`.
 
-**Customer layout (no tabs):**
-1. **Header**: Back arrow (left), Share icon (right)
-2. **Avatar block**: 96px circle with badge overlay + badge pill
-3. **Name**: Centered, bold
-4. **Rating row**: Single filled star + "4.8" + "(2 reviews)" text — no 5-star row
-5. **Member since**: Gray text, e.g. "Member since Feb 2024"
-6. **Stats grid**: 2-column, each card has an icon (top-left), large bold number, and small label — styled as rounded muted cards
-7. **"Reviews from Providers"** section heading
-8. **Review cards**: Each with avatar circle (initial), name, date, stars (right-aligned), comment text
+3. **Chat Link Goes to General Chat** — Line 347: `navigate('/customer/chat')` instead of navigating to the specific booking chat `/customer/chat?booking=${bookingId}`.
 
-**Key differences from current:**
-- Remove `StickyTabBar` for customers entirely
-- Show stats + reviews inline on one page
-- Stats cards: icon positioned top-left (not centered), left-aligned text
-- Add "Reviews from Providers" heading
-- Rating display: single star icon + number + count (not full 5-star row)
-- Add "Member since" line below rating
+4. **Raw Date Display** — Line 429 in CustomerActiveJob: `{booking.scheduled_date}` shows raw ISO `2026-03-25` instead of formatted date. Same issue in ProviderActiveJob line 460.
 
-**Provider layout stays unchanged** (tabbed About/Stats/Reviews).
+5. **No "Complete Early" Button for Providers** — ProviderActiveJob line 183-184: `getNextAction()` returns `null` for `job_started` status. Provider must wait for timer to hit zero before they can upload photo and complete.
 
-### Files
-| Action | File |
-|--------|------|
-| Edit | `src/pages/shared/PublicProfile.tsx` — customer-specific single-page layout |
+6. **No Cancel Booking Option for Customers** — CustomerActiveJob has no way for customers to cancel a booking that is in `accepted` status (before provider starts).
+
+7. **No ReviewSheet Trigger After Completion** — CustomerActiveJob shows a "Service Completed!" banner but never opens `ReviewSheet` for the customer to rate the provider.
+
+8. **No Provider Rating on Applicant Cards** — Both CustomerPostedJobs and CustomerBookings show applicant cards without provider star ratings, making it hard for customers to decide.
+
+9. **Duplicate Accept Logic** — CustomerPostedJobs has its own accept logic (lines 107-152) that diverges from the shared `useAcceptApplication` hook used in CustomerBookings. This creates inconsistency.
+
+10. **Missing Receipt/Price on Completed Bookings** — CustomerActiveJob has a receipt button but no price summary visible in the completed state.
+
+### Implementation Plan
+
+| # | Fix | Files |
+|---|-----|-------|
+| 1+9 | Refactor CustomerPostedJobs to use `useAcceptApplication` + `PaymentConfirmSheet` (removes duplicate logic, adds payment) | `src/pages/customer/CustomerPostedJobs.tsx` |
+| 2 | Replace hardcoded `★ 4.5` with `useProviderRating` hook | `src/pages/customer/CustomerActiveJob.tsx` |
+| 3 | Fix chat navigation to include booking ID | `src/pages/customer/CustomerActiveJob.tsx` |
+| 4 | Format dates with `format(parseISO(...))` | `src/pages/customer/CustomerActiveJob.tsx`, `src/pages/provider/ProviderActiveJob.tsx` |
+| 5 | Add "Complete Job" button visible during `job_started` status (alongside timer) | `src/pages/provider/ProviderActiveJob.tsx` |
+| 6 | Add "Cancel Booking" button for `accepted` status with confirmation sheet | `src/pages/customer/CustomerActiveJob.tsx` |
+| 7 | Auto-open `ReviewSheet` when status transitions to `completed`, plus a "Rate Provider" button | `src/pages/customer/CustomerActiveJob.tsx` |
+| 8 | Fetch and display provider ratings on applicant cards using `get_provider_rating` RPC | `src/pages/customer/CustomerPostedJobs.tsx`, `src/pages/customer/CustomerBookings.tsx` |
+| 10 | Add price summary to completed state in CustomerActiveJob | `src/pages/customer/CustomerActiveJob.tsx` |
+
+### Technical Details
+
+**Fix 1+9 (Payment bypass + unify logic):**
+- Import `useAcceptApplication` and `PaymentConfirmSheet` into CustomerPostedJobs
+- Replace `handleAccept` with the hook's `startAcceptFlow` → `PaymentConfirmSheet` → `handlePaymentConfirmed` pattern (matching CustomerBookings)
+- Remove the raw `supabase.from('job_applications').update` accept logic
+
+**Fix 2 (Real ratings):**
+- Import `useProviderRating` hook
+- Call it with `booking.provider_id`
+- Replace `★ 4.5 (10 reviews)` with `StarRating` component using real `avgRating` and `reviewCount`
+
+**Fix 3 (Chat routing):**
+- Change `navigate('/customer/chat')` to `navigate(`/customer/chat?booking=${booking.id}`)`
+
+**Fix 4 (Date formatting):**
+- Replace `{booking.scheduled_date}` with `{format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy', { locale })}`
+
+**Fix 5 (Early completion):**
+- In `getNextAction()`, add case for `job_started` that returns a "Complete Job" button opening the photo upload sheet directly
+- Keep timer running but allow early completion
+
+**Fix 6 (Cancel booking):**
+- Add cancel button (visible only for `accepted` status)
+- Use `MobileAlertSheet` for confirmation
+- On confirm: update booking status to `cancelled`, reject any applications, trigger refund if paid
+
+**Fix 7 (Review prompt):**
+- Import `ReviewSheet`
+- Add state `reviewSheetOpen`
+- When realtime subscription detects status change to `completed`, auto-open ReviewSheet
+- Also add "Rate Provider" button in completed state
+
+**Fix 8 (Provider ratings on applicant cards):**
+- After fetching applicant profiles, batch-fetch ratings via `get_provider_rating` RPC for each provider
+- Display `StarRating` component (variant="provider") next to experience info
+
+**Fix 10 (Price in completed state):**
+- Show total price and package info in the completed banner section
+
+### Design Notes
+- All new buttons follow existing rounded-xl, font-bold Uber-style patterns
+- Cancel button uses `variant="destructive"` with `outline` style
+- "Complete Job" button uses primary color with Camera icon
+- StarRating uses `variant="provider"` (purple) on applicant cards
+- All responsive — already mobile-first at 384px viewport
+- Bilingual EN/PT labels for all new UI elements
 
