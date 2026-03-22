@@ -195,7 +195,6 @@ const CustomerBookings = () => {
     const newStatus = current === 'active' ? 'paused' : 'active';
     await supabase.from('recurring_schedules').update({ status: newStatus }).eq('id', id);
     queryClient.invalidateQueries({ queryKey: ['schedules', 'customer', user?.id] });
-    if (selectedSchedule?.id === id) setSelectedSchedule(prev => prev ? { ...prev, status: newStatus } : null);
     toast.success(pt ? 'Agenda atualizada' : 'Schedule updated');
   };
 
