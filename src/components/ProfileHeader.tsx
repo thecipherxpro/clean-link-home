@@ -96,15 +96,15 @@ const ProfileHeader = ({
             <Camera className="h-6 w-6 text-white" />
           </div>
         )}
-        {/* Badge overlay – matches reference: 24px circle pinned bottom-right */}
+        {/* Badge overlay – 30px circle pinned bottom-right */}
         {topBadge && (() => {
           const BadgeIcon: LucideIcon = topBadge.icon;
           return (
             <div className={cn(
-              'absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full border-2 border-background flex items-center justify-center shadow-md',
+              'absolute bottom-0 right-0 h-[30px] w-[30px] rounded-full border-[3px] border-white flex items-center justify-center shadow-md',
               topBadge.overlayColor || (role === 'provider' ? 'bg-emerald-500' : 'bg-blue-500')
             )}>
-              <BadgeIcon className="h-3 w-3 text-white" />
+              <BadgeIcon className="h-4 w-4 text-white" />
             </div>
           );
         })()}
