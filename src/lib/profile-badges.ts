@@ -1,4 +1,4 @@
-import { Sparkles, Trophy, Star, ShieldCheck, Flame } from 'lucide-react';
+import { Sparkles, CalendarCheck, Star, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface ProfileBadgeDef {
@@ -6,6 +6,8 @@ export interface ProfileBadgeDef {
   label: string;
   labelPt: string;
   colorClass: string;
+  /** Solid color for the avatar overlay circle */
+  overlayColor: string;
 }
 
 interface BadgeInput {
@@ -30,22 +32,25 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
         label: 'New Customer',
         labelPt: 'Novo Cliente',
         colorClass: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+        overlayColor: 'bg-blue-500',
       });
     }
     if (input.bookingCount >= 10) {
       badges.push({
-        icon: Trophy,
-        label: 'The Big Booker',
+        icon: CalendarCheck,
+        label: 'Big Booker',
         labelPt: 'Grande Reservador',
-        colorClass: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+        colorClass: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+        overlayColor: 'bg-emerald-500',
       });
     }
     if (input.reviewCount > 0 && input.avgRating === 5) {
       badges.push({
         icon: Star,
-        label: 'Perfect Rating',
-        labelPt: 'Avaliação Perfeita',
-        colorClass: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+        label: 'Top Rated',
+        labelPt: 'Melhor Avaliado',
+        colorClass: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+        overlayColor: 'bg-amber-500',
       });
     }
   }
@@ -57,6 +62,7 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
         label: 'New',
         labelPt: 'Novo',
         colorClass: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+        overlayColor: 'bg-blue-500',
       });
     }
     if (input.isVerified) {
@@ -65,14 +71,16 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
         label: 'Verified',
         labelPt: 'Verificado',
         colorClass: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+        overlayColor: 'bg-emerald-500',
       });
     }
     if (input.reviewCount > 0 && input.avgRating === 5) {
       badges.push({
-        icon: Flame,
+        icon: Star,
         label: 'Book Me Now',
         labelPt: 'Reserve Agora',
-        colorClass: 'bg-orange-500/10 text-orange-600 border-orange-500/20',
+        colorClass: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+        overlayColor: 'bg-amber-500',
       });
     }
   }

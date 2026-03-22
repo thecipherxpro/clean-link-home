@@ -75,18 +75,19 @@ const ProfileHeader = ({
   };
 
   const displayAvatar = localAvatar || avatarUrl || '';
+  const topBadge = badges.length > 0 ? badges[0] : null;
 
   return (
     <div className="flex flex-col items-center pt-10 pb-4 px-5">
-      {/* Avatar */}
+      {/* Avatar with badge overlay */}
       <button
         onClick={() => editable && fileInputRef.current?.click()}
         className="relative group mb-3"
         disabled={uploading || !editable}
       >
-        <Avatar className="h-24 w-24 border-[3px] border-foreground">
+        <Avatar className="h-[88px] w-[88px] border-[3px] border-foreground">
           <AvatarImage src={displayAvatar} />
-          <AvatarFallback className="bg-foreground text-background font-bold text-2xl">
+          <AvatarFallback className="bg-foreground text-background font-bold text-3xl">
             {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : initials}
           </AvatarFallback>
         </Avatar>
@@ -95,18 +96,15 @@ const ProfileHeader = ({
             <Camera className="h-6 w-6 text-white" />
           </div>
         )}
-        {/* Badge icon overlay */}
-        {badges.length > 0 && (() => {
-          const topBadge = badges[0];
+        {/* Badge overlay – matches reference: 24px circle pinned bottom-right */}
+        {topBadge && (() => {
           const BadgeIcon: LucideIcon = topBadge.icon;
           return (
             <div className={cn(
-              'absolute -bottom-1 -right-1 h-8 w-8 rounded-full border-2 border-background flex items-center justify-center shadow-md',
-              role === 'provider'
-                ? 'bg-[hsl(var(--purple-icon))]'
-                : 'bg-emerald-500'
+              'absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full border-2 border-background flex items-center justify-center shadow-md',
+              topBadge.overlayColor || (role === 'provider' ? 'bg-emerald-500' : 'bg-blue-500')
             )}>
-              <BadgeIcon className="h-4 w-4 text-white" />
+              <BadgeIcon className="h-3 w-3 text-white" />
             </div>
           );
         })()}
@@ -115,8 +113,19 @@ const ProfileHeader = ({
         <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
       )}
 
+      {/* Verified-style pill badge below avatar */}
+      {topBadge && (
+        <div className={cn(
+          'flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold mt-1',
+          topBadge.colorClass
+        )}>
+          <topBadge.icon className="h-3 w-3" />
+          {pt ? topBadge.labelPt : topBadge.label}
+        </div>
+      )}
+
       {/* Name */}
-      <h1 className="text-xl font-bold text-foreground">
+      <h1 className="text-xl font-bold text-foreground mt-2">
         {firstName} {lastName}
       </h1>
 
@@ -144,10 +153,10 @@ const ProfileHeader = ({
         )}
       </div>
 
-      {/* Badges */}
-      {badges.length > 0 && (
+      {/* Additional badges row */}
+      {badges.length > 1 && (
         <div className="flex flex-wrap justify-center gap-1.5 mt-3">
-          {badges.map((b, i) => (
+          {badges.slice(1).map((b, i) => (
             <ProfileBadge key={i} icon={b.icon} label={pt ? b.labelPt : b.label} colorClass={b.colorClass} />
           ))}
         </div>
