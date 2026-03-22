@@ -1,4 +1,4 @@
-import { Sparkles, CalendarCheck, Star, ShieldCheck } from 'lucide-react';
+import { Zap, CalendarCheck2, Award, BadgeCheck, Crown } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface ProfileBadgeDef {
