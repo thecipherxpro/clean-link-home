@@ -220,6 +220,10 @@ const CustomerBook = () => {
     }
   };
 
+  if (showIntro && introChecked) {
+    return <BookingIntroScreen onStart={dismissIntro} />;
+  }
+
   return (
     <div className="min-h-screen bg-background pb-52">
       <PortalHeader
