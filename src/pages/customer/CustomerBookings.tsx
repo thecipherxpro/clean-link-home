@@ -25,7 +25,7 @@ import {
 import { format, parseISO, isAfter, isBefore, isToday } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
-import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
+import SwipeableTabContent from '@/components/SwipeableTabContent';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 import { toast } from 'sonner';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
@@ -100,17 +100,7 @@ const CustomerBookings = () => {
     refetchBookings();
     setExpandedId(null);
   });
-
-  const swipeHandlers = useSwipeNavigation({
-    onSwipeLeft: () => {
-      const idx = tabOrder.indexOf(tab);
-      if (idx < tabOrder.length - 1) setTab(tabOrder[idx + 1]);
-    },
-    onSwipeRight: () => {
-      const idx = tabOrder.indexOf(tab);
-      if (idx > 0) setTab(tabOrder[idx - 1]);
-    },
-  });
+      
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -434,7 +424,7 @@ const CustomerBookings = () => {
         </div>
       </div>
 
-      <div className="px-5" {...swipeHandlers}>
+      <SwipeableTabContent tabKeys={tabOrder} activeTab={tab} onTabChange={setTab} className="px-5">
         {/* ══════ ACTIVE TAB ══════ */}
         {tab === 'active' && (
           <>
@@ -776,7 +766,8 @@ const CustomerBookings = () => {
             )}
           </>
         )}
-      </div>
+
+
 
         {/* ══════ SCHEDULES TAB ══════ */}
         {tab === 'schedules' && (
@@ -849,7 +840,7 @@ const CustomerBookings = () => {
           </div>
         )}
 
-      {/* Schedule Detail Bottom Sheet */}
+      </SwipeableTabContent>
       <MobileSheet open={!!selectedSchedule} onOpenChange={(open) => { if (!open) setSelectedSchedule(null); }}>
         <MobileSheetContent>
           <MobileSheetHeader>

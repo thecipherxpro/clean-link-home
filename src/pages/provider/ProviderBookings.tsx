@@ -15,7 +15,7 @@ import {
 import { format, parseISO, isToday } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
-import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
+import SwipeableTabContent from '@/components/SwipeableTabContent';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 import { calcProviderEarnings } from '@/lib/earnings';
 
@@ -33,16 +33,6 @@ const ProviderBookings = () => {
 
   const { data: bookings = [], isLoading: loading } = useProviderBookings(user?.id);
 
-  const swipeHandlers = useSwipeNavigation({
-    onSwipeLeft: () => {
-      const idx = tabOrder.indexOf(tab);
-      if (idx < tabOrder.length - 1) setTab(tabOrder[idx + 1]);
-    },
-    onSwipeRight: () => {
-      const idx = tabOrder.indexOf(tab);
-      if (idx > 0) setTab(tabOrder[idx - 1]);
-    },
-  });
 
   // Active job (currently working)
   const activeJob = bookings.find(b => ['on_the_way', 'arrived', 'job_started'].includes(b.status));
@@ -96,7 +86,7 @@ const ProviderBookings = () => {
     <div className="min-h-[100dvh] bg-background pb-28 overflow-x-hidden">
       <PortalHeader title={t('bookings')} showBack />
 
-      <div className="px-5 pt-3" {...swipeHandlers}>
+      <div className="px-5 pt-3">
         {/* Active Job Hero */}
         {activeJob && (
           <button
@@ -187,6 +177,7 @@ const ProviderBookings = () => {
           ))}
         </div>
 
+        <SwipeableTabContent tabKeys={tabOrder} activeTab={tab} onTabChange={setTab}>
         {/* Content */}
         {loading ? (
           <div className="space-y-4">
@@ -231,6 +222,7 @@ const ProviderBookings = () => {
             ))}
           </div>
         )}
+      </SwipeableTabContent>
       </div>
 
       <BottomNav />

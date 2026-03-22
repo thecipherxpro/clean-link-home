@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import PortalHeader from '@/components/PortalHeader';
 import JobStatusStepper from '@/components/JobStatusStepper';
 import StickyTabBar from '@/components/StickyTabBar';
+import SwipeableTabContent from '@/components/SwipeableTabContent';
 import ExtraTimeApprovalSheet from '@/components/ExtraTimeApprovalSheet';
 import ReceiptSheet from '@/components/ReceiptSheet';
 import UserAvatar from '@/components/UserAvatar';
@@ -245,6 +246,7 @@ const CustomerActiveJob = () => {
       {/* Sticky Tab Bar */}
       <StickyTabBar tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
 
+      <SwipeableTabContent tabKeys={['details', 'service']} activeTab={activeTab} onTabChange={setActiveTab}>
       {/* Details Tab */}
       {activeTab === 'details' && (
         <div className="px-5 pt-5 space-y-0">
@@ -595,6 +597,7 @@ const CustomerActiveJob = () => {
           )}
         </div>
       )}
+      </SwipeableTabContent>
 
       {/* Bottom Sticky Receipt Button */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-background border-t border-border p-4 safe-bottom">
