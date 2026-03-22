@@ -129,10 +129,6 @@ const ProfileHeader = ({
         {firstName} {lastName}
       </h1>
 
-      {/* Email */}
-      {email && (
-        <p className="text-sm text-muted-foreground mt-0.5">{email}</p>
-      )}
 
       {/* Rating */}
       <div className="flex items-center gap-1.5 mt-2">
