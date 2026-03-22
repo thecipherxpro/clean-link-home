@@ -525,12 +525,14 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          cleaning_types: string[] | null
           country: Database["public"]["Enums"]["country_code"] | null
           created_at: string
           first_name: string
           gender: Database["public"]["Enums"]["gender_type"] | null
           id: string
           language: string
+          languages_spoken: string[] | null
           last_name: string
           ok_with_pets: boolean | null
           onboarding_completed: boolean
@@ -543,12 +545,14 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          cleaning_types?: string[] | null
           country?: Database["public"]["Enums"]["country_code"] | null
           created_at?: string
           first_name?: string
           gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           language?: string
+          languages_spoken?: string[] | null
           last_name?: string
           ok_with_pets?: boolean | null
           onboarding_completed?: boolean
@@ -561,12 +565,14 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          cleaning_types?: string[] | null
           country?: Database["public"]["Enums"]["country_code"] | null
           created_at?: string
           first_name?: string
           gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           language?: string
+          languages_spoken?: string[] | null
           last_name?: string
           ok_with_pets?: boolean | null
           onboarding_completed?: boolean
