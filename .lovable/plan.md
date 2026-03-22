@@ -1,96 +1,89 @@
 
 
-## Plan: Fix Booking Flows, UX, Book Again & Refactor CustomerBookings
+## Plan: Convert Booking Details to Full Pages & Create Reusable Provider Banner Card
 
-### Phase 1: Critical Bug Fixes
+### Problem Summary
 
-**1a. Fix chat navigation in BookingDetail.tsx (line ~157)**
-- Change `navigate('/customer/chat')` → `navigate(`/customer/chat?booking=${booking.id}`)`
-- Same fix for provider chat link
+Currently there are **3 overlapping booking detail views** for customers:
+1. **`BookingDetail.tsx`** (full page at `/customer/booking/:id`) — generic, used for all statuses
+2. **`BookingDetailSheet.tsx`** (bottom sheet) — opened from CustomerBookings, has applicants, payment, reviews
+3. **`CustomerActiveJob.tsx`** (full page at `/customer/active-job/:id`) — only for active/in-progress jobs
 
-**1b. Add provider ratings to BookingDetailSheet applicant cards (lines 540-610)**
-- Fetch `get_provider_rating` RPC for each applicant (same pattern as CustomerBookings/CustomerPostedJobs)
-- Display `StarRating` component with `variant="provider"` next to experience info
+The bottom sheet (`BookingDetailSheet.tsx`) is unstable on mobile and duplicates logic from `BookingDetail.tsx`. The schedule detail is also a sheet inside `CustomerBookings.tsx`. There's no reusable provider banner card component.
 
-**1c. Add cancel button for posted/accepted bookings in BookingDetail.tsx**
-- For `posted`/`applied`: simple cancel with status update
-- For `accepted`: cancel + refund using `RefundSheet` (already exists as component)
+### What Changes
 
-**1d. Fix Schedules tab double padding**
-- Line 789: `<div className="px-5">` is nested inside `SwipeableTabContent className="px-5"` — remove inner px-5
+**A. Create a reusable `ProviderBannerCard` component** — a card with avatar (with overlay role badge), name, text badge, star rating, and review count. Used across all booking detail pages.
 
-### Phase 2: UX Improvements
+**B. Create 5 status-specific full-page detail screens** replacing the generic `BookingDetail.tsx` and removing `BookingDetailSheet.tsx`:
 
-**2a. Add provider avatar/name to SmartBookingCard (upcoming/history)**
-- Extend `BookingWithRelations` type in `booking-types.ts` to optionally include provider profile data
-- In `useCustomerBookings` hook OR at render time, fetch provider profiles for accepted/completed bookings
-- Display small avatar + first name on the card
+| Page | Route | Statuses |
+|------|-------|----------|
+| `PostedBookingDetail` | `/customer/booking/:id` (posted/applied) | posted, applied — shows applicants, cancel |
+| `UpcomingBookingDetail` | `/customer/booking/:id` (accepted) | accepted — shows provider banner, cancel & refund, chat/call |
+| `ActiveBookingDetail` | `/customer/active-job/:id` | on_the_way, arrived, job_started — live tracker, timer, extra time |
+| `CompletedBookingDetail` | `/customer/booking/:id` (completed) | completed — receipt, review, book again, completion photo |
+| `RecurringBookingDetail` | `/customer/booking/:id` (with schedule_id) | any recurring — visit timeline, schedule info, per-visit details |
 
-**2b. Add review indicator to history cards**
-- After fetching history bookings, batch-check which have reviews in `reviews` table
-- Show a green checkmark badge "Reviewed" or a "Rate" CTA on unreviewed completed bookings
+**C. Convert schedule detail sheet to full page** at `/customer/schedule/:id`.
 
-**2c. Unify statusConfig**
-- `BookingDetailSheet.tsx` has its own duplicate `statusConfig` (lines 112-122) with `label_en`/`label_pt` — merge into the shared `booking-types.ts` version by adding label fields there
-- Remove local duplicate from BookingDetailSheet
+### Implementation Details
 
-### Phase 3: Book Again Feature
+**1. `ProviderBannerCard` component** (`src/components/booking/ProviderBannerCard.tsx`)
+- Props: `providerId, firstName, lastName, avatarUrl, rating, reviewCount, onChat, onCall, onViewProfile`
+- Layout: Large avatar (h-14 w-14) with an overlay badge at bottom-right showing role (e.g., "Provider" in small pill), name in bold, star rating row, review count text
+- Colored border accent on card (purple for provider)
+- Tappable avatar links to `/profile/:id`
+- Action buttons row: Chat, Call, View Profile
+- Responsive: works at 384px and up
 
-**3a. Add "Book Again" button to history view**
-- In `SmartBookingCard` for `completed` bookings: add a small "Book Again" button
-- In `BookingDetail.tsx` completed state: add prominent "Book Again" button
+**2. Smart Router in `BookingDetail.tsx`**
+- Fetch booking, check status + schedule_id
+- Render the appropriate sub-page component based on status
+- No more sheets — everything is a full page with `PortalHeader showBack`
 
-**3b. Book Again logic**
-- Navigate to `/customer/book` with query params: `?packageId={id}&addressId={id}&extras={json}`
-- In `CustomerBook.tsx`, read these params to pre-fill the booking form steps
-- Pre-select the package, address, and extras — user just picks a new date/time
+**3. Page designs (Uber-modern, mobile-first):**
 
-### Phase 4: Refactor CustomerBookings.tsx
+All pages share:
+- `PortalHeader` with back button
+- Map section at top (Google Maps embed)
+- `ProviderBannerCard` when provider is assigned
+- Service details section (package, date, time, duration, extras)
+- Property section (address, bedrooms, pets)
+- Receipt section with price breakdown
+- Reference footer (booking ID, created date)
 
-Extract from the 1181-line file into focused components:
+Status-specific sections:
+- **Posted**: Applicant list with accept/reject (moved from sheet), cancel button
+- **Upcoming**: Status badge, cancel & refund button, chat/call actions
+- **Active**: Live status banner, timer, stepper, extra time request
+- **Completed**: Completion photo, review section (existing or CTA), book again button
+- **Recurring**: Schedule info card, visit timeline, discount badge
 
-| New File | Content |
-|----------|---------|
-| `src/components/booking/ActiveBookingCard.tsx` | `ActiveBookingCard` component (lines 1036-1084) |
-| `src/components/booking/SmartBookingCard.tsx` | `SmartBookingCard` component (lines 1087-1143) + provider info + review indicator |
-| `src/components/booking/PostedBookingSection.tsx` | All posted tab logic: recurring groups, one-off cards, applicant lists (lines 522-738) |
-| `src/components/booking/SchedulesSection.tsx` | Schedules tab + schedule detail sheet (lines 788-985) |
-| `src/components/booking/BookingEmptyState.tsx` | Reusable `EmptyState` + `LoadingSkeleton` (lines 1145-1179) |
+**4. Schedule detail → full page** (`/customer/schedule/:id`)
+- Move schedule detail sheet content from `CustomerBookings.tsx` into a new page
+- Add pause/resume and cancel buttons
+- Show linked bookings list
 
-`CustomerBookings.tsx` becomes a thin orchestrator (~200 lines): tab bar, data hooks, and renders section components.
+**5. Update navigation:**
+- `CustomerBookings.tsx`: All card clicks navigate to `/customer/booking/:id` or `/customer/schedule/:id` (no more sheet opens)
+- Remove `BookingDetailSheet.tsx` import and usage
+- Remove schedule detail sheet from `CustomerBookings.tsx`
+- Update `App.tsx` with new schedule route
 
-### Technical Details
-
-**Provider info on cards (Phase 2a):**
-- Modify `useCustomerBookings` hook to join provider profile: `profiles!bookings_provider_id_fkey(first_name, last_name, avatar_url)` — but since there's no FK, fetch separately
-- After bookings load, collect unique `provider_id`s from accepted/completed bookings, batch fetch from `profiles`, pass as a `providerMap` prop to cards
-
-**Review indicators (Phase 2b):**
-- After history bookings load, fetch `reviews` table: `select booking_id from reviews where booking_id in (...)` 
-- Pass `reviewedBookingIds: Set<string>` to SmartBookingCard
-
-**Book Again (Phase 3b):**
-- Read query params in `CustomerBook.tsx` using `useSearchParams`
-- If `packageId` present, auto-advance past package selection step
-- Pre-fill address and extras from params
-
-**Refactor approach (Phase 4):**
-- Move sub-components one at a time, maintaining exact same props/behavior
-- Keep shared state (applicants map, expanded ID) in parent, pass via props
-- Extract hooks where possible (e.g., `useApplicants` for fetch + state)
-
-### Files Modified/Created
+### Files
 
 | File | Action |
 |------|--------|
-| `src/lib/booking-types.ts` | Add `label_en`/`label_pt` to statusConfig, add provider profile to type |
-| `src/pages/BookingDetail.tsx` | Fix chat nav, add cancel, add Book Again button |
-| `src/components/BookingDetailSheet.tsx` | Add provider ratings to applicants, remove duplicate statusConfig, use shared |
-| `src/components/booking/ActiveBookingCard.tsx` | New — extracted |
-| `src/components/booking/SmartBookingCard.tsx` | New — extracted + provider info + review badge |
-| `src/components/booking/PostedBookingSection.tsx` | New — extracted |
-| `src/components/booking/SchedulesSection.tsx` | New — extracted |
-| `src/components/booking/BookingEmptyState.tsx` | New — extracted |
-| `src/pages/customer/CustomerBookings.tsx` | Refactored to ~200 lines, imports extracted components |
-| `src/pages/customer/CustomerBook.tsx` | Read "book again" query params to pre-fill |
+| `src/components/booking/ProviderBannerCard.tsx` | **Create** — reusable provider card with avatar overlay badge, rating |
+| `src/components/booking/PostedBookingDetail.tsx` | **Create** — posted/applied booking full page |
+| `src/components/booking/UpcomingBookingDetail.tsx` | **Create** — accepted booking full page |
+| `src/components/booking/CompletedBookingDetail.tsx` | **Create** — completed booking full page |
+| `src/components/booking/RecurringBookingDetail.tsx` | **Create** — recurring multi-day booking full page |
+| `src/pages/BookingDetail.tsx` | **Rewrite** — smart router that renders the right sub-page |
+| `src/pages/customer/CustomerActiveJob.tsx` | **Update** — use ProviderBannerCard, keep as active job page |
+| `src/pages/customer/CustomerScheduleDetail.tsx` | **Create** — schedule detail full page |
+| `src/pages/customer/CustomerBookings.tsx` | **Update** — remove all sheet logic, navigate to pages instead |
+| `src/components/BookingDetailSheet.tsx` | **Delete** — replaced by full pages |
+| `src/App.tsx` | **Update** — add `/customer/schedule/:id` route |
 
