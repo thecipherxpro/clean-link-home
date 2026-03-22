@@ -628,7 +628,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
               {existingReview ? (
                 <div className="rounded-xl border border-border bg-card p-3">
                   <div className="flex items-center gap-2 mb-1">
-                    <StarRating rating={existingReview.rating} size="sm" />
+                    <StarRating rating={existingReview.rating} size="sm" variant="customer" />
                     <span className="text-xs text-muted-foreground">{language === 'pt' ? 'Sua Avaliação' : 'Your Review'}</span>
                   </div>
                   {existingReview.comment && (

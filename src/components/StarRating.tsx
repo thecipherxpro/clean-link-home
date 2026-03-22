@@ -1,12 +1,15 @@
 import { Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+type StarVariant = 'default' | 'customer' | 'provider';
+
 interface StarRatingProps {
   rating: number;
   maxStars?: number;
   size?: 'sm' | 'md' | 'lg';
   interactive?: boolean;
   onRate?: (rating: number) => void;
+  variant?: StarVariant;
   className?: string;
 }
 
@@ -16,7 +19,24 @@ const sizeMap = {
   lg: 'h-7 w-7',
 };
 
-const StarRating = ({ rating, maxStars = 5, size = 'sm', interactive = false, onRate, className }: StarRatingProps) => {
+const variantStyles: Record<StarVariant, { filled: string; empty: string }> = {
+  default: {
+    filled: 'fill-amber-400 text-amber-400',
+    empty: 'fill-transparent text-muted-foreground/30',
+  },
+  customer: {
+    filled: 'fill-emerald-500 text-emerald-500',
+    empty: 'fill-transparent text-emerald-500/30',
+  },
+  provider: {
+    filled: 'fill-[hsl(var(--purple-icon))] text-[hsl(var(--purple-icon))]',
+    empty: 'fill-transparent text-[hsl(var(--purple-icon)/0.35)]',
+  },
+};
+
+const StarRating = ({ rating, maxStars = 5, size = 'sm', interactive = false, onRate, variant = 'default', className }: StarRatingProps) => {
+  const styles = variantStyles[variant];
+
   return (
     <div className={cn('flex items-center gap-0.5', className)}>
       {Array.from({ length: maxStars }, (_, i) => {
@@ -37,9 +57,7 @@ const StarRating = ({ rating, maxStars = 5, size = 'sm', interactive = false, on
             <Star
               className={cn(
                 sizeMap[size],
-                isFilled
-                  ? 'fill-amber-400 text-amber-400'
-                  : 'fill-transparent text-muted-foreground/30'
+                isFilled ? styles.filled : styles.empty
               )}
             />
           </button>
