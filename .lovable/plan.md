@@ -1,88 +1,96 @@
 
 
-## Plan: Fix 10 Critical Booking Flow Issues
+## Plan: Fix Booking Flows, UX, Book Again & Refactor CustomerBookings
 
-### Issues Identified
+### Phase 1: Critical Bug Fixes
 
-1. **Payment Bypass in CustomerPostedJobs** — Accepts providers directly without triggering Stripe payment flow (lines 107-152). CustomerBookings uses `useAcceptApplication` + `PaymentConfirmSheet` correctly, but CustomerPostedJobs does raw DB updates.
+**1a. Fix chat navigation in BookingDetail.tsx (line ~157)**
+- Change `navigate('/customer/chat')` → `navigate(`/customer/chat?booking=${booking.id}`)`
+- Same fix for provider chat link
 
-2. **Hardcoded Provider Rating in CustomerActiveJob** — Line 341: `★ 4.5 (10 reviews)` is hardcoded instead of fetching real data via `useProviderRating`.
+**1b. Add provider ratings to BookingDetailSheet applicant cards (lines 540-610)**
+- Fetch `get_provider_rating` RPC for each applicant (same pattern as CustomerBookings/CustomerPostedJobs)
+- Display `StarRating` component with `variant="provider"` next to experience info
 
-3. **Chat Link Goes to General Chat** — Line 347: `navigate('/customer/chat')` instead of navigating to the specific booking chat `/customer/chat?booking=${bookingId}`.
+**1c. Add cancel button for posted/accepted bookings in BookingDetail.tsx**
+- For `posted`/`applied`: simple cancel with status update
+- For `accepted`: cancel + refund using `RefundSheet` (already exists as component)
 
-4. **Raw Date Display** — Line 429 in CustomerActiveJob: `{booking.scheduled_date}` shows raw ISO `2026-03-25` instead of formatted date. Same issue in ProviderActiveJob line 460.
+**1d. Fix Schedules tab double padding**
+- Line 789: `<div className="px-5">` is nested inside `SwipeableTabContent className="px-5"` — remove inner px-5
 
-5. **No "Complete Early" Button for Providers** — ProviderActiveJob line 183-184: `getNextAction()` returns `null` for `job_started` status. Provider must wait for timer to hit zero before they can upload photo and complete.
+### Phase 2: UX Improvements
 
-6. **No Cancel Booking Option for Customers** — CustomerActiveJob has no way for customers to cancel a booking that is in `accepted` status (before provider starts).
+**2a. Add provider avatar/name to SmartBookingCard (upcoming/history)**
+- Extend `BookingWithRelations` type in `booking-types.ts` to optionally include provider profile data
+- In `useCustomerBookings` hook OR at render time, fetch provider profiles for accepted/completed bookings
+- Display small avatar + first name on the card
 
-7. **No ReviewSheet Trigger After Completion** — CustomerActiveJob shows a "Service Completed!" banner but never opens `ReviewSheet` for the customer to rate the provider.
+**2b. Add review indicator to history cards**
+- After fetching history bookings, batch-check which have reviews in `reviews` table
+- Show a green checkmark badge "Reviewed" or a "Rate" CTA on unreviewed completed bookings
 
-8. **No Provider Rating on Applicant Cards** — Both CustomerPostedJobs and CustomerBookings show applicant cards without provider star ratings, making it hard for customers to decide.
+**2c. Unify statusConfig**
+- `BookingDetailSheet.tsx` has its own duplicate `statusConfig` (lines 112-122) with `label_en`/`label_pt` — merge into the shared `booking-types.ts` version by adding label fields there
+- Remove local duplicate from BookingDetailSheet
 
-9. **Duplicate Accept Logic** — CustomerPostedJobs has its own accept logic (lines 107-152) that diverges from the shared `useAcceptApplication` hook used in CustomerBookings. This creates inconsistency.
+### Phase 3: Book Again Feature
 
-10. **Missing Receipt/Price on Completed Bookings** — CustomerActiveJob has a receipt button but no price summary visible in the completed state.
+**3a. Add "Book Again" button to history view**
+- In `SmartBookingCard` for `completed` bookings: add a small "Book Again" button
+- In `BookingDetail.tsx` completed state: add prominent "Book Again" button
 
-### Implementation Plan
+**3b. Book Again logic**
+- Navigate to `/customer/book` with query params: `?packageId={id}&addressId={id}&extras={json}`
+- In `CustomerBook.tsx`, read these params to pre-fill the booking form steps
+- Pre-select the package, address, and extras — user just picks a new date/time
 
-| # | Fix | Files |
-|---|-----|-------|
-| 1+9 | Refactor CustomerPostedJobs to use `useAcceptApplication` + `PaymentConfirmSheet` (removes duplicate logic, adds payment) | `src/pages/customer/CustomerPostedJobs.tsx` |
-| 2 | Replace hardcoded `★ 4.5` with `useProviderRating` hook | `src/pages/customer/CustomerActiveJob.tsx` |
-| 3 | Fix chat navigation to include booking ID | `src/pages/customer/CustomerActiveJob.tsx` |
-| 4 | Format dates with `format(parseISO(...))` | `src/pages/customer/CustomerActiveJob.tsx`, `src/pages/provider/ProviderActiveJob.tsx` |
-| 5 | Add "Complete Job" button visible during `job_started` status (alongside timer) | `src/pages/provider/ProviderActiveJob.tsx` |
-| 6 | Add "Cancel Booking" button for `accepted` status with confirmation sheet | `src/pages/customer/CustomerActiveJob.tsx` |
-| 7 | Auto-open `ReviewSheet` when status transitions to `completed`, plus a "Rate Provider" button | `src/pages/customer/CustomerActiveJob.tsx` |
-| 8 | Fetch and display provider ratings on applicant cards using `get_provider_rating` RPC | `src/pages/customer/CustomerPostedJobs.tsx`, `src/pages/customer/CustomerBookings.tsx` |
-| 10 | Add price summary to completed state in CustomerActiveJob | `src/pages/customer/CustomerActiveJob.tsx` |
+### Phase 4: Refactor CustomerBookings.tsx
+
+Extract from the 1181-line file into focused components:
+
+| New File | Content |
+|----------|---------|
+| `src/components/booking/ActiveBookingCard.tsx` | `ActiveBookingCard` component (lines 1036-1084) |
+| `src/components/booking/SmartBookingCard.tsx` | `SmartBookingCard` component (lines 1087-1143) + provider info + review indicator |
+| `src/components/booking/PostedBookingSection.tsx` | All posted tab logic: recurring groups, one-off cards, applicant lists (lines 522-738) |
+| `src/components/booking/SchedulesSection.tsx` | Schedules tab + schedule detail sheet (lines 788-985) |
+| `src/components/booking/BookingEmptyState.tsx` | Reusable `EmptyState` + `LoadingSkeleton` (lines 1145-1179) |
+
+`CustomerBookings.tsx` becomes a thin orchestrator (~200 lines): tab bar, data hooks, and renders section components.
 
 ### Technical Details
 
-**Fix 1+9 (Payment bypass + unify logic):**
-- Import `useAcceptApplication` and `PaymentConfirmSheet` into CustomerPostedJobs
-- Replace `handleAccept` with the hook's `startAcceptFlow` → `PaymentConfirmSheet` → `handlePaymentConfirmed` pattern (matching CustomerBookings)
-- Remove the raw `supabase.from('job_applications').update` accept logic
+**Provider info on cards (Phase 2a):**
+- Modify `useCustomerBookings` hook to join provider profile: `profiles!bookings_provider_id_fkey(first_name, last_name, avatar_url)` — but since there's no FK, fetch separately
+- After bookings load, collect unique `provider_id`s from accepted/completed bookings, batch fetch from `profiles`, pass as a `providerMap` prop to cards
 
-**Fix 2 (Real ratings):**
-- Import `useProviderRating` hook
-- Call it with `booking.provider_id`
-- Replace `★ 4.5 (10 reviews)` with `StarRating` component using real `avgRating` and `reviewCount`
+**Review indicators (Phase 2b):**
+- After history bookings load, fetch `reviews` table: `select booking_id from reviews where booking_id in (...)` 
+- Pass `reviewedBookingIds: Set<string>` to SmartBookingCard
 
-**Fix 3 (Chat routing):**
-- Change `navigate('/customer/chat')` to `navigate(`/customer/chat?booking=${booking.id}`)`
+**Book Again (Phase 3b):**
+- Read query params in `CustomerBook.tsx` using `useSearchParams`
+- If `packageId` present, auto-advance past package selection step
+- Pre-fill address and extras from params
 
-**Fix 4 (Date formatting):**
-- Replace `{booking.scheduled_date}` with `{format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy', { locale })}`
+**Refactor approach (Phase 4):**
+- Move sub-components one at a time, maintaining exact same props/behavior
+- Keep shared state (applicants map, expanded ID) in parent, pass via props
+- Extract hooks where possible (e.g., `useApplicants` for fetch + state)
 
-**Fix 5 (Early completion):**
-- In `getNextAction()`, add case for `job_started` that returns a "Complete Job" button opening the photo upload sheet directly
-- Keep timer running but allow early completion
+### Files Modified/Created
 
-**Fix 6 (Cancel booking):**
-- Add cancel button (visible only for `accepted` status)
-- Use `MobileAlertSheet` for confirmation
-- On confirm: update booking status to `cancelled`, reject any applications, trigger refund if paid
-
-**Fix 7 (Review prompt):**
-- Import `ReviewSheet`
-- Add state `reviewSheetOpen`
-- When realtime subscription detects status change to `completed`, auto-open ReviewSheet
-- Also add "Rate Provider" button in completed state
-
-**Fix 8 (Provider ratings on applicant cards):**
-- After fetching applicant profiles, batch-fetch ratings via `get_provider_rating` RPC for each provider
-- Display `StarRating` component (variant="provider") next to experience info
-
-**Fix 10 (Price in completed state):**
-- Show total price and package info in the completed banner section
-
-### Design Notes
-- All new buttons follow existing rounded-xl, font-bold Uber-style patterns
-- Cancel button uses `variant="destructive"` with `outline` style
-- "Complete Job" button uses primary color with Camera icon
-- StarRating uses `variant="provider"` (purple) on applicant cards
-- All responsive — already mobile-first at 384px viewport
-- Bilingual EN/PT labels for all new UI elements
+| File | Action |
+|------|--------|
+| `src/lib/booking-types.ts` | Add `label_en`/`label_pt` to statusConfig, add provider profile to type |
+| `src/pages/BookingDetail.tsx` | Fix chat nav, add cancel, add Book Again button |
+| `src/components/BookingDetailSheet.tsx` | Add provider ratings to applicants, remove duplicate statusConfig, use shared |
+| `src/components/booking/ActiveBookingCard.tsx` | New — extracted |
+| `src/components/booking/SmartBookingCard.tsx` | New — extracted + provider info + review badge |
+| `src/components/booking/PostedBookingSection.tsx` | New — extracted |
+| `src/components/booking/SchedulesSection.tsx` | New — extracted |
+| `src/components/booking/BookingEmptyState.tsx` | New — extracted |
+| `src/pages/customer/CustomerBookings.tsx` | Refactored to ~200 lines, imports extracted components |
+| `src/pages/customer/CustomerBook.tsx` | Read "book again" query params to pre-fill |
 
