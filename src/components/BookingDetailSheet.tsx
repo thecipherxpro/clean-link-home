@@ -101,6 +101,7 @@ interface Applicant {
     transport: string | null;
     ok_with_pets: boolean;
   };
+  rating?: { avg: number; count: number };
 }
 
 interface BookingDetailSheetProps {
