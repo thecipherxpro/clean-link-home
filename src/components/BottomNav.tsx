@@ -33,6 +33,7 @@ const BottomNav = () => {
     { icon: JobsIcon, label: t('jobs'), path: '/provider/jobs' },
     { icon: ChatIcon, label: t('chat'), path: '/provider/chat' },
     { icon: CalendarIcon, label: t('bookings'), path: '/provider/bookings' },
+    { icon: ProfileIcon, label: t('profile'), path: '/provider/profile' },
   ];
 
   const adminItems: NavItem[] = [
