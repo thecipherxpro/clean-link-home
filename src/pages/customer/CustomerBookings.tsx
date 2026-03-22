@@ -46,6 +46,7 @@ interface Applicant {
     years_experience: number | null;
     bio: string | null;
   };
+  rating?: { avg: number; count: number };
 }
 
 type TabKey = 'active' | 'posted' | 'upcoming' | 'history' | 'schedules';
