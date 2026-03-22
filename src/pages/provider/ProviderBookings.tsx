@@ -86,7 +86,7 @@ const ProviderBookings = () => {
     <div className="min-h-[100dvh] bg-background pb-28 overflow-x-hidden">
       <PortalHeader title={t('bookings')} showBack />
 
-      <SwipeableTabContent tabKeys={tabOrder} activeTab={tab} onTabChange={setTab} className="px-5 pt-3">
+      <div className="px-5 pt-3">
         {/* Active Job Hero */}
         {activeJob && (
           <button
