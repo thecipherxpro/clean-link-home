@@ -5,7 +5,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import StarRating from '@/components/StarRating';
 import ProfileBadge from '@/components/ProfileBadge';
-import { Camera, Loader2 } from 'lucide-react';
+import { Camera, Loader2, type LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import type { ProfileBadgeDef } from '@/lib/profile-badges';
 
 interface ProfileStat {
@@ -94,6 +95,21 @@ const ProfileHeader = ({
             <Camera className="h-6 w-6 text-white" />
           </div>
         )}
+        {/* Badge icon overlay */}
+        {badges.length > 0 && (() => {
+          const topBadge = badges[0];
+          const BadgeIcon: LucideIcon = topBadge.icon;
+          return (
+            <div className={cn(
+              'absolute -bottom-1 -right-1 h-8 w-8 rounded-full border-2 border-background flex items-center justify-center shadow-md',
+              role === 'provider'
+                ? 'bg-[hsl(var(--purple-icon))]'
+                : 'bg-emerald-500'
+            )}>
+              <BadgeIcon className="h-4 w-4 text-white" />
+            </div>
+          );
+        })()}
       </button>
       {editable && (
         <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
@@ -111,15 +127,19 @@ const ProfileHeader = ({
 
       {/* Rating */}
       <div className="flex items-center gap-1.5 mt-2">
+        <StarRating
+          rating={reviewCount > 0 ? avgRating : 0}
+          size="sm"
+          variant={role === 'provider' ? 'provider' : 'customer'}
+        />
         {reviewCount > 0 ? (
           <>
-            <StarRating rating={avgRating} size="sm" variant={role === 'provider' ? 'provider' : 'customer'} />
             <span className="text-sm font-medium text-foreground">{avgRating.toFixed(1)}</span>
             <span className="text-xs text-muted-foreground">({reviewCount} {pt ? 'avaliações' : 'reviews'})</span>
           </>
         ) : (
           <span className="text-xs text-muted-foreground italic">
-            {pt ? 'Sem avaliações ainda' : 'No reviews yet'}
+            {pt ? 'Sem avaliações' : 'No reviews'}
           </span>
         )}
       </div>
