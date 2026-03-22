@@ -30,6 +30,7 @@ import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 import { toast } from 'sonner';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
 import { useAcceptApplication } from '@/hooks/use-accept-application';
+import StarRating from '@/components/StarRating';
 
 const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
 
