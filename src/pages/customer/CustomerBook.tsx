@@ -61,7 +61,24 @@ const CustomerBook = () => {
   const extras = pkgData?.extras || [];
   const loading = addressesLoading || pkgLoading;
 
+  const [showIntro, setShowIntro] = useState(false);
+  const [introChecked, setIntroChecked] = useState(false);
   const [step, setStep] = useState(0);
+
+  // Show intro screen on first booking
+  useEffect(() => {
+    if (!user) return;
+    const key = `clinlix_booking_intro_${user.id}`;
+    if (!localStorage.getItem(key)) {
+      setShowIntro(true);
+    }
+    setIntroChecked(true);
+  }, [user]);
+
+  const dismissIntro = useCallback(() => {
+    if (user) localStorage.setItem(`clinlix_booking_intro_${user.id}`, '1');
+    setShowIntro(false);
+  }, [user]);
 
   // Selections
   const [selectedAddressId, setSelectedAddressId] = useState('');
