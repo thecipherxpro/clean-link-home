@@ -93,39 +93,73 @@ const BookingStepSchedule = ({
     >
       {/* Frequency Selector */}
       <div>
-        <h2 className="text-xl font-bold text-foreground tracking-tight mb-1">
-          {pt ? 'Agendar Limpeza' : 'Schedule Cleaning'}
+        <h2 className="text-lg font-black text-foreground tracking-tight mb-0.5">
+          {pt ? 'Com que frequência?' : 'How Often?'}
         </h2>
-        <p className="text-sm text-muted-foreground mb-3 flex items-center gap-1.5">
-          <Repeat className="h-3.5 w-3.5" />
-          {pt ? 'Economize com planos recorrentes' : 'Save with recurring plans'}
+        <p className="text-sm text-muted-foreground mb-4">
+          {pt ? 'Economize com limpezas recorrentes' : 'Save with recurring cleanings'}
         </p>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           {FREQUENCY_OPTIONS.map((opt) => {
             const active = frequency === opt.key;
             const disc = DISCOUNT_MAP[opt.key];
+            const Icon = opt.icon;
+            const discountColor = disc >= 10
+              ? 'hsl(160 84% 39%)' // emerald for best deal
+              : disc >= 5
+                ? 'hsl(160 84% 39%)'
+                : disc > 0
+                  ? 'hsl(160 84% 39%)'
+                  : undefined;
+
             return (
               <button
                 key={opt.key}
                 onClick={() => onChangeFrequency(opt.key)}
                 className={cn(
-                  'relative flex flex-col items-start rounded-2xl border-2 p-3.5 text-left transition-all active:scale-[0.97]',
+                  'relative flex flex-col items-start rounded-2xl border-2 p-4 pb-5 text-left transition-all active:scale-[0.97] min-h-[130px]',
                   active
-                    ? 'border-primary bg-primary/5 shadow-sm'
-                    : 'border-transparent bg-card'
+                    ? 'bg-foreground border-foreground'
+                    : 'bg-card border-border'
                 )}
+                style={disc > 0 && !active ? { borderColor: discountColor } : undefined}
               >
-                {disc > 0 && (
-                  <span className="absolute -top-2 right-2 flex items-center gap-0.5 rounded-full bg-accent-foreground px-2 py-0.5 text-[10px] font-bold text-accent">
-                    <Tag className="h-2.5 w-2.5" />
-                    -{disc}%
+                {/* Icon */}
+                <div className={cn(
+                  'flex h-10 w-10 items-center justify-center rounded-xl mb-auto',
+                  active ? 'bg-muted/20' : 'bg-muted/60'
+                )}>
+                  <Icon className={cn('h-5 w-5', active ? 'text-background' : 'text-foreground')} />
+                </div>
+
+                {/* Checkmark for selected */}
+                {active && (
+                  <div className="absolute top-3.5 right-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-primary">
+                    <Check className="h-4 w-4 text-primary-foreground" strokeWidth={3} />
+                  </div>
+                )}
+
+                {/* Discount badge */}
+                {disc > 0 && !active && (
+                  <span
+                    className="absolute top-3.5 right-3.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                    style={{ backgroundColor: `${discountColor}18`, color: discountColor, border: `1.5px solid ${discountColor}40` }}
+                  >
+                    {disc}% off
                   </span>
                 )}
-                <span className={cn('text-sm font-bold', active ? 'text-primary' : 'text-foreground')}>
+                {disc > 0 && active && (
+                  <span className="absolute top-3.5 right-12 rounded-full bg-primary/20 px-2.5 py-0.5 text-[11px] font-bold text-primary-foreground">
+                    {disc}% off
+                  </span>
+                )}
+
+                {/* Labels */}
+                <span className={cn('text-[15px] font-black mt-3', active ? 'text-background' : 'text-foreground')}>
                   {pt ? opt.label_pt : opt.label_en}
                 </span>
-                <span className="text-xs text-muted-foreground mt-0.5">
+                <span className={cn('text-[12px] mt-0.5 leading-tight', active ? 'text-background/60' : 'text-muted-foreground')}>
                   {pt ? opt.desc_pt : opt.desc_en}
                 </span>
               </button>
@@ -137,7 +171,7 @@ const BookingStepSchedule = ({
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
-            className="mt-2 flex items-center gap-2 rounded-xl bg-accent px-3 py-2"
+            className="mt-3 flex items-center gap-2 rounded-xl bg-accent px-3 py-2.5"
           >
             <Zap className="h-4 w-4 text-accent-foreground" />
             <span className="text-xs font-semibold text-accent-foreground">
