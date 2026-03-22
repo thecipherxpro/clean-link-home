@@ -54,6 +54,7 @@ const CustomerBook = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const { data: addresses = [], isLoading: addressesLoading } = useAddresses(user?.id);
   const { data: pkgData, isLoading: pkgLoading } = useActivePackagesAndExtras();

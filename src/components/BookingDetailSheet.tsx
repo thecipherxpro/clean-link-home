@@ -556,7 +556,14 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                               {p ? `${p.first_name} ${p.last_name}` : 'Provider'}
                             </p>
                             <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                              {p?.years_experience != null && <span>{p.years_experience}+ {language === 'pt' ? 'anos' : 'yrs'}</span>}
+                              {app.rating && app.rating.count > 0 ? (
+                                <div className="flex items-center gap-1">
+                                  <StarRating rating={app.rating.avg} size="sm" variant="provider" />
+                                  <span className="text-[10px] text-muted-foreground">({app.rating.count})</span>
+                                </div>
+                              ) : p?.years_experience != null ? (
+                                <span>{p.years_experience}+ {language === 'pt' ? 'anos' : 'yrs'}</span>
+                              ) : null}
                               {p?.transport && <span>· {p.transport}</span>}
                               {p?.ok_with_pets && <span>· 🐾</span>}
                             </div>
