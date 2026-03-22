@@ -88,11 +88,14 @@ const BookingDetail = () => {
   const navigate = useNavigate();
   const { language } = useLanguage();
   const { user, role } = useAuth();
+  const { toast } = useToast();
   const [booking, setBooking] = useState<BookingFull | null>(null);
   const [otherPerson, setOtherPerson] = useState<PersonProfile | null>(null);
   const [schedule, setSchedule] = useState<RecurringScheduleData | null>(null);
   const [loading, setLoading] = useState(true);
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   useEffect(() => {
     if (!bookingId || !user) return;
 
