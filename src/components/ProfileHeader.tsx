@@ -5,7 +5,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import StarRating from '@/components/StarRating';
 import ProfileBadge from '@/components/ProfileBadge';
-import { Camera, Loader2 } from 'lucide-react';
+import { Camera, Loader2, type LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import type { ProfileBadgeDef } from '@/lib/profile-badges';
 
 interface ProfileStat {
