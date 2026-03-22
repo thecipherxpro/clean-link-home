@@ -25,13 +25,14 @@ interface FrequencyOption {
   label_pt: string;
   desc_en: string;
   desc_pt: string;
+  icon: typeof Sparkles;
 }
 
 const FREQUENCY_OPTIONS: FrequencyOption[] = [
-  { key: 'once', label_en: 'One-time', label_pt: 'Única vez', desc_en: 'Single booking', desc_pt: 'Reserva única' },
-  { key: 'weekly', label_en: 'Weekly', label_pt: 'Semanal', desc_en: 'Every week', desc_pt: 'Toda semana' },
-  { key: 'biweekly', label_en: 'Bi-weekly', label_pt: 'Quinzenal', desc_en: 'Every 2 weeks', desc_pt: 'A cada 2 semanas' },
-  { key: 'monthly', label_en: 'Monthly', label_pt: 'Mensal', desc_en: 'Once a month', desc_pt: 'Uma vez por mês' },
+  { key: 'once', label_en: 'One-time', label_pt: 'Única vez', desc_en: 'Single cleaning session', desc_pt: 'Sessão única de limpeza', icon: Sparkles },
+  { key: 'weekly', label_en: 'Weekly', label_pt: 'Semanal', desc_en: 'Every week, best value', desc_pt: 'Toda semana, melhor valor', icon: CalendarDays },
+  { key: 'biweekly', label_en: 'Bi-weekly', label_pt: 'Quinzenal', desc_en: 'Every two weeks', desc_pt: 'A cada duas semanas', icon: CalendarRange },
+  { key: 'monthly', label_en: 'Monthly', label_pt: 'Mensal', desc_en: 'Once a month', desc_pt: 'Uma vez por mês', icon: CalendarClock },
 ];
 
 /** Generate all cleaning dates between start and end based on frequency */
