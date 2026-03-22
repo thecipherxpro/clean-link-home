@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import StickyTabBar from '@/components/StickyTabBar';
+import SwipeableTabContent from '@/components/SwipeableTabContent';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {

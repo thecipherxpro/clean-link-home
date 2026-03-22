@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import PortalHeader from '@/components/PortalHeader';
 import JobStatusStepper from '@/components/JobStatusStepper';
 import StickyTabBar from '@/components/StickyTabBar';
+import SwipeableTabContent from '@/components/SwipeableTabContent';
 import ExtraTimeApprovalSheet from '@/components/ExtraTimeApprovalSheet';
 import ReceiptSheet from '@/components/ReceiptSheet';
 import UserAvatar from '@/components/UserAvatar';
