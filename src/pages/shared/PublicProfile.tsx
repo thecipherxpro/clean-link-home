@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
-import UserAvatar from '@/components/UserAvatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import StarRating from '@/components/StarRating';
 import ReviewList from '@/components/ReviewList';
 import CustomerReviewList from '@/components/CustomerReviewList';
@@ -13,16 +13,16 @@ import { useCustomerRating } from '@/hooks/use-customer-rating';
 import { useProfileStats } from '@/hooks/use-profile-stats';
 import { getProfileBadges } from '@/lib/profile-badges';
 import {
-  ArrowLeft, Share2, Star, Car, Bus, Bike, Footprints,
-  PawPrint, Briefcase, FileText, User, Globe, CalendarDays,
-  XCircle, CheckCircle2, ClipboardList,
+  ArrowLeft, Share2, User, Globe, Heart,
+  Briefcase, CalendarDays, XCircle, CheckCircle2, ClipboardList,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
 
 interface ProfileData {
   first_name: string;
@@ -37,10 +37,30 @@ interface ProfileData {
   gender: string | null;
   language: string | null;
   created_at: string;
+  cleaning_types: string[] | null;
+  languages_spoken: string[] | null;
 }
 
-const transportIcons: Record<string, React.ElementType> = {
-  car: Car, bus: Bus, bicycle: Bike, walk: Footprints,
+const languageLabelMap: Record<string, { en: string; pt: string }> = {
+  english: { en: 'English', pt: 'Inglês' },
+  portuguese: { en: 'Portuguese', pt: 'Português' },
+  french: { en: 'French', pt: 'Francês' },
+  spanish: { en: 'Spanish', pt: 'Espanhol' },
+};
+
+const cleaningTypeLabelMap: Record<string, { en: string; pt: string }> = {
+  residential: { en: 'Residential', pt: 'Residencial' },
+  commercial: { en: 'Commercial', pt: 'Comercial' },
+  deep_clean: { en: 'Deep Clean', pt: 'Limpeza Profunda' },
+  move_out: { en: 'Move-out / Move-in', pt: 'Mudança' },
+  post_construction: { en: 'Post-construction', pt: 'Pós-obra' },
+};
+
+const commuteLabelMap: Record<string, { en: string; pt: string }> = {
+  car: { en: 'Car', pt: 'Carro' },
+  bus: { en: 'Bus', pt: 'Autocarro' },
+  bicycle: { en: 'Bicycle', pt: 'Bicicleta' },
+  walk: { en: 'Walk', pt: 'A pé' },
 };
 
 const PublicProfile = () => {
@@ -54,7 +74,7 @@ const PublicProfile = () => {
   const [role, setRole] = useState<'customer' | 'provider' | null>(null);
   const [isVerified, setIsVerified] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('reviews');
+  const [activeTab, setActiveTab] = useState('about');
 
   const handleBack = () => {
     if (location.key !== 'default') navigate(-1);
@@ -75,15 +95,13 @@ const PublicProfile = () => {
   useEffect(() => {
     if (!userId) return;
     const load = async () => {
-      // Profile
       const { data: profileData } = await supabase
         .from('profiles')
-        .select('first_name, last_name, bio, avatar_url, country, phone, transport, ok_with_pets, years_experience, gender, language, created_at')
+        .select('first_name, last_name, bio, avatar_url, country, phone, transport, ok_with_pets, years_experience, gender, language, created_at, cleaning_types, languages_spoken')
         .eq('user_id', userId)
         .single();
       setProfile(profileData as ProfileData | null);
 
-      // Role
       const { data: roleData } = await supabase
         .from('user_roles')
         .select('role')
@@ -92,7 +110,6 @@ const PublicProfile = () => {
         .single();
       if (roleData) setRole(roleData.role as 'customer' | 'provider');
 
-      // Verified (has payout info = verified provider)
       if (roleData?.role === 'provider') {
         const { count } = await supabase
           .from('provider_payout_info')
@@ -125,11 +142,14 @@ const PublicProfile = () => {
     });
   }, [profile, role, stats.totalBookings, avgRating, reviewCount, isVerified]);
 
+  const topBadge = badges.length > 0 ? badges[0] : null;
+
   const tabs = useMemo(() => {
     if (role === 'provider') {
       return [
+        { key: 'about', label: pt ? 'Sobre' : 'About' },
+        { key: 'stats', label: pt ? 'Estatísticas' : 'Stats' },
         { key: 'reviews', label: pt ? 'Avaliações' : 'Reviews' },
-        { key: 'info', label: pt ? 'Informações' : 'Info' },
       ];
     }
     return [
@@ -138,13 +158,9 @@ const PublicProfile = () => {
     ];
   }, [role, pt]);
 
-  // Transport
-  const TransportIcon = profile?.transport ? transportIcons[profile.transport] || Car : null;
-  const transportLabel = profile?.transport
-    ? pt
-      ? ({ car: 'Carro', bus: 'Autocarro', bicycle: 'Bicicleta', walk: 'A pé' }[profile.transport] || profile.transport)
-      : ({ car: 'Car', bus: 'Bus', bicycle: 'Bicycle', walk: 'Walk' }[profile.transport] || profile.transport)
-    : null;
+  const initials = profile
+    ? `${(profile.first_name[0] || '').toUpperCase()}${(profile.last_name[0] || '').toUpperCase()}` || '?'
+    : '?';
 
   const genderLabel = profile?.gender
     ? pt
@@ -152,29 +168,25 @@ const PublicProfile = () => {
       : ({ male: 'Male', female: 'Female', other: 'Other' }[profile.gender] || profile.gender)
     : null;
 
-  const langLabel = profile?.language
-    ? profile.language === 'pt' ? 'Português' : 'English'
+  const spokenLanguages = (profile?.languages_spoken || [])
+    .map(l => pt ? (languageLabelMap[l]?.pt || l) : (languageLabelMap[l]?.en || l))
+    .join(', ');
+
+  const commuteLabels = profile?.transport
+    ? profile.transport.split(',').map(t => pt ? (commuteLabelMap[t.trim()]?.pt || t) : (commuteLabelMap[t.trim()]?.en || t)).join(', ')
     : null;
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
-          <div className="flex items-center justify-between px-5 py-3">
-            <button onClick={handleBack} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
-              <ArrowLeft className="h-4 w-4 text-foreground" />
-            </button>
-            <Skeleton className="h-5 w-32" />
-            <div className="w-9" />
-          </div>
+      <div className="min-h-[100dvh] bg-background">
+        <header className="flex items-center justify-between px-5 py-3">
+          <button onClick={handleBack} className="p-2"><ArrowLeft className="h-5 w-5" /></button>
+          <div className="w-9" />
         </header>
-        <div className="relative">
-          <div className="h-28 bg-gradient-to-b from-primary/15 to-background" />
-          <div className="px-5 -mt-12 flex flex-col items-center gap-3">
-            <Skeleton className="h-24 w-24 rounded-full border-4 border-background" />
-            <Skeleton className="h-6 w-40" />
-            <Skeleton className="h-4 w-24" />
-          </div>
+        <div className="flex flex-col items-center gap-3 pt-4">
+          <Skeleton className="h-24 w-24 rounded-full" />
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-4 w-24" />
         </div>
       </div>
     );
@@ -182,14 +194,10 @@ const PublicProfile = () => {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-background">
-        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
-          <div className="flex items-center gap-3 px-5 py-3">
-            <button onClick={handleBack} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
-              <ArrowLeft className="h-4 w-4 text-foreground" />
-            </button>
-            <h1 className="text-lg font-bold text-foreground">{pt ? 'Perfil' : 'Profile'}</h1>
-          </div>
+      <div className="min-h-[100dvh] bg-background">
+        <header className="flex items-center gap-3 px-5 py-3">
+          <button onClick={handleBack} className="p-2"><ArrowLeft className="h-5 w-5 text-foreground" /></button>
+          <h1 className="text-lg font-bold text-foreground">{pt ? 'Perfil' : 'Profile'}</h1>
         </header>
         <div className="px-5 pt-8 text-center">
           <p className="text-muted-foreground">{pt ? 'Perfil não encontrado' : 'Profile not found'}</p>
@@ -199,71 +207,137 @@ const PublicProfile = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
-        <div className="flex items-center justify-between px-5 py-3">
-          <button onClick={handleBack} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card active:scale-95 transition-transform">
-            <ArrowLeft className="h-4 w-4 text-foreground" />
-          </button>
-          <h1 className="text-lg font-bold text-foreground">
-            {role === 'provider' ? (pt ? 'Perfil do Prestador' : 'Provider Profile') : (pt ? 'Perfil do Cliente' : 'Customer Profile')}
-          </h1>
-          <button onClick={handleShare} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card active:scale-95 transition-transform">
-            <Share2 className="h-4 w-4 text-foreground" />
-          </button>
-        </div>
+    <div className="min-h-[100dvh] bg-background pb-20">
+      {/* Top bar – minimal, just back + share */}
+      <header className="flex items-center justify-between px-5 py-3">
+        <button onClick={handleBack} className="p-1 active:scale-95 transition-transform">
+          <ArrowLeft className="h-5 w-5 text-foreground" />
+        </button>
+        <button onClick={handleShare} className="p-1 active:scale-95 transition-transform">
+          <Share2 className="h-5 w-5 text-foreground" />
+        </button>
       </header>
 
-      {/* Hero */}
-      <div className="relative">
-        <div className="h-28 bg-gradient-to-b from-primary/15 to-background" />
-        <div className="px-5 -mt-12 flex flex-col items-center">
-          <div className="rounded-full border-4 border-background">
-            <UserAvatar
-              firstName={profile.first_name}
-              lastName={profile.last_name}
-              avatarUrl={profile.avatar_url}
-              size="lg"
-            />
-          </div>
-          <h2 className="mt-3 text-xl font-bold text-foreground">{profile.first_name} {profile.last_name}</h2>
-
-          {/* Badges */}
-          {badges.length > 0 && (
-            <div className="flex flex-wrap justify-center gap-1.5 mt-2">
-              {badges.map((b, i) => (
-                <ProfileBadge key={i} icon={b.icon} label={pt ? b.labelPt : b.label} colorClass={b.colorClass} />
-              ))}
-            </div>
-          )}
-
-          {/* Rating */}
-          <div className="flex items-center gap-1.5 mt-2">
-            {reviewCount > 0 ? (
-              <>
-                <StarRating rating={avgRating} size="sm" variant={role === 'provider' ? 'provider' : 'customer'} />
-                <span className="text-sm font-medium text-foreground">{avgRating}</span>
-                <span className="text-xs text-muted-foreground">({reviewCount} {pt ? 'avaliações' : 'reviews'})</span>
-              </>
-            ) : (
-              <span className="text-xs text-muted-foreground italic">
-                {role === 'provider' ? (pt ? 'Novo prestador' : 'New provider') : (pt ? 'Novo cliente' : 'New customer')}
-              </span>
-            )}
-          </div>
-
-          <Badge variant="secondary" className="mt-2 text-[10px] uppercase tracking-wider">
-            {role === 'provider' ? (pt ? 'Prestador' : 'Provider') : (pt ? 'Cliente' : 'Customer')}
-          </Badge>
+      {/* Avatar + Name + Badge */}
+      <div className="flex flex-col items-center px-5 pb-2">
+        {/* Avatar with badge overlay */}
+        <div className="relative">
+          <Avatar className="h-[96px] w-[96px] border-[3px] border-white">
+            <AvatarImage src={profile.avatar_url || ''} />
+            <AvatarFallback className="bg-foreground text-background font-bold text-3xl">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          {topBadge && (() => {
+            const BadgeIcon: LucideIcon = topBadge.icon;
+            return (
+              <div className={cn(
+                'absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full border-2 border-background flex items-center justify-center shadow-md',
+                topBadge.overlayColor
+              )}>
+                <BadgeIcon className="h-3 w-3 text-white" />
+              </div>
+            );
+          })()}
         </div>
+
+        {/* Badge pill */}
+        {topBadge && (
+          <div className={cn(
+            'flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold mt-2',
+            topBadge.colorClass
+          )}>
+            <topBadge.icon className="h-3 w-3" />
+            {pt ? topBadge.labelPt : topBadge.label}
+          </div>
+        )}
       </div>
 
-      {/* Tabs */}
-      <StickyTabBar tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} className="mt-4" />
+      {/* Tabs + Name overlay */}
+      <StickyTabBar tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} className="mt-1" />
 
-      <div className="px-5 pt-4 space-y-4">
-        {/* Reviews Tab */}
+      {/* Name positioned between avatar and tabs */}
+      <div className="flex items-center justify-center gap-2 -mt-0.5 mb-0 px-5">
+        {/* We place the name inside the tab area for visual alignment */}
+      </div>
+
+      {/* Name below tabs visible area */}
+      <div className="px-5 pt-3 pb-1">
+        <h2 className="text-xl font-bold text-foreground text-center">{profile.first_name} {profile.last_name}</h2>
+      </div>
+
+      <div className="px-5 pt-2 space-y-5">
+        {/* ABOUT TAB */}
+        {activeTab === 'about' && role === 'provider' && (
+          <>
+            {/* Bio */}
+            {profile.bio && (
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-1">Bio</p>
+                <p className="text-sm text-foreground leading-relaxed">{profile.bio}</p>
+              </div>
+            )}
+
+            <Separator />
+
+            {/* Info rows */}
+            <div className="space-y-0">
+              {genderLabel && (
+                <InfoRow icon={User} label={pt ? 'Género' : 'Gender'} value={genderLabel} />
+              )}
+              {spokenLanguages && (
+                <InfoRow icon={Globe} label={pt ? 'Idiomas' : 'Languages'} value={spokenLanguages} />
+              )}
+              <InfoRow
+                icon={Briefcase}
+                label={pt ? 'Experiência' : 'Experience'}
+                value={`${profile.years_experience ?? 0} ${pt ? 'anos' : 'years'}`}
+              />
+              <InfoRow
+                icon={Heart}
+                label="Pet Friendly"
+                value={profile.ok_with_pets ? (pt ? 'Sim' : 'Yes') : (pt ? 'Não' : 'No')}
+                valueColor={profile.ok_with_pets ? 'text-emerald-500' : 'text-destructive'}
+              />
+            </div>
+
+            <Separator />
+
+            {/* Cleaning Types */}
+            {(profile.cleaning_types || []).length > 0 && (
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">
+                  {pt ? 'Tipos de Limpeza' : 'Cleaning Types'}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {(profile.cleaning_types || []).map(ct => (
+                    <span key={ct} className="rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground">
+                      {pt ? (cleaningTypeLabelMap[ct]?.pt || ct) : (cleaningTypeLabelMap[ct]?.en || ct)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Commute */}
+            {commuteLabels && (
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">
+                  {pt ? 'Transporte' : 'Commute'}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {profile.transport!.split(',').map(t => (
+                    <span key={t} className="rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground">
+                      {pt ? (commuteLabelMap[t.trim()]?.pt || t) : (commuteLabelMap[t.trim()]?.en || t)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* REVIEWS TAB */}
         {activeTab === 'reviews' && userId && (
           role === 'provider' ? (
             <ReviewList providerId={userId} />
@@ -272,70 +346,15 @@ const PublicProfile = () => {
           )
         )}
 
-        {/* Info Tab (Provider) */}
-        {activeTab === 'info' && role === 'provider' && (
-          <>
-            {/* Bio */}
-            {profile.bio && (
-              <div className="rounded-2xl border border-border bg-card p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <FileText className="h-4 w-4 text-muted-foreground" />
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-                    {pt ? 'Sobre' : 'About'}
-                  </h3>
-                </div>
-                <p className="text-sm text-foreground leading-relaxed">{profile.bio}</p>
-              </div>
+        {/* STATS TAB */}
+        {activeTab === 'stats' && (
+          <div className="grid grid-cols-2 gap-3">
+            <StatItem icon={ClipboardList} label={pt ? 'Reservas' : 'Bookings'} value={stats.totalBookings} />
+            <StatItem icon={XCircle} label={pt ? 'Cancelamentos' : 'Cancellations'} value={stats.cancellations} />
+            {role === 'provider' && stats.acceptanceRate !== null && (
+              <StatItem icon={CheckCircle2} label={pt ? 'Taxa de aceite' : 'Accept Rate'} value={`${stats.acceptanceRate}%`} />
             )}
-
-            {/* Detail rows */}
-            <div className="rounded-2xl border border-border bg-card overflow-hidden">
-              {[
-                genderLabel ? { icon: User, label: pt ? 'Género' : 'Gender', value: genderLabel } : null,
-                langLabel ? { icon: Globe, label: pt ? 'Idioma' : 'Language', value: langLabel } : null,
-                profile.years_experience != null ? { icon: Briefcase, label: pt ? 'Experiência' : 'Experience', value: `${profile.years_experience}+ ${pt ? 'anos' : 'years'}` } : null,
-                { icon: PawPrint, label: pt ? 'Animais' : 'Pet Friendly', value: profile.ok_with_pets ? (pt ? 'Sim' : 'Yes') : (pt ? 'Não' : 'No') },
-                TransportIcon && transportLabel ? { icon: TransportIcon, label: pt ? 'Transporte' : 'Commute', value: transportLabel } : null,
-              ].filter(Boolean).map((row: any, i: number) => (
-                <div key={row.label}>
-                  {i > 0 && <Separator className="mx-4" />}
-                  <div className="flex items-center gap-3 px-4 py-3">
-                    <row.icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground">{row.label}</span>
-                    <span className="ml-auto text-sm font-medium text-foreground">{row.value}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Stats card */}
-            <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-                {pt ? 'Estatísticas' : 'Statistics'}
-              </h3>
-              <div className="grid grid-cols-2 gap-3">
-                <StatItem icon={ClipboardList} label={pt ? 'Reservas' : 'Bookings'} value={stats.totalBookings} />
-                <StatItem icon={XCircle} label={pt ? 'Cancelamentos' : 'Cancellations'} value={stats.cancellations} />
-                {stats.acceptanceRate !== null && (
-                  <StatItem icon={CheckCircle2} label={pt ? 'Taxa de aceite' : 'Accept Rate'} value={`${stats.acceptanceRate}%`} />
-                )}
-                <StatItem icon={CalendarDays} label={pt ? 'Membro desde' : 'Member since'} value={format(parseISO(profile.created_at), 'MMM yyyy', { locale: pt ? ptLocale : undefined })} />
-              </div>
-            </div>
-          </>
-        )}
-
-        {/* Stats Tab (Customer) */}
-        {activeTab === 'stats' && role === 'customer' && (
-          <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-              {pt ? 'Estatísticas' : 'Statistics'}
-            </h3>
-            <div className="grid grid-cols-2 gap-3">
-              <StatItem icon={ClipboardList} label={pt ? 'Reservas' : 'Bookings'} value={stats.totalBookings} />
-              <StatItem icon={XCircle} label={pt ? 'Cancelamentos' : 'Cancellations'} value={stats.cancellations} />
-              <StatItem icon={CalendarDays} label={pt ? 'Membro desde' : 'Member since'} value={format(parseISO(profile.created_at), 'MMM yyyy', { locale: pt ? ptLocale : undefined })} />
-            </div>
+            <StatItem icon={CalendarDays} label={pt ? 'Membro desde' : 'Member since'} value={format(parseISO(profile.created_at), 'MMM yyyy', { locale: pt ? ptLocale : undefined })} />
           </div>
         )}
       </div>
@@ -343,7 +362,25 @@ const PublicProfile = () => {
   );
 };
 
-const StatItem = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: string | number }) => (
+const InfoRow = ({
+  icon: Icon,
+  label,
+  value,
+  valueColor,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  valueColor?: string;
+}) => (
+  <div className="flex items-center gap-3 py-3.5">
+    <Icon className="h-5 w-5 shrink-0 text-muted-foreground" />
+    <span className="text-sm text-muted-foreground">{label}</span>
+    <span className={cn('ml-auto text-sm font-medium', valueColor || 'text-foreground')}>{value}</span>
+  </div>
+);
+
+const StatItem = ({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string | number }) => (
   <div className="rounded-xl bg-muted/50 p-3 text-center">
     <Icon className="h-5 w-5 mx-auto mb-1 text-primary" />
     <p className="text-lg font-bold text-foreground">{value}</p>
