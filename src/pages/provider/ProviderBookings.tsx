@@ -15,7 +15,7 @@ import {
 import { format, parseISO, isToday } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
-import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
+import SwipeableTabContent from '@/components/SwipeableTabContent';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 import { calcProviderEarnings } from '@/lib/earnings';
 
