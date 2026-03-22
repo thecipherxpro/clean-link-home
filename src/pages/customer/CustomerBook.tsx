@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -20,6 +20,7 @@ import BookingStepExtras from '@/components/booking/BookingStepExtras';
 import BookingStepSchedule, { DISCOUNT_MAP, generateCleaningDates, type Frequency } from '@/components/booking/BookingStepSchedule';
 import BookingStepReview from '@/components/booking/BookingStepReview';
 import BookingPriceBar from '@/components/booking/BookingPriceBar';
+import BookingIntroScreen from '@/components/booking/BookingIntroScreen';
 
 import { useAddresses } from '@/hooks/use-addresses';
 import { useActivePackagesAndExtras } from '@/hooks/use-packages';
@@ -60,7 +61,24 @@ const CustomerBook = () => {
   const extras = pkgData?.extras || [];
   const loading = addressesLoading || pkgLoading;
 
+  const [showIntro, setShowIntro] = useState(false);
+  const [introChecked, setIntroChecked] = useState(false);
   const [step, setStep] = useState(0);
+
+  // Show intro screen on first booking
+  useEffect(() => {
+    if (!user) return;
+    const key = `clinlix_booking_intro_${user.id}`;
+    if (!localStorage.getItem(key)) {
+      setShowIntro(true);
+    }
+    setIntroChecked(true);
+  }, [user]);
+
+  const dismissIntro = useCallback(() => {
+    if (user) localStorage.setItem(`clinlix_booking_intro_${user.id}`, '1');
+    setShowIntro(false);
+  }, [user]);
 
   // Selections
   const [selectedAddressId, setSelectedAddressId] = useState('');
@@ -201,6 +219,10 @@ const CustomerBook = () => {
       navigate('/customer/bookings');
     }
   };
+
+  if (showIntro && introChecked) {
+    return <BookingIntroScreen onStart={dismissIntro} />;
+  }
 
   return (
     <div className="min-h-screen bg-background pb-52">
