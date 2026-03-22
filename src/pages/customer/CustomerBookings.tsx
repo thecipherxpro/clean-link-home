@@ -25,7 +25,7 @@ import {
 import { format, parseISO, isAfter, isBefore, isToday } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
-import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
+import SwipeableTabContent from '@/components/SwipeableTabContent';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 import { toast } from 'sonner';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
