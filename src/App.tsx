@@ -34,6 +34,7 @@ import CustomerAddresses from "./pages/customer/CustomerAddresses";
 import CustomerSettings from "./pages/customer/CustomerSettings";
 import CustomerPayments from "./pages/customer/CustomerPayments";
 import CustomerActiveJob from "./pages/customer/CustomerActiveJob";
+import CustomerScheduleDetail from "./pages/customer/CustomerScheduleDetail";
 
 // Provider
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
