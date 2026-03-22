@@ -92,7 +92,8 @@ const App = () => (
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/install" element={<InstallPage />} />
 
-              <Route path="/provider-profile/:userId" element={<ProviderPublicProfile />} />
+              <Route path="/profile/:userId" element={<PublicProfile />} />
+              <Route path="/provider-profile/:userId" element={<PublicProfile />} />
 
               {/* Customer routes */}
               <Route path="/customer" element={<ProtectedRoute allowedRoles={['customer']}><CustomerHome /></ProtectedRoute>} />
