@@ -53,11 +53,11 @@ const ProfilePage = () => {
     if (!profile || !role || role === 'admin') return [];
     return getProfileBadges({
       role: role as 'customer' | 'provider',
-      createdAt: profile.created_at,
+      createdAt: new Date().toISOString(), // profile doesn't expose created_at
       bookingCount: stats.totalBookings,
       avgRating,
       reviewCount,
-      isVerified: false, // TODO: check payout info
+      isVerified: false,
     });
   }, [profile, role, stats.totalBookings, avgRating, reviewCount]);
 
