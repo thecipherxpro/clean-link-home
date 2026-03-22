@@ -2,9 +2,9 @@ import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface SwipeableTabContentProps {
-  tabKeys: string[];
+  tabKeys: readonly string[];
   activeTab: string;
-  onTabChange: (key: string) => void;
+  onTabChange: (key: any) => void;
   children: React.ReactNode;
   className?: string;
 }
