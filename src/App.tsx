@@ -35,6 +35,7 @@ import CustomerSettings from "./pages/customer/CustomerSettings";
 import CustomerPayments from "./pages/customer/CustomerPayments";
 import CustomerActiveJob from "./pages/customer/CustomerActiveJob";
 import CustomerScheduleDetail from "./pages/customer/CustomerScheduleDetail";
+import CustomerApplicants from "./pages/customer/CustomerApplicants";
 
 // Provider
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
@@ -106,6 +107,7 @@ const App = () => (
               <Route path="/customer/settings" element={<ProtectedRoute allowedRoles={['customer']}><CustomerSettings /></ProtectedRoute>} />
               <Route path="/customer/payments" element={<ProtectedRoute allowedRoles={['customer']}><CustomerPayments /></ProtectedRoute>} />
               <Route path="/customer/booking/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><BookingDetail /></ProtectedRoute>} />
+              <Route path="/customer/booking/:bookingId/applicants" element={<ProtectedRoute allowedRoles={['customer']}><CustomerApplicants /></ProtectedRoute>} />
               <Route path="/customer/active-job/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><CustomerActiveJob /></ProtectedRoute>} />
               <Route path="/customer/schedule/:scheduleId" element={<ProtectedRoute allowedRoles={['customer']}><CustomerScheduleDetail /></ProtectedRoute>} />
               <Route path="/customer/help" element={<ProtectedRoute allowedRoles={['customer']}><HelpPage /></ProtectedRoute>} />
