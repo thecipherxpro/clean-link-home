@@ -81,7 +81,6 @@ const CustomerBookings = () => {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<TabKey>('active');
 
-  const [selectedSchedule, setSelectedSchedule] = useState<ScheduleWithRelations | null>(null);
   const [cancelSheet, setCancelSheet] = useState<{ open: boolean; id: string }>({ open: false, id: '' });
 
   // Posted jobs state
