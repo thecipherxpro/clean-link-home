@@ -207,9 +207,7 @@ const BookingDetail = () => {
           <div className="mt-3 mb-5">
             <Badge variant="secondary" className={cn('rounded-full text-xs font-semibold px-3 py-1 border-0', cfg.color)}>
               <span className={cn('h-1.5 w-1.5 rounded-full mr-1.5', cfg.dot)} />
-              {language === 'pt'
-                ? (statusConfig as any)[booking.status]?.label_pt || booking.status
-                : booking.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+              {language === 'pt' ? cfg.label_pt : cfg.label_en}
             </Badge>
           </div>
 
