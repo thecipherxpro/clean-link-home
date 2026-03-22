@@ -46,7 +46,7 @@ const ProfilePage = () => {
   const reviewCount = isProvider ? providerRating.reviewCount : customerRating.reviewCount;
 
   // Stats
-  const stats = useProfileStats(user?.id, role || 'customer');
+  const stats = useProfileStats(user?.id, (role === 'provider' ? 'provider' : 'customer'));
 
   // Badges
   const badges = useMemo(() => {
