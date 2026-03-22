@@ -839,7 +839,7 @@ const CustomerBookings = () => {
           </div>
         )}
 
-      {/* Schedule Detail Bottom Sheet */}
+      </SwipeableTabContent>
       <MobileSheet open={!!selectedSchedule} onOpenChange={(open) => { if (!open) setSelectedSchedule(null); }}>
         <MobileSheetContent>
           <MobileSheetHeader>
