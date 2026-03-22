@@ -20,6 +20,7 @@ import BookingStepExtras from '@/components/booking/BookingStepExtras';
 import BookingStepSchedule, { DISCOUNT_MAP, generateCleaningDates, type Frequency } from '@/components/booking/BookingStepSchedule';
 import BookingStepReview from '@/components/booking/BookingStepReview';
 import BookingPriceBar from '@/components/booking/BookingPriceBar';
+import BookingIntroScreen from '@/components/booking/BookingIntroScreen';
 
 import { useAddresses } from '@/hooks/use-addresses';
 import { useActivePackagesAndExtras } from '@/hooks/use-packages';
