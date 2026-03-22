@@ -101,16 +101,6 @@ const CustomerBookings = () => {
     setExpandedId(null);
   });
 
-  const swipeHandlers = useSwipeNavigation({
-    onSwipeLeft: () => {
-      const idx = tabOrder.indexOf(tab);
-      if (idx < tabOrder.length - 1) setTab(tabOrder[idx + 1]);
-    },
-    onSwipeRight: () => {
-      const idx = tabOrder.indexOf(tab);
-      if (idx > 0) setTab(tabOrder[idx - 1]);
-    },
-  });
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
