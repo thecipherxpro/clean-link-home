@@ -438,6 +438,65 @@ const BookingDetail = () => {
               value={format(parseISO(booking.created_at), "MMM d, yyyy 'at' h:mm a", { locale: language === 'pt' ? ptLocale : undefined })}
             />
           </div>
+          {/* Cancel button for posted/applied */}
+          {isCustomer && ['posted', 'applied'].includes(booking.status) && (
+            <>
+              <Separator className="mb-6" />
+              <Button
+                variant="outline"
+                className="w-full rounded-xl gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 h-12 mb-4"
+                disabled={cancelling}
+                onClick={async () => {
+                  setCancelling(true);
+                  const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', booking.id);
+                  setCancelling(false);
+                  if (error) {
+                    toast({ title: language === 'pt' ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
+                  } else {
+                    toast({ title: language === 'pt' ? 'Reserva cancelada' : 'Booking cancelled' });
+                    navigate(-1);
+                  }
+                }}
+              >
+                <XCircle className="h-4 w-4" />
+                {language === 'pt' ? 'Cancelar Reserva' : 'Cancel Booking'}
+              </Button>
+            </>
+          )}
+
+          {/* Cancel + Refund for accepted */}
+          {isCustomer && booking.status === 'accepted' && (
+            <>
+              <Separator className="mb-6" />
+              <Button
+                variant="outline"
+                className="w-full rounded-xl gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 h-12 mb-4"
+                onClick={() => setRefundOpen(true)}
+              >
+                <XCircle className="h-4 w-4" />
+                {language === 'pt' ? 'Cancelar e Reembolsar' : 'Cancel & Refund'}
+              </Button>
+            </>
+          )}
+
+          {/* Book Again for completed */}
+          {isCustomer && booking.status === 'completed' && (
+            <>
+              <Separator className="mb-6" />
+              <Button
+                className="w-full rounded-xl gap-2 h-12 mb-4"
+                onClick={() => {
+                  const params = new URLSearchParams();
+                  params.set('addressId', booking.address_id || '');
+                  params.set('packageId', booking.package_id || '');
+                  navigate(`/customer/book?${params.toString()}`);
+                }}
+              >
+                <RotateCcw className="h-4 w-4" />
+                {language === 'pt' ? 'Reservar novamente' : 'Book Again'}
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -449,6 +508,20 @@ const BookingDetail = () => {
         personName={personName}
         isProvider={role === 'provider'}
       />
+
+      {/* Refund Sheet */}
+      {isCustomer && booking.status === 'accepted' && (
+        <RefundSheet
+          open={refundOpen}
+          onOpenChange={setRefundOpen}
+          bookingId={booking.id}
+          amount={Number(booking.total_price)}
+          onRefunded={async () => {
+            await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', booking.id);
+            navigate(-1);
+          }}
+        />
+      )}
     </div>
   );
 };
