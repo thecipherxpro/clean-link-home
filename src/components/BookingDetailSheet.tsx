@@ -19,6 +19,7 @@ import RefundSheet from '@/components/payment/RefundSheet';
 import ReviewSheet from '@/components/ReviewSheet';
 import StarRating from '@/components/StarRating';
 import ProviderProfileCard from '@/components/ProviderProfileCard';
+import { statusConfig as sharedStatusConfig } from '@/lib/booking-types';
 import { useAcceptApplication } from '@/hooks/use-accept-application';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
