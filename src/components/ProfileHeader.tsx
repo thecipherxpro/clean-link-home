@@ -85,7 +85,7 @@ const ProfileHeader = ({
         className="relative group mb-3"
         disabled={uploading || !editable}
       >
-        <Avatar className="h-[88px] w-[88px] border-[3px] border-foreground">
+        <Avatar className="h-[88px] w-[88px] border-[3px] border-white">
           <AvatarImage src={displayAvatar} />
           <AvatarFallback className="bg-foreground text-background font-bold text-3xl">
             {uploading ? <Loader2 className="h-6 w-6 animate-spin" /> : initials}
