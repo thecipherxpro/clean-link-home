@@ -171,67 +171,53 @@ const ChatDetail = ({
 }) => {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background">
-      {/* Header */}
-      <div className="flex items-center gap-3 bg-card px-4 py-3 pt-[max(env(safe-area-inset-top),12px)] border-b border-border/40">
+      {/* Header — minimal: back arrow + name */}
+      <div className="flex items-center gap-3 px-4 py-3 pt-[max(env(safe-area-inset-top),12px)]">
         <button
           onClick={onBack}
-          className="flex h-9 w-9 items-center justify-center rounded-full active:bg-muted transition-colors -ml-1"
+          className="flex h-10 w-10 items-center justify-center rounded-full active:bg-muted transition-colors -ml-1"
         >
           <ArrowLeft className="h-5 w-5 text-foreground" />
         </button>
-        <Avatar className="h-9 w-9 shrink-0">
-          <AvatarFallback className="bg-muted text-muted-foreground text-xs font-semibold">
-            {convo.otherInitials}
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex-1 min-w-0">
-          <p className="font-semibold text-[15px] text-foreground truncate">{convo.otherName}</p>
-        </div>
+        <p className="font-bold text-lg text-foreground">{convo.otherName}</p>
       </div>
+      <div className="h-px bg-border/40" />
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1.5 scrollbar-none">
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 scrollbar-none">
         {messages.map((msg, i) => {
           const isMine = msg.sender_id === user?.id;
-          const showTime = i === 0 || 
-            new Date(msg.created_at).getTime() - new Date(messages[i-1].created_at).getTime() > 5 * 60_000;
-          
+
           return (
-            <div key={msg.id}>
-              {showTime && (
-                <p className="text-center text-[11px] text-muted-foreground/60 py-2">
-                  {isToday(new Date(msg.created_at))
-                    ? format(new Date(msg.created_at), 'h:mm a')
-                    : format(new Date(msg.created_at), 'MMM d, h:mm a')}
-                </p>
-              )}
-              <div className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
-                <div
-                  className={`max-w-[78%] px-3.5 py-2 ${
-                    isMine
-                      ? 'bg-foreground text-background rounded-2xl rounded-br-md'
-                      : 'bg-muted text-foreground rounded-2xl rounded-bl-md'
-                  }`}
-                >
-                  <p className="text-[14.5px] leading-snug whitespace-pre-wrap">{msg.content}</p>
-                </div>
+            <div key={msg.id} className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
+              <div
+                className={`max-w-[80%] px-4 py-3 ${
+                  isMine
+                    ? 'bg-foreground text-background rounded-2xl rounded-br-sm'
+                    : 'bg-muted text-foreground rounded-2xl rounded-bl-sm'
+                }`}
+              >
+                <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.content}</p>
               </div>
+              <span className="text-[11px] text-muted-foreground/60 mt-1 px-1">
+                {format(new Date(msg.created_at), 'h:mm a')}
+              </span>
             </div>
           );
         })}
         <div ref={bottomRef} />
       </div>
 
-      {/* Input */}
-      <div className="border-t border-border/40 bg-card px-3 py-2.5 safe-bottom">
-        <div className="flex items-end gap-2">
-          <div className="flex-1 relative">
+      {/* Input bar */}
+      <div className="px-3 py-3 safe-bottom">
+        <div className="flex items-end gap-2.5">
+          <div className="flex-1">
             <Input
               value={newMsg}
               onChange={e => setNewMsg(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && !e.shiftKey && onSend()}
               placeholder="Type a message..."
-              className="h-10 rounded-full bg-muted/50 border-0 px-4 text-sm placeholder:text-muted-foreground/50 focus-visible:ring-1 focus-visible:ring-ring"
+              className="h-12 rounded-2xl bg-muted/50 border-0 px-5 text-[15px] placeholder:text-muted-foreground/40 focus-visible:ring-1 focus-visible:ring-ring"
               maxLength={1000}
             />
           </div>
@@ -239,9 +225,9 @@ const ChatDetail = ({
             onClick={onSend}
             disabled={sending || !newMsg.trim()}
             size="icon"
-            className="h-10 w-10 rounded-full shrink-0"
+            className="h-12 w-12 rounded-full shrink-0 bg-foreground text-background hover:bg-foreground/90"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-[18px] w-[18px]" />
           </Button>
         </div>
       </div>
