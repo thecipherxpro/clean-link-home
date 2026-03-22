@@ -91,6 +91,39 @@ const CustomerBook = () => {
   const [frequency, setFrequency] = useState<Frequency>('once');
   const [endDate, setEndDate] = useState<Date>();
   const [posting, setPosting] = useState(false);
+  const [prefilled, setPrefilled] = useState(false);
+
+  // Book Again pre-fill from query params
+  useEffect(() => {
+    if (prefilled || loading || !addresses.length) return;
+    const paramAddressId = searchParams.get('addressId');
+    const paramExtras = searchParams.get('extras');
+
+    if (paramAddressId) {
+      const addr = addresses.find(a => a.id === paramAddressId);
+      if (addr) {
+        setSelectedAddressId(paramAddressId);
+        // Skip intro if pre-filling
+        if (showIntro && user) {
+          localStorage.setItem(`clinlix_booking_intro_${user.id}`, '1');
+          setShowIntro(false);
+        }
+      }
+    }
+    if (paramExtras) {
+      setSelectedExtras(paramExtras.split(','));
+    }
+    setPrefilled(true);
+  }, [loading, addresses, searchParams, prefilled]);
+
+  // Auto-advance to schedule step when pre-filling
+  useEffect(() => {
+    if (!prefilled || !selectedAddressId || !selectedPackage) return;
+    const paramAddressId = searchParams.get('addressId');
+    if (paramAddressId && step === 0) {
+      setStep(3); // Jump to schedule step
+    }
+  }, [prefilled, selectedAddressId, selectedPackage]);
 
   const swipeHandlers = useSwipeNavigation({
     onSwipeLeft: () => { if (step < STEPS.length - 1 && canNext()) setStep(s => s + 1); },
