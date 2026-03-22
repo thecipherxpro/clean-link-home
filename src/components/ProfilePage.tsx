@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useProviderRating } from '@/hooks/use-provider-rating';
@@ -9,16 +9,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { getProfileBadges } from '@/lib/profile-badges';
 import BottomNav from '@/components/BottomNav';
-import ProfileBadge from '@/components/ProfileBadge';
+import ProfileHeader from '@/components/ProfileHeader';
 import ProfileCompletionBanner from '@/components/ProfileCompletionBanner';
-import StarRating from '@/components/StarRating';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { FloatingInput } from '@/components/ui/FloatingInput';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-  Star, ChevronRight, CreditCard, MapPin, Settings, Bell,
-  Clock, Globe, Wallet, ShieldCheck, Camera, Pencil, Check, X,
+  ChevronRight, CreditCard, MapPin, Settings, Bell,
+  Globe, Wallet, ShieldCheck, Pencil, Check, X,
   LogOut, Loader2,
 } from 'lucide-react';
 
@@ -27,9 +25,6 @@ const ProfilePage = () => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || '');
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [firstName, setFirstName] = useState(profile?.first_name ?? '');
@@ -53,7 +48,7 @@ const ProfilePage = () => {
     if (!profile || !role || role === 'admin') return [];
     return getProfileBadges({
       role: role as 'customer' | 'provider',
-      createdAt: new Date().toISOString(), // profile doesn't expose created_at
+      createdAt: new Date().toISOString(),
       bookingCount: stats.totalBookings,
       avgRating,
       reviewCount,
@@ -74,28 +69,20 @@ const ProfilePage = () => {
     return Math.round((filled / fields.length) * 100);
   }, [profile, isProvider]);
 
-  const initials = `${(profile?.first_name?.[0] || '').toUpperCase()}${(profile?.last_name?.[0] || '').toUpperCase()}` || '?';
-
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !user) return;
-    setUploading(true);
-    const ext = file.name.split('.').pop();
-    const path = `${user.id}/avatar.${ext}`;
-    const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
-    if (error) {
-      toast({ title: t('error'), description: error.message, variant: 'destructive' });
-      setUploading(false);
-      return;
+  // Stats for header
+  const headerStats = useMemo(() => {
+    if (isProvider) {
+      return [
+        { value: stats.totalBookings, label: pt ? 'Total de Trabalhos' : 'Total Jobs' },
+        { value: stats.totalBookings - stats.cancellations, label: pt ? 'Completos' : 'Completed' },
+        { value: stats.acceptanceRate !== null ? `${stats.acceptanceRate}%` : '—', label: pt ? 'Taxa de Resposta' : 'Response Rate' },
+      ];
     }
-    const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path);
-    const newUrl = `${publicUrl}?t=${Date.now()}`;
-    setAvatarUrl(newUrl);
-    await supabase.from('profiles').update({ avatar_url: newUrl }).eq('user_id', user.id);
-    await refreshProfile();
-    setUploading(false);
-    toast({ title: t('success') });
-  };
+    return [
+      { value: stats.totalBookings, label: pt ? 'Reservas' : 'Bookings' },
+      { value: stats.cancellations, label: pt ? 'Cancelamentos' : 'Cancellations' },
+    ];
+  }, [isProvider, stats, pt]);
 
   const handleEdit = () => {
     setFirstName(profile?.first_name ?? '');
@@ -126,8 +113,6 @@ const ProfilePage = () => {
     setSaving(false);
   };
 
-  const basePath = isProvider ? '/provider' : '/customer';
-
   const accountItems = isProvider
     ? [
         { icon: Wallet, label: pt ? 'Detalhes de Pagamento' : 'Payout Details', path: '/provider/wallet' },
@@ -152,28 +137,28 @@ const ProfilePage = () => {
 
   return (
     <div className="min-h-[100dvh] bg-background pb-nav">
-      {/* Avatar section */}
-      <div className="flex flex-col items-center pt-10 pb-2 px-5">
-        <button
-          onClick={() => fileInputRef.current?.click()}
-          className="relative group mb-3"
-          disabled={uploading}
-        >
-          <Avatar className="h-24 w-24 border-[3px] border-foreground">
-            <AvatarImage src={avatarUrl || profile?.avatar_url || ''} />
-            <AvatarFallback className="bg-foreground text-background font-bold text-2xl">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-          <div className="absolute inset-0 flex items-center justify-center rounded-full bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
-            <Camera className="h-6 w-6 text-white" />
-          </div>
-        </button>
-        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
+      {/* Reusable Header */}
+      {!editing && (
+        <ProfileHeader
+          userId={user?.id}
+          firstName={profile?.first_name}
+          lastName={profile?.last_name}
+          email={user?.email}
+          avatarUrl={profile?.avatar_url}
+          role={isProvider ? 'provider' : 'customer'}
+          avgRating={avgRating}
+          reviewCount={reviewCount}
+          badges={badges}
+          stats={headerStats}
+          editable
+          onAvatarChange={async () => { await refreshProfile(); }}
+        />
+      )}
 
-        {/* Name + Edit */}
-        {editing ? (
-          <div className="w-full space-y-3 mt-2">
+      {/* Inline edit mode */}
+      {editing && (
+        <div className="flex flex-col items-center pt-10 pb-4 px-5">
+          <div className="w-full space-y-3">
             <FloatingInput label={t('first_name')} value={firstName} onChange={e => setFirstName(e.target.value)} maxLength={50} />
             <FloatingInput label={t('last_name')} value={lastName} onChange={e => setLastName(e.target.value)} maxLength={50} />
             <FloatingInput label={t('phone')} type="tel" value={phone} onChange={e => setPhone(e.target.value)} maxLength={20} />
@@ -188,51 +173,23 @@ const ProfilePage = () => {
               </Button>
             </div>
           </div>
-        ) : (
-          <>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-foreground">
-                {profile?.first_name} {profile?.last_name}
-              </h1>
-              <button onClick={handleEdit} className="p-1 rounded-full hover:bg-muted transition-colors">
-                <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
-              </button>
-            </div>
-            <p className="text-sm text-muted-foreground mt-0.5">{user?.email}</p>
+        </div>
+      )}
 
-            {/* Rating */}
-            <div className="flex items-center gap-1.5 mt-2">
-              {reviewCount > 0 ? (
-                <>
-                  <StarRating rating={avgRating} size="sm" variant={isProvider ? 'provider' : 'customer'} />
-                  <span className="text-xs text-muted-foreground">({reviewCount})</span>
-                </>
-              ) : (
-                <span className="text-xs text-muted-foreground italic">
-                  {isProvider ? (pt ? 'Sem avaliações ainda' : 'No reviews yet') : (pt ? 'Sem avaliações ainda' : 'No reviews yet')}
-                </span>
-              )}
-            </div>
-
-            {/* Badges */}
-            {badges.length > 0 && (
-              <div className="flex flex-wrap justify-center gap-1.5 mt-2">
-                {badges.map((b, i) => (
-                  <ProfileBadge key={i} icon={b.icon} label={pt ? b.labelPt : b.label} colorClass={b.colorClass} />
-                ))}
-              </div>
-            )}
-
-            {/* Role badge */}
-            <Badge variant="secondary" className="mt-2 text-[10px] uppercase tracking-wider">
-              {isProvider ? (pt ? 'Prestador' : 'Provider') : (pt ? 'Cliente' : 'Customer')}
-            </Badge>
-          </>
-        )}
-      </div>
+      {/* Edit button + role badge */}
+      {!editing && (
+        <div className="flex items-center justify-center gap-2 -mt-2 mb-2">
+          <Badge variant="secondary" className="text-[10px] uppercase tracking-wider">
+            {isProvider ? (pt ? 'Prestador' : 'Provider') : (pt ? 'Cliente' : 'Customer')}
+          </Badge>
+          <button onClick={handleEdit} className="p-1.5 rounded-full hover:bg-muted transition-colors">
+            <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
+          </button>
+        </div>
+      )}
 
       {/* Public Profile Banner */}
-      <div className="px-5 mt-4">
+      <div className="px-5 mt-2">
         <ProfileCompletionBanner percent={completionPercent} />
       </div>
 
