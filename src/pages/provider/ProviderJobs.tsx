@@ -468,6 +468,8 @@ const ProviderJobs = () => {
         </div>
       )}
 
+      </SwipeableTabContent>
+
       <JobDetailSheet
         job={selectedJob}
         open={detailOpen}
