@@ -267,18 +267,12 @@ const PublicProfile = () => {
 
         {/* Colored star rating + review count */}
         <div className="flex items-center gap-1.5 mt-1 mb-2">
-          {reviewCount > 0 ? (
-            <>
-              <StarRating rating={avgRating} size="sm" variant={starVariant} />
-              <span className="text-xs text-muted-foreground">
-                ({reviewCount})
-              </span>
-            </>
-          ) : (
-            <span className="text-xs text-muted-foreground italic">
-              {pt ? 'Sem avaliações' : 'No reviews yet'}
-            </span>
-          )}
+          <StarRating rating={avgRating} size="sm" variant={starVariant} />
+          <span className="text-xs text-muted-foreground">
+            {reviewCount > 0
+              ? `(${reviewCount})`
+              : (pt ? 'Sem avaliações' : 'No reviews')}
+          </span>
         </div>
       </div>
     </>
