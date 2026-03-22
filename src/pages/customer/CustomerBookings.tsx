@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -7,10 +7,8 @@ import { useCustomerBookings, useCustomerSchedules } from '@/hooks/use-bookings'
 import { useQueryClient } from '@tanstack/react-query';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
-import StickyTabBar from '@/components/StickyTabBar';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { MobileAlertSheet } from '@/components/ui/mobile-alert-sheet';
 import {
@@ -19,18 +17,21 @@ import {
 } from '@/components/ui/mobile-sheet';
 import {
   Calendar, Clock, MapPin, Timer, ChevronRight, Users, Briefcase,
-  CheckCircle2, XCircle, Eye, Sparkles, Play, ArrowRight, Zap,
+  CheckCircle2, XCircle, Eye, Play, ArrowRight, Zap,
   Package, Repeat, Pause,
 } from 'lucide-react';
-import { format, parseISO, isAfter, isBefore, isToday } from 'date-fns';
+import { format, parseISO, isToday } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import SwipeableTabContent from '@/components/SwipeableTabContent';
-import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
+import { statusConfig, type BookingWithRelations, type ProviderInfo } from '@/lib/booking-types';
 import { toast } from 'sonner';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
 import { useAcceptApplication } from '@/hooks/use-accept-application';
 import StarRating from '@/components/StarRating';
+import ActiveBookingCard from '@/components/booking/ActiveBookingCard';
+import SmartBookingCard from '@/components/booking/SmartBookingCard';
+import { LoadingSkeleton, EmptyState } from '@/components/booking/BookingEmptyState';
 
 const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
 
@@ -91,18 +92,20 @@ const CustomerBookings = () => {
   const [acceptSheet, setAcceptSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
   const [rejectSheet, setRejectSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
 
-  // Shared acceptance + payment hook
+  // Provider map for upcoming/history cards
+  const [providerMap, setProviderMap] = useState<Record<string, ProviderInfo>>({});
+  // Reviewed booking IDs
+  const [reviewedIds, setReviewedIds] = useState<Set<string>>(new Set());
+
   const {
     paymentFlow,
     startAcceptFlow,
     cancelFlow,
     handlePaymentConfirmed: onPaymentDone,
-    rejectApplication,
   } = useAcceptApplication(() => {
     refetchBookings();
     setExpandedId(null);
   });
-      
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -110,8 +113,6 @@ const CustomerBookings = () => {
   // Categorize bookings
   const activeBookings = bookings.filter(b => ACTIVE_STATUSES.includes(b.status));
   const allPostedBookings = bookings.filter(b => ['posted', 'applied'].includes(b.status));
-  
-  // Split posted into one-off and recurring groups
   const oneOffPosted = allPostedBookings.filter(b => !b.schedule_id);
   const recurringGroups = useMemo(() => {
     const groups: Record<string, BookingWithRelations[]> = {};
@@ -121,20 +122,47 @@ const CustomerBookings = () => {
         groups[b.schedule_id].push(b);
       }
     });
-    // Sort each group by date ascending
     Object.values(groups).forEach(arr => arr.sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date)));
     return groups;
   }, [allPostedBookings]);
   const recurringGroupEntries = Object.entries(recurringGroups);
   const postedCount = oneOffPosted.length + recurringGroupEntries.length;
 
-  const upcomingAccepted = bookings.filter(b => b.status === 'accepted');
+  const upcomingAccepted = bookings.filter(b => ['accepted', 'on_the_way', 'arrived'].includes(b.status));
   const historyBookings = bookings.filter(b => ['completed', 'cancelled'].includes(b.status));
+
+  // Fetch provider profiles for accepted/completed bookings
+  useEffect(() => {
+    const relevantBookings = bookings.filter(b => b.provider_id && ['accepted', 'on_the_way', 'arrived', 'completed', 'cancelled'].includes(b.status));
+    const providerIds = [...new Set(relevantBookings.map(b => b.provider_id!))];
+    const missingIds = providerIds.filter(id => !providerMap[id]);
+    if (missingIds.length === 0) return;
+
+    supabase.from('profiles').select('user_id, first_name, last_name, avatar_url').in('user_id', missingIds)
+      .then(({ data }) => {
+        if (data) {
+          const map: Record<string, ProviderInfo> = {};
+          data.forEach(p => { map[p.user_id] = { first_name: p.first_name, last_name: p.last_name, avatar_url: p.avatar_url }; });
+          setProviderMap(prev => ({ ...prev, ...map }));
+        }
+      });
+  }, [bookings]);
+
+  // Fetch reviewed booking IDs for history
+  useEffect(() => {
+    const completedIds = historyBookings.filter(b => b.status === 'completed').map(b => b.id);
+    if (completedIds.length === 0) return;
+
+    supabase.from('reviews').select('booking_id').in('booking_id', completedIds)
+      .then(({ data }) => {
+        if (data) setReviewedIds(new Set(data.map(r => r.booking_id)));
+      });
+  }, [historyBookings.length]);
 
   const getFiltered = (): BookingWithRelations[] => {
     switch (tab) {
       case 'active': return activeBookings;
-      case 'posted': return oneOffPosted; // recurring handled separately
+      case 'posted': return oneOffPosted;
       case 'upcoming': return upcomingAccepted;
       case 'history': return historyBookings;
       default: return [];
@@ -142,8 +170,6 @@ const CustomerBookings = () => {
   };
 
   const filtered = getFiltered();
-
-  // Live job for hero
   const liveJob = activeBookings.find(b => ['on_the_way', 'arrived', 'job_started', 'in_progress'].includes(b.status)) || activeBookings[0];
 
   const tabs = [
@@ -154,7 +180,7 @@ const CustomerBookings = () => {
     { key: 'schedules' as const, label: pt ? 'Agendas' : 'Schedules', icon: <Repeat className="h-4 w-4" /> },
   ];
 
-  // Schedule helpers
+  // Helpers
   const freqLabel = (f: string) => {
     const map: Record<string, { en: string; pt: string }> = {
       weekly: { en: 'Weekly', pt: 'Semanal' },
@@ -193,8 +219,9 @@ const CustomerBookings = () => {
   };
 
   const statusLabel = (status: string) => {
-    const key = `status_${status}` as any;
-    return t(key) || status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    const cfg = statusConfig[status];
+    if (cfg) return pt ? cfg.label_pt : cfg.label_en;
+    return status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
   const formatDuration = (mins: number) => {
@@ -225,11 +252,7 @@ const CustomerBookings = () => {
         .from('profiles')
         .select('user_id, first_name, last_name, avatar_url, years_experience, bio')
         .in('user_id', providerIds);
-      const profileMap = (profiles || []).reduce<Record<string, any>>((acc, p) => {
-        acc[p.user_id] = p;
-        return acc;
-      }, {});
-      // Fetch provider ratings
+      const profileMap = (profiles || []).reduce<Record<string, any>>((acc, p) => { acc[p.user_id] = p; return acc; }, {});
       const ratingMap: Record<string, { avg: number; count: number }> = {};
       await Promise.all(providerIds.map(async (pid) => {
         const { data: rData } = await supabase.rpc('get_provider_rating', { _provider_id: pid });
@@ -289,7 +312,6 @@ const CustomerBookings = () => {
     return { color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', label: pt ? 'Pendente' : 'Pending' };
   };
 
-  // Group by date for history / upcoming
   const grouped = filtered.reduce<Record<string, BookingWithRelations[]>>((acc, b) => {
     const dateKey = b.scheduled_date;
     if (!acc[dateKey]) acc[dateKey] = [];
@@ -403,7 +425,7 @@ const CustomerBookings = () => {
     <div className="min-h-screen bg-background pb-24">
       <PortalHeader title={t('bookings')} />
 
-      {/* Tab bar — scrollable pills */}
+      {/* Tab bar */}
       <div className="px-5 pt-3 pb-2">
         <div className="flex gap-2 overflow-x-auto scrollbar-none">
           {tabs.map(tb => {
@@ -418,9 +440,7 @@ const CustomerBookings = () => {
                 onClick={() => setTab(tb.key)}
                 className={cn(
                   'flex items-center gap-1.5 shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-all',
-                  tab === tb.key
-                    ? 'bg-foreground text-background'
-                    : 'bg-muted text-muted-foreground'
+                  tab === tb.key ? 'bg-foreground text-background' : 'bg-muted text-muted-foreground'
                 )}
               >
                 {tb.icon}
@@ -443,7 +463,6 @@ const CustomerBookings = () => {
         {/* ══════ ACTIVE TAB ══════ */}
         {tab === 'active' && (
           <>
-            {/* Live Job Hero */}
             {liveJob && (
               <button
                 onClick={() => navigate(`/customer/active-job/${liveJob.id}`)}
@@ -471,14 +490,8 @@ const CustomerBookings = () => {
                   </div>
                 )}
                 <div className="flex items-center gap-4 mt-2 text-sm opacity-80">
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" />
-                    {formatTime12h(liveJob.scheduled_time)}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Timer className="h-3.5 w-3.5" />
-                    {formatDuration(liveJob.total_time_minutes)}
-                  </span>
+                  <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{formatTime12h(liveJob.scheduled_time)}</span>
+                  <span className="flex items-center gap-1"><Timer className="h-3.5 w-3.5" />{formatDuration(liveJob.total_time_minutes)}</span>
                 </div>
                 <div className="flex items-center justify-between mt-3">
                   <Badge className="bg-primary-foreground/20 text-primary-foreground border-0 text-[10px] font-bold">
@@ -488,7 +501,6 @@ const CustomerBookings = () => {
                 </div>
               </button>
             )}
-
             {loading ? (
               <LoadingSkeleton />
             ) : activeBookings.length === 0 ? (
@@ -533,7 +545,7 @@ const CustomerBookings = () => {
               />
             ) : (
               <div className="space-y-3">
-                {/* ── Recurring Groups ── */}
+                {/* Recurring Groups */}
                 {recurringGroupEntries.map(([scheduleId, groupBookings]) => {
                   const first = groupBookings[0];
                   const last = groupBookings[groupBookings.length - 1];
@@ -570,7 +582,7 @@ const CustomerBookings = () => {
                           </div>
                           <div className="flex flex-col items-end shrink-0 ml-3">
                             <p className="text-lg font-black text-foreground">€{totalPrice.toFixed(2)}</p>
-                            <p className="text-[10px] text-muted-foreground">{pt ? 'total' : 'total'}</p>
+                            <p className="text-[10px] text-muted-foreground">total</p>
                             <ChevronRight className={cn('h-4 w-4 text-muted-foreground/40 transition-transform mt-0.5', isExpanded && 'rotate-90')} />
                           </div>
                         </div>
@@ -594,7 +606,6 @@ const CustomerBookings = () => {
                         )}
                       </button>
 
-                      {/* Expanded: List all dates */}
                       {isExpanded && (
                         <div className="border-t border-border bg-muted/30 px-4 py-3">
                           <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
@@ -629,7 +640,6 @@ const CustomerBookings = () => {
                                       <ChevronRight className={cn('h-4 w-4 text-muted-foreground/40 transition-transform', bExpanded && 'rotate-90')} />
                                     </div>
                                   </button>
-                                  {/* Per-date applicants */}
                                   {bExpanded && (
                                     <div className="border-t border-border bg-muted/20 px-3 py-2.5">
                                       {renderApplicantsList(b.id)}
@@ -652,7 +662,7 @@ const CustomerBookings = () => {
                   );
                 })}
 
-                {/* ── One-off Posted Bookings ── */}
+                {/* One-off Posted */}
                 {oneOffPosted.map(booking => {
                   const pkgName = booking.packages ? (pt ? booking.packages.name_pt : booking.packages.name_en) : 'Booking';
                   const addr = booking.addresses;
@@ -706,7 +716,6 @@ const CustomerBookings = () => {
                         )}
                       </button>
 
-                      {/* Expanded applicants */}
                       {isExpanded && (
                         <div className="border-t border-border bg-muted/30">
                           <div className="px-4 py-3">
@@ -772,6 +781,8 @@ const CustomerBookings = () => {
                           statusLabel={statusLabel}
                           formatDuration={formatDuration}
                           onClick={() => navigate(`/customer/booking/${booking.id}`)}
+                          providerInfo={booking.provider_id ? providerMap[booking.provider_id] : undefined}
+                          isReviewed={booking.status === 'completed' ? reviewedIds.has(booking.id) : undefined}
                         />
                       ))}
                     </div>
@@ -782,11 +793,9 @@ const CustomerBookings = () => {
           </>
         )}
 
-
-
         {/* ══════ SCHEDULES TAB ══════ */}
         {tab === 'schedules' && (
-          <div className="px-5">
+          <>
             {schedulesLoading ? (
               <LoadingSkeleton />
             ) : schedules.length === 0 ? (
@@ -852,10 +861,11 @@ const CustomerBookings = () => {
                 })}
               </div>
             )}
-          </div>
+          </>
         )}
-
       </SwipeableTabContent>
+
+      {/* Schedule Detail Sheet */}
       <MobileSheet open={!!selectedSchedule} onOpenChange={(open) => { if (!open) setSelectedSchedule(null); }}>
         <MobileSheetContent>
           <MobileSheetHeader>
@@ -870,7 +880,6 @@ const CustomerBookings = () => {
             <>
               <MobileSheetBody>
                 <div className="space-y-4">
-                  {/* Status & Frequency */}
                   <div className="flex items-center gap-2 flex-wrap">
                     {(() => { const sb = scheduleStatusBadge(selectedSchedule.status); return (
                       <Badge variant="secondary" className={cn('rounded-full text-xs font-bold px-3 py-1 border-0', sb.color)}>
@@ -888,7 +897,6 @@ const CustomerBookings = () => {
                     )}
                   </div>
 
-                  {/* Price */}
                   <div className="rounded-xl bg-muted/50 p-4">
                     <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
                       {pt ? 'Preço por visita' : 'Price per visit'}
@@ -896,7 +904,6 @@ const CustomerBookings = () => {
                     <p className="text-2xl font-black text-foreground">€{Number(selectedSchedule.total_price_per_visit).toFixed(2)}</p>
                   </div>
 
-                  {/* Details */}
                   <div className="space-y-3">
                     <div className="flex items-center gap-3 text-sm">
                       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
@@ -1031,151 +1038,5 @@ const CustomerBookings = () => {
     </div>
   );
 };
-
-/* ── Active Booking Card ── */
-const ActiveBookingCard = ({
-  booking, language, statusLabel, formatDuration, onClick,
-}: {
-  booking: BookingWithRelations; language: string; statusLabel: (s: string) => string;
-  formatDuration: (m: number) => string; onClick: () => void;
-}) => {
-  const pt = language === 'pt';
-  const pkgName = booking.packages ? (pt ? booking.packages.name_pt : booking.packages.name_en) : 'Booking';
-  const cfg = statusConfig[booking.status] || statusConfig.accepted;
-  const stepIndex = ACTIVE_STATUSES.indexOf(booking.status);
-
-  return (
-    <button onClick={onClick} className="w-full rounded-2xl border border-border bg-card text-left transition-all active:scale-[0.98] overflow-hidden">
-      <div className="h-1 bg-muted w-full">
-        <div className="h-full bg-primary transition-all duration-500" style={{ width: `${Math.max(10, ((stepIndex + 1) / ACTIVE_STATUSES.length) * 100)}%` }} />
-      </div>
-      <div className="p-4">
-        <div className="flex items-start justify-between mb-2">
-          <div className="min-w-0 flex-1">
-            <p className="text-base font-black text-foreground tracking-tight truncate">{pkgName}</p>
-            <Badge variant="secondary" className={cn('rounded-full text-[10px] font-bold px-2.5 py-0.5 border-0 mt-1', cfg.color)}>
-              <span className={cn('h-1.5 w-1.5 rounded-full mr-1', cfg.dot)} />
-              {statusLabel(booking.status)}
-            </Badge>
-            {booking.schedule_id && (
-              <Badge variant="secondary" className="rounded-full text-[9px] font-bold px-2 py-0.5 border-0 ml-1 bg-primary/10 text-primary">
-                <Repeat className="h-2.5 w-2.5 mr-0.5" />
-                {pt ? 'Recorrente' : 'Recurring'}
-              </Badge>
-            )}
-          </div>
-          <div className="flex flex-col items-end shrink-0 ml-3">
-            <p className="text-lg font-black text-foreground">€{Number(booking.total_price).toFixed(2)}</p>
-            <ChevronRight className="h-4 w-4 text-muted-foreground/40 mt-1" />
-          </div>
-        </div>
-        <Separator className="my-3" />
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-primary/60" />{formatTime12h(booking.scheduled_time)}</span>
-          <span className="flex items-center gap-1.5"><Timer className="h-3.5 w-3.5 text-primary/60" />{formatDuration(booking.total_time_minutes)}</span>
-          <span className="flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5 text-primary/60" />
-            {format(parseISO(booking.scheduled_date), 'MMM d', { locale: pt ? ptLocale : undefined })}
-          </span>
-        </div>
-      </div>
-    </button>
-  );
-};
-
-/* ── Smart Booking Card (Upcoming / History) ── */
-const SmartBookingCard = ({
-  booking, language, statusLabel, formatDuration, onClick,
-}: {
-  booking: BookingWithRelations; language: string; statusLabel: (s: string) => string;
-  formatDuration: (m: number) => string; onClick: () => void;
-}) => {
-  const pt = language === 'pt';
-  const pkgName = booking.packages ? (pt ? booking.packages.name_pt : booking.packages.name_en) : 'Booking';
-  const addr = booking.addresses;
-  const cfg = statusConfig[booking.status] || statusConfig.posted;
-  const extras = Array.isArray(booking.extras) ? booking.extras : [];
-
-  return (
-    <button onClick={onClick} className="w-full rounded-2xl border border-border bg-card text-left transition-all active:scale-[0.98] overflow-hidden">
-      <div className="p-4">
-        <div className="flex items-start justify-between mb-2">
-          <div className="min-w-0 flex-1">
-            <p className="text-base font-black text-foreground tracking-tight truncate">{pkgName}</p>
-            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-              <Badge variant="secondary" className={cn('rounded-full text-[10px] font-bold px-2.5 py-0.5 border-0', cfg.color)}>
-                <span className={cn('h-1.5 w-1.5 rounded-full mr-1', cfg.dot)} />
-                {statusLabel(booking.status)}
-              </Badge>
-              {booking.schedule_id && (
-                <Badge variant="secondary" className="rounded-full text-[9px] font-bold px-2 py-0.5 border-0 bg-primary/10 text-primary">
-                  <Repeat className="h-2.5 w-2.5 mr-0.5" />
-                  {pt ? 'Recorrente' : 'Recurring'}
-                </Badge>
-              )}
-            </div>
-          </div>
-          <div className="flex flex-col items-end shrink-0 ml-3">
-            <p className="text-lg font-black text-foreground">€{Number(booking.total_price).toFixed(2)}</p>
-            <ChevronRight className="h-4 w-4 text-muted-foreground/40 mt-1" />
-          </div>
-        </div>
-        <Separator className="my-3" />
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-primary/60" />{formatTime12h(booking.scheduled_time)}</span>
-          <span className="flex items-center gap-1.5"><Timer className="h-3.5 w-3.5 text-primary/60" />{formatDuration(booking.total_time_minutes)}</span>
-          {addr && (
-            <span className="flex items-center gap-1.5 truncate">
-              <MapPin className="h-3.5 w-3.5 text-primary/60 shrink-0" />
-              <span className="truncate">{addr.label}</span>
-            </span>
-          )}
-        </div>
-        {extras.length > 0 && (
-          <div className="flex items-center gap-1.5 mt-2.5">
-            <Package className="h-3 w-3 text-primary/50" />
-            <span className="text-[11px] font-semibold text-primary/70">+{extras.length} extras</span>
-          </div>
-        )}
-      </div>
-    </button>
-  );
-};
-
-/* ── Loading Skeleton ── */
-const LoadingSkeleton = () => (
-  <div className="space-y-3">
-    {[1, 2, 3].map(i => (
-      <div key={i} className="rounded-2xl border border-border bg-card p-4 space-y-3">
-        <Skeleton className="h-5 w-3/4" />
-        <Skeleton className="h-4 w-1/2" />
-        <Skeleton className="h-4 w-1/3" />
-      </div>
-    ))}
-  </div>
-);
-
-/* ── Empty State ── */
-const EmptyState = ({
-  icon, title, subtitle, actionLabel, onAction,
-}: {
-  icon: React.ReactNode; title: string; subtitle: string;
-  actionLabel?: string; onAction?: () => void;
-}) => (
-  <div className="flex flex-col items-center justify-center py-16">
-    <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-muted mb-4">{icon}</div>
-    <p className="text-lg font-black text-foreground mb-1 tracking-tight">{title}</p>
-    <p className="text-sm text-muted-foreground mb-6 text-center max-w-[260px] leading-relaxed">{subtitle}</p>
-    {actionLabel && onAction && (
-      <button
-        onClick={onAction}
-        className="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground shadow-sm transition-all active:scale-95"
-      >
-        <Sparkles className="h-4 w-4" />
-        {actionLabel}
-      </button>
-    )}
-  </div>
-);
 
 export default CustomerBookings;
