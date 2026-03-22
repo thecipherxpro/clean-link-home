@@ -220,9 +220,18 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
           .in('user_id', providerIds);
 
         const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
+        // Fetch ratings
+        const ratingMap: Record<string, { avg: number; count: number }> = {};
+        await Promise.all(providerIds.map(async (pid) => {
+          const { data: rData } = await supabase.rpc('get_provider_rating', { _provider_id: pid });
+          if (rData && rData.length > 0) {
+            ratingMap[pid] = { avg: Number(rData[0].avg_rating) || 0, count: Number(rData[0].review_count) || 0 };
+          }
+        }));
         const enriched = data.map(a => ({
           ...a,
           profile: profileMap.get(a.provider_id) || undefined,
+          rating: ratingMap[a.provider_id] || { avg: 0, count: 0 },
         }));
         setApplicants(enriched);
       } else {
