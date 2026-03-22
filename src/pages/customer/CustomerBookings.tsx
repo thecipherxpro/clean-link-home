@@ -814,7 +814,7 @@ const CustomerBookings = () => {
                   return (
                     <button
                       key={s.id}
-                      onClick={() => setSelectedSchedule(s)}
+                      onClick={() => navigate(`/customer/schedule/${s.id}`)}
                       className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
                     >
                       <div className="flex items-start justify-between mb-2">
