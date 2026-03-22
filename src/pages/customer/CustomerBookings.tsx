@@ -201,7 +201,6 @@ const CustomerBookings = () => {
   const handleCancelSchedule = async () => {
     await supabase.from('recurring_schedules').update({ status: 'cancelled' }).eq('id', cancelSheet.id);
     queryClient.invalidateQueries({ queryKey: ['schedules', 'customer', user?.id] });
-    if (selectedSchedule?.id === cancelSheet.id) setSelectedSchedule(prev => prev ? { ...prev, status: 'cancelled' } : null);
     toast.success(pt ? 'Agenda cancelada' : 'Schedule cancelled');
   };
 
