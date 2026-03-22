@@ -428,4 +428,12 @@ const StatItem = ({ icon: Icon, label, value }: { icon: LucideIcon; label: strin
   </div>
 );
 
+const CustomerStatCard = ({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string | number }) => (
+  <div className="rounded-2xl bg-muted/50 p-4">
+    <Icon className="h-5 w-5 text-primary mb-3" />
+    <p className="text-2xl font-bold text-foreground">{value}</p>
+    <p className="text-xs text-muted-foreground mt-0.5">{label}</p>
+  </div>
+);
+
 export default PublicProfile;
