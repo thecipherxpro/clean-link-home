@@ -117,7 +117,7 @@ const ProfilePage = () => {
         {/* Rating - provider only */}
         {isProvider && (
           <div className="flex items-center gap-1.5 mt-2">
-            <Star className="h-4 w-4 fill-emerald-500 text-emerald-500" />
+            <Star className="h-4 w-4 fill-primary text-primary" />
             <span className="text-sm font-semibold text-foreground">
               {reviewCount > 0 ? avgRating.toFixed(1) : '—'}
             </span>
