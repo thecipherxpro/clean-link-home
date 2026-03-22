@@ -22,6 +22,7 @@ import InstallPage from "./pages/Install";
 import BookingDetail from "./pages/BookingDetail";
 import HelpPage from "./pages/HelpPage";
 import NotificationsPage from "./pages/notifications/NotificationsPage";
+import PublicProfile from "./pages/shared/PublicProfile";
 
 // Customer
 import CustomerHome from "./pages/customer/CustomerHome";
@@ -41,7 +42,7 @@ import ProviderBookings from "./pages/provider/ProviderBookings";
 import ProviderWallet from "./pages/provider/ProviderWallet";
 import ProviderProfile from "./pages/provider/ProviderProfile";
 import ProviderSettings from "./pages/provider/ProviderSettings";
-import ProviderPublicProfile from "./pages/provider/ProviderPublicProfile";
+// ProviderPublicProfile replaced by shared PublicProfile
 import ProviderChat from "./pages/provider/ProviderChat";
 import ProviderActiveJob from "./pages/provider/ProviderActiveJob";
 import ProviderActive from "./pages/provider/ProviderActive";
@@ -91,7 +92,8 @@ const App = () => (
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/install" element={<InstallPage />} />
 
-              <Route path="/provider-profile/:userId" element={<ProviderPublicProfile />} />
+              <Route path="/profile/:userId" element={<PublicProfile />} />
+              <Route path="/provider-profile/:userId" element={<PublicProfile />} />
 
               {/* Customer routes */}
               <Route path="/customer" element={<ProtectedRoute allowedRoles={['customer']}><CustomerHome /></ProtectedRoute>} />
