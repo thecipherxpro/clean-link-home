@@ -219,6 +219,8 @@ const ProviderJobs = () => {
   return (
     <div className="min-h-screen pb-nav bg-background">
       <PortalHeader title={t('job_market')} showBack />
+      <StickyTabBar tabs={tabs} activeTab={tab} onTabChange={setTab} />
+
       <SwipeableTabContent tabKeys={['market', 'recurring', 'applications']} activeTab={tab} onTabChange={setTab}>
 
       {/* ── Tab: Job Market ── */}
