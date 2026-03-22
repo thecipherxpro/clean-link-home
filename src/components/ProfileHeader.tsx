@@ -143,8 +143,12 @@ const ProfileHeader = ({
         />
         {reviewCount > 0 ? (
           <>
-            <span className="text-sm font-medium text-foreground">{avgRating.toFixed(1)}</span>
-            <span className="text-xs text-muted-foreground">({reviewCount} {pt ? 'avaliações' : 'reviews'})</span>
+            <span className="text-sm font-bold text-foreground">{avgRating.toFixed(1)}</span>
+            <span className="text-xs text-muted-foreground">
+              {role === 'customer'
+                ? (pt ? 'de prestadores' : 'from providers')
+                : (pt ? 'de clientes' : 'from customers')}
+            </span>
           </>
         ) : (
           <span className="text-xs text-muted-foreground italic">

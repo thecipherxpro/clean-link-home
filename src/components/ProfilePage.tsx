@@ -75,10 +75,8 @@ const ProfilePage = () => {
         { value: stats.acceptanceRate !== null ? `${stats.acceptanceRate}%` : '—', label: pt ? 'Taxa de Resposta' : 'Response Rate' },
       ];
     }
-    return [
-      { value: stats.totalBookings, label: pt ? 'Reservas' : 'Bookings' },
-      { value: stats.cancellations, label: pt ? 'Cancelamentos' : 'Cancellations' },
-    ];
+    // Customer: no stats cards in header per design
+    return [];
   }, [isProvider, stats, pt]);
 
   const handleEdit = () => {
@@ -205,6 +203,7 @@ const ProfilePage = () => {
           <ProfileCompletionBanner
             percent={completionPercent}
             onEditNow={() => isProvider ? setShowEditProfile(true) : handleEdit()}
+            role={isProvider ? 'provider' : 'customer'}
           />
         </div>
       )}
