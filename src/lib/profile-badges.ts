@@ -26,7 +26,7 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
   );
 
   if (input.role === 'customer') {
-    if (daysSinceCreation < 20) {
+    if (daysSinceCreation < 30) {
       badges.push({
         icon: Zap,
         label: 'New Customer',
@@ -56,7 +56,7 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
   }
 
   if (input.role === 'provider') {
-    if (daysSinceCreation < 20) {
+    if (daysSinceCreation < 30) {
       badges.push({
         icon: Zap,
         label: 'New',
