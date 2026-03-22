@@ -111,15 +111,19 @@ const ProfileHeader = ({
 
       {/* Rating */}
       <div className="flex items-center gap-1.5 mt-2">
+        <StarRating
+          rating={reviewCount > 0 ? avgRating : 0}
+          size="sm"
+          variant={role === 'provider' ? 'provider' : 'customer'}
+        />
         {reviewCount > 0 ? (
           <>
-            <StarRating rating={avgRating} size="sm" variant={role === 'provider' ? 'provider' : 'customer'} />
             <span className="text-sm font-medium text-foreground">{avgRating.toFixed(1)}</span>
             <span className="text-xs text-muted-foreground">({reviewCount} {pt ? 'avaliações' : 'reviews'})</span>
           </>
         ) : (
           <span className="text-xs text-muted-foreground italic">
-            {pt ? 'Sem avaliações ainda' : 'No reviews yet'}
+            {pt ? 'Sem avaliações' : 'No reviews'}
           </span>
         )}
       </div>
