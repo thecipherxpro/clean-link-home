@@ -4,13 +4,17 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useProviderRating } from '@/hooks/use-provider-rating';
 import PortalHeader from '@/components/PortalHeader';
 import JobStatusStepper from '@/components/JobStatusStepper';
 import StickyTabBar from '@/components/StickyTabBar';
 import SwipeableTabContent from '@/components/SwipeableTabContent';
 import ExtraTimeApprovalSheet from '@/components/ExtraTimeApprovalSheet';
 import ReceiptSheet from '@/components/ReceiptSheet';
+import ReviewSheet from '@/components/ReviewSheet';
+import StarRating from '@/components/StarRating';
 import UserAvatar from '@/components/UserAvatar';
+import { MobileAlertSheet } from '@/components/ui/mobile-alert-sheet';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,7 +23,10 @@ import {
   Home, LayoutGrid, Calendar, Play, CheckCircle, MessageCircle,
   PawPrint, StickyNote, BedDouble, Building2, FileText,
   Sparkles, SprayCan, Shirt, CookingPot, Trash2, Wind, Droplets,
+  Star, XCircle, Receipt,
 } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
+import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import iconChat from '@/assets/icon-chat.svg';
 import iconCall from '@/assets/icon-call.svg';
@@ -69,9 +76,20 @@ const CustomerActiveJob = () => {
   const [activeTab, setActiveTab] = useState('details');
   const [statusTimestamps, setStatusTimestamps] = useState<Record<string, string>>({});
 
+  // Fix #7: Review sheet state
+  const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
+  const [hasReviewed, setHasReviewed] = useState(false);
+
+  // Fix #6: Cancel booking state
+  const [cancelSheetOpen, setCancelSheetOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+
   // Timer state
   const [remaining, setRemaining] = useState<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
+
+  // Fix #2: Real provider rating
+  const { avgRating, reviewCount } = useProviderRating(booking?.provider_id || undefined);
 
   const fetchBooking = useCallback(async () => {
     if (!bookingId) return;
@@ -86,6 +104,13 @@ const CustomerActiveJob = () => {
 
   useEffect(() => { fetchBooking(); }, [fetchBooking]);
 
+  // Check if user already reviewed this booking
+  useEffect(() => {
+    if (!bookingId || !user) return;
+    supabase.from('reviews').select('id').eq('booking_id', bookingId).eq('customer_id', user.id).maybeSingle()
+      .then(({ data }) => { if (data) setHasReviewed(true); });
+  }, [bookingId, user]);
+
   // Fetch provider profile
   useEffect(() => {
     if (!booking?.provider_id) return;
@@ -97,14 +122,12 @@ const CustomerActiveJob = () => {
   useEffect(() => {
     if (!booking) return;
     const ts: Record<string, string> = {};
-    // We use created_at as the accepted time, updated_at as the current status time
     if (booking.status === 'accepted' || booking.created_at) {
       ts['accepted'] = booking.created_at;
     }
     if (booking.job_started_at) {
       ts['job_started'] = booking.job_started_at;
     }
-    // Use updated_at for the current status
     if (booking.status && booking.updated_at) {
       ts[booking.status] = booking.updated_at;
     }
@@ -120,9 +143,12 @@ const CustomerActiveJob = () => {
         (payload) => {
           const newData = payload.new as any;
           setBooking(prev => prev ? { ...prev, ...newData } as any : prev);
-          // Capture real timestamp for this status change
           if (newData.status) {
             setStatusTimestamps(prev => ({ ...prev, [newData.status]: new Date().toISOString() }));
+            // Fix #7: Auto-open review when completed
+            if (newData.status === 'completed') {
+              setTimeout(() => setReviewSheetOpen(true), 1500);
+            }
           }
         })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'extra_time_requests', filter: `booking_id=eq.${bookingId}` },
@@ -168,6 +194,26 @@ const CustomerActiveJob = () => {
     timerRef.current = setInterval(tick, 1000);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [booking?.job_started_at, booking?.total_time_minutes, booking?.extra_time_minutes, booking?.status]);
+
+  // Fix #6: Cancel booking handler
+  const handleCancelBooking = async () => {
+    if (!bookingId) return;
+    setCancelling(true);
+    try {
+      await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', bookingId);
+      // Reject all pending applications
+      await supabase.from('job_applications').update({ status: 'rejected' }).eq('booking_id', bookingId).eq('status', 'pending');
+      // Trigger refund if paid
+      await supabase.functions.invoke('process-refund', { body: { bookingId } });
+      toast({ title: pt ? 'Reserva cancelada' : 'Booking cancelled' });
+      navigate('/customer/bookings');
+    } catch {
+      toast({ title: pt ? 'Erro ao cancelar' : 'Failed to cancel', variant: 'destructive' });
+    } finally {
+      setCancelling(false);
+      setCancelSheetOpen(false);
+    }
+  };
 
   const formatTimer = (ms: number) => {
     const totalSec = Math.floor(ms / 1000);
@@ -299,7 +345,7 @@ const CustomerActiveJob = () => {
             </>
           )}
 
-          {/* Completed State */}
+          {/* Completed State — Fix #10: price summary + Fix #7: review button */}
           {booking.status === 'completed' && (
             <>
               <div className="py-5 text-center">
@@ -307,17 +353,36 @@ const CustomerActiveJob = () => {
                 <p className="text-lg font-black text-foreground">
                   {pt ? 'Serviço Concluído!' : 'Service Completed!'}
                 </p>
+                {/* Fix #10: Price summary */}
+                <div className="mt-3 rounded-xl bg-muted/50 p-3 inline-block">
+                  <p className="text-2xl font-black text-foreground">€{Number(booking.total_price).toFixed(2)}</p>
+                  {booking.packages && (
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {pt ? booking.packages.name_pt : booking.packages.name_en} · {formatDuration(booking.total_time_minutes + booking.extra_time_minutes)}
+                    </p>
+                  )}
+                </div>
                 {booking.completion_photo_url && (
                   <div className="mt-3 rounded-xl overflow-hidden">
                     <img src={booking.completion_photo_url} alt="Completion" className="w-full h-48 object-cover" />
                   </div>
+                )}
+                {/* Fix #7: Rate Provider button */}
+                {!hasReviewed && booking.provider_id && (
+                  <Button
+                    onClick={() => setReviewSheetOpen(true)}
+                    className="mt-4 w-full rounded-xl gap-2 h-12"
+                  >
+                    <Star className="h-4 w-4" />
+                    {pt ? 'Avaliar Prestador' : 'Rate Provider'}
+                  </Button>
                 )}
               </div>
               <Separator />
             </>
           )}
 
-          {/* Provider Section — exact reference layout */}
+          {/* Provider Section — Fix #2: Real rating */}
           {providerProfile && (
             <>
               <div className="pt-5 pb-5">
@@ -334,17 +399,24 @@ const CustomerActiveJob = () => {
                       {providerProfile.first_name} {providerProfile.last_name}
                     </p>
                     <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-1.5 py-[2px] rounded">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-1.5 py-[2px] rounded">
                         {pt ? 'Prestador' : 'Provider'}
                       </span>
-                      <span className="text-[13px] text-muted-foreground flex items-center gap-0.5">
-                        <span className="text-amber-400">★</span> 4.5 <span className="text-[11px] text-muted-foreground/70">(10 {pt ? 'avaliações' : 'reviews'})</span>
-                      </span>
+                      {/* Fix #2: Real rating from useProviderRating */}
+                      {reviewCount > 0 ? (
+                        <div className="flex items-center gap-1">
+                          <StarRating rating={avgRating} size="sm" variant="provider" />
+                          <span className="text-[11px] text-muted-foreground/70">({reviewCount})</span>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-muted-foreground/70">{pt ? 'Novo' : 'New'}</span>
+                      )}
                     </div>
                   </div>
                   <div className="flex gap-2 shrink-0 ml-3">
+                    {/* Fix #3: Chat navigation with booking ID */}
                     <button
-                      onClick={() => navigate('/customer/chat')}
+                      onClick={() => navigate(`/customer/chat?booking=${booking.id}`)}
                       className="h-8 w-8 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
                     >
                       <img src={iconChat} alt="Chat" className="h-4 w-4" />
@@ -362,7 +434,7 @@ const CustomerActiveJob = () => {
             </>
           )}
 
-          {/* Address + Map — exact reference layout */}
+          {/* Address + Map */}
           {addr && (
             <>
               <div className="pb-5">
@@ -420,13 +492,15 @@ const CustomerActiveJob = () => {
 
           <Separator />
 
-          {/* Date */}
+          {/* Fix #4: Formatted date */}
           <div className="py-5">
             <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
               <Calendar className="h-3 w-3 inline mr-1" />
               {pt ? 'Data' : 'Date'}
             </p>
-            <p className="text-base font-bold text-foreground">{booking.scheduled_date}</p>
+            <p className="text-base font-bold text-foreground">
+              {format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy', { locale: pt ? ptLocale : undefined })}
+            </p>
           </div>
 
           <Separator />
@@ -515,6 +589,21 @@ const CustomerActiveJob = () => {
               </div>
             </div>
           )}
+
+          {/* Fix #6: Cancel Booking Button (only for accepted status) */}
+          {booking.status === 'accepted' && (
+            <div className="py-5">
+              <Button
+                variant="outline"
+                onClick={() => setCancelSheetOpen(true)}
+                className="w-full rounded-xl gap-2 text-destructive border-destructive/30 hover:bg-destructive/5"
+                disabled={cancelling}
+              >
+                <XCircle className="h-4 w-4" />
+                {pt ? 'Cancelar Reserva' : 'Cancel Booking'}
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
@@ -548,7 +637,7 @@ const CustomerActiveJob = () => {
                 { icon: Shirt, en: 'Bed Making', pt: 'Fazer Camas' },
               ].map((svc) => (
                 <div key={svc.en} className="flex items-center gap-2.5 p-3 rounded-xl bg-card border border-border">
-                  <svc.icon className="h-4.5 w-4.5 text-primary shrink-0" strokeWidth={2} />
+                  <svc.icon className="h-4 w-4 text-primary shrink-0" strokeWidth={2} />
                   <span className="text-sm font-semibold text-foreground leading-tight">{pt ? svc.pt : svc.en}</span>
                 </div>
               ))}
@@ -623,6 +712,31 @@ const CustomerActiveJob = () => {
         open={extraTimeSheetOpen}
         onOpenChange={setExtraTimeSheetOpen}
         request={pendingRequest}
+      />
+
+      {/* Fix #7: Review Sheet */}
+      {booking.provider_id && (
+        <ReviewSheet
+          open={reviewSheetOpen}
+          onOpenChange={setReviewSheetOpen}
+          bookingId={booking.id}
+          providerId={booking.provider_id}
+          onReviewSubmitted={() => setHasReviewed(true)}
+        />
+      )}
+
+      {/* Fix #6: Cancel Booking Confirmation */}
+      <MobileAlertSheet
+        open={cancelSheetOpen}
+        onOpenChange={setCancelSheetOpen}
+        title={pt ? 'Cancelar reserva?' : 'Cancel booking?'}
+        description={pt
+          ? 'Tem a certeza que deseja cancelar esta reserva? Se já pagou, será processado um reembolso.'
+          : 'Are you sure you want to cancel this booking? If you already paid, a refund will be processed.'}
+        actionLabel={pt ? 'Sim, cancelar' : 'Yes, cancel'}
+        cancelLabel={pt ? 'Voltar' : 'Go back'}
+        onAction={handleCancelBooking}
+        destructive
       />
     </div>
   );

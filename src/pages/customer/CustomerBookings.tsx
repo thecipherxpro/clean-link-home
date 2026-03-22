@@ -30,6 +30,7 @@ import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 import { toast } from 'sonner';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
 import { useAcceptApplication } from '@/hooks/use-accept-application';
+import StarRating from '@/components/StarRating';
 
 const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
 
@@ -46,6 +47,7 @@ interface Applicant {
     years_experience: number | null;
     bio: string | null;
   };
+  rating?: { avg: number; count: number };
 }
 
 type TabKey = 'active' | 'posted' | 'upcoming' | 'history' | 'schedules';
@@ -227,9 +229,17 @@ const CustomerBookings = () => {
         acc[p.user_id] = p;
         return acc;
       }, {});
+      // Fetch provider ratings
+      const ratingMap: Record<string, { avg: number; count: number }> = {};
+      await Promise.all(providerIds.map(async (pid) => {
+        const { data: rData } = await supabase.rpc('get_provider_rating', { _provider_id: pid });
+        if (rData && rData.length > 0) {
+          ratingMap[pid] = { avg: Number(rData[0].avg_rating) || 0, count: Number(rData[0].review_count) || 0 };
+        }
+      }));
       setApplicants(prev => ({
         ...prev,
-        [bookingId]: data.map(a => ({ ...a, profile: profileMap[a.provider_id] })),
+        [bookingId]: data.map(a => ({ ...a, profile: profileMap[a.provider_id], rating: ratingMap[a.provider_id] || { avg: 0, count: 0 } })),
       }));
     } else {
       setApplicants(prev => ({ ...prev, [bookingId]: [] }));
@@ -333,11 +343,16 @@ const CustomerBookings = () => {
                     {profile ? `${profile.first_name} ${profile.last_name}` : (pt ? 'Prestador' : 'Provider')}
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
-                    {profile?.years_experience != null && (
+                    {app.rating && app.rating.count > 0 ? (
+                      <div className="flex items-center gap-1">
+                        <StarRating rating={app.rating.avg} size="sm" variant="provider" />
+                        <span className="text-[10px] text-muted-foreground">({app.rating.count})</span>
+                      </div>
+                    ) : profile?.years_experience != null ? (
                       <span className="text-[11px] text-muted-foreground">
                         {profile.years_experience} {pt ? 'anos exp.' : 'yrs exp.'}
                       </span>
-                    )}
+                    ) : null}
                     <Badge variant="secondary" className={cn('rounded-full text-[9px] font-bold px-2 py-0 border-0', statusBadge.color)}>
                       {statusBadge.label}
                     </Badge>

@@ -17,6 +17,8 @@ import {
   Navigation, Phone, Camera, Clock, Play, CheckCircle,
   MapPin, Package, Calendar, Timer, AlertCircle, Home, FileText, ListChecks,
 } from 'lucide-react';
+import { format, parseISO } from 'date-fns';
+import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
 import {
@@ -56,6 +58,7 @@ const ProviderActiveJob = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const pt = language === 'pt';
 
   const [booking, setBooking] = useState<BookingFull | null>(null);
   const [loading, setLoading] = useState(true);
@@ -105,17 +108,17 @@ const ProviderActiveJob = () => {
         (payload) => {
           const status = (payload.new as any).status;
           if (status === 'approved') {
-            toast({ title: language === 'pt' ? 'Tempo extra aprovado! ✅' : 'Extra time approved! ✅' });
+            toast({ title: pt ? 'Tempo extra aprovado! ✅' : 'Extra time approved! ✅' });
             setPendingRequest(null);
           } else if (status === 'rejected') {
-            toast({ title: language === 'pt' ? 'Tempo extra rejeitado ❌' : 'Extra time rejected ❌', variant: 'destructive' });
+            toast({ title: pt ? 'Tempo extra rejeitado ❌' : 'Extra time rejected ❌', variant: 'destructive' });
             setPendingRequest(null);
           }
         })
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [bookingId, language]);
+  }, [bookingId, pt]);
 
   const checkPendingRequests = async () => {
     if (!bookingId) return;
@@ -166,22 +169,22 @@ const ProviderActiveJob = () => {
       .eq('id', bookingId);
     setUpdating(false);
     if (error) {
-      toast({ title: language === 'pt' ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
+      toast({ title: pt ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
     }
   };
 
   const getNextAction = () => {
     if (!booking) return null;
-    const idx = STATUS_ORDER.indexOf(booking.status as any);
     switch (booking.status) {
       case 'accepted':
-        return { label: language === 'pt' ? 'A Caminho' : 'On the Way', icon: Navigation, action: () => updateStatus('on_the_way') };
+        return { label: pt ? 'A Caminho' : 'On the Way', icon: Navigation, action: () => updateStatus('on_the_way') };
       case 'on_the_way':
-        return { label: language === 'pt' ? 'Cheguei' : 'I\'ve Arrived', icon: MapPin, action: () => updateStatus('arrived') };
+        return { label: pt ? 'Cheguei' : 'I\'ve Arrived', icon: MapPin, action: () => updateStatus('arrived') };
       case 'arrived':
-        return { label: language === 'pt' ? 'Iniciar Trabalho' : 'Start Job', icon: Play, action: () => updateStatus('job_started', { job_started_at: new Date().toISOString() }) };
+        return { label: pt ? 'Iniciar Trabalho' : 'Start Job', icon: Play, action: () => updateStatus('job_started', { job_started_at: new Date().toISOString() }) };
       case 'job_started':
-        return null; // Timer controls shown instead
+        // Fix #5: Show "Complete Job" button instead of null
+        return { label: pt ? 'Concluir Trabalho' : 'Complete Job', icon: Camera, action: () => setPhotoSheetOpen(true) };
       default:
         return null;
     }
@@ -196,7 +199,7 @@ const ProviderActiveJob = () => {
     const { error: uploadErr } = await supabase.storage.from('job-photos').upload(path, file);
 
     if (uploadErr) {
-      toast({ title: language === 'pt' ? 'Erro' : 'Error', description: uploadErr.message, variant: 'destructive' });
+      toast({ title: pt ? 'Erro' : 'Error', description: uploadErr.message, variant: 'destructive' });
       setUploading(false);
       return;
     }
@@ -208,7 +211,7 @@ const ProviderActiveJob = () => {
       completion_photo_url: publicUrl,
     }).eq('id', bookingId);
 
-    toast({ title: language === 'pt' ? 'Trabalho concluído! 🎉' : 'Job completed! 🎉' });
+    toast({ title: pt ? 'Trabalho concluído! 🎉' : 'Job completed! 🎉' });
     setUploading(false);
     setPhotoSheetOpen(false);
     navigate('/provider/bookings');
@@ -242,7 +245,6 @@ const ProviderActiveJob = () => {
   const taskList = useMemo(() => {
     if (!booking) return [];
     const tasks: { id: string; label: string }[] = [];
-    const pt = language === 'pt';
     tasks.push({ id: 'dust', label: pt ? 'Limpar superfícies' : 'Dust all surfaces' });
     tasks.push({ id: 'vacuum', label: pt ? 'Aspirar todos os pisos' : 'Vacuum all floors' });
     tasks.push({ id: 'kitchen', label: pt ? 'Limpar cozinha' : 'Clean kitchen' });
@@ -257,14 +259,14 @@ const ProviderActiveJob = () => {
       tasks.push({ id: `extra-${idx}`, label: name });
     });
     return tasks;
-  }, [booking, extras, language]);
+  }, [booking, extras, pt]);
 
   const checkedCount = taskList.filter(t => checkedTasks[t.id]).length;
 
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
-        <PortalHeader title={language === 'pt' ? 'Trabalho Ativo' : 'Active Job'} showBack />
+        <PortalHeader title={pt ? 'Trabalho Ativo' : 'Active Job'} showBack />
         <div className="p-5 space-y-4">
           <Skeleton className="h-16 w-full rounded-2xl" />
           <Skeleton className="h-40 w-full rounded-2xl" />
@@ -277,10 +279,10 @@ const ProviderActiveJob = () => {
   if (!booking) {
     return (
       <div className="min-h-screen bg-background">
-        <PortalHeader title={language === 'pt' ? 'Trabalho Ativo' : 'Active Job'} showBack />
+        <PortalHeader title={pt ? 'Trabalho Ativo' : 'Active Job'} showBack />
         <div className="flex flex-col items-center justify-center py-20">
           <AlertCircle className="h-12 w-12 text-muted-foreground/40 mb-3" />
-          <p className="text-muted-foreground">{language === 'pt' ? 'Reserva não encontrada' : 'Booking not found'}</p>
+          <p className="text-muted-foreground">{pt ? 'Reserva não encontrada' : 'Booking not found'}</p>
         </div>
       </div>
     );
@@ -289,7 +291,7 @@ const ProviderActiveJob = () => {
   const buildTimeBreakdown = () => {
     const parts: { label: string; mins: number }[] = [];
     if (booking.packages) {
-      const pkgName = language === 'pt' ? booking.packages.name_pt : booking.packages.name_en;
+      const pkgName = pt ? booking.packages.name_pt : booking.packages.name_en;
       parts.push({ label: pkgName, mins: booking.packages.base_time_minutes });
     }
     extras.forEach((extra: any) => {
@@ -298,7 +300,7 @@ const ProviderActiveJob = () => {
       parts.push({ label: name, mins });
     });
     if (booking.extra_time_minutes > 0) {
-      parts.push({ label: language === 'pt' ? 'Tempo Extra Aprovado' : 'Approved Extra Time', mins: booking.extra_time_minutes });
+      parts.push({ label: pt ? 'Tempo Extra Aprovado' : 'Approved Extra Time', mins: booking.extra_time_minutes });
     }
     return parts;
   };
@@ -315,7 +317,7 @@ const ProviderActiveJob = () => {
 
   return (
     <div className="min-h-screen bg-background pb-8">
-      <PortalHeader title={language === 'pt' ? 'Trabalho Ativo' : 'Active Job'} showBack />
+      <PortalHeader title={pt ? 'Trabalho Ativo' : 'Active Job'} showBack />
 
       <div className="px-5 pt-3 space-y-5">
         {/* Status Stepper */}
@@ -339,14 +341,14 @@ const ProviderActiveJob = () => {
           <a href={getDirectionsUrl()} target="_blank" rel="noopener noreferrer" className="flex-1">
             <Button variant="outline" className="w-full rounded-xl gap-2 py-5">
               <Navigation className="h-4 w-4" />
-              {language === 'pt' ? 'Direções' : 'Directions'}
+              {pt ? 'Direções' : 'Directions'}
             </Button>
           </a>
           {callNumber && (
             <a href={`tel:${callNumber}`} className="flex-1">
               <Button variant="outline" className="w-full rounded-xl gap-2 py-5">
                 <Phone className="h-4 w-4" />
-                {language === 'pt' ? 'Ligar' : 'Call'}
+                {pt ? 'Ligar' : 'Call'}
               </Button>
             </a>
           )}
@@ -369,12 +371,12 @@ const ProviderActiveJob = () => {
           </div>
         )}
 
-        {/* Timer Section (visible after job_started) — simplified, breakdown moved to Receipt tab */}
+        {/* Timer Section (visible after job_started) */}
         {booking.status === 'job_started' && remaining !== null && (
           <div className="rounded-2xl border border-border bg-card p-5">
             <div className="text-center">
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
-                {language === 'pt' ? 'Tempo Restante' : 'Time Remaining'}
+                {pt ? 'Tempo Restante' : 'Time Remaining'}
               </p>
               <p className={cn(
                 'text-5xl font-black tabular-nums tracking-tight',
@@ -384,14 +386,14 @@ const ProviderActiveJob = () => {
                 {formatTimer(remaining)}
               </p>
               <p className="text-sm text-muted-foreground mt-2">
-                {language === 'pt' ? 'Total:' : 'Total:'} {formatDuration(totalMins)}
+                {pt ? 'Total:' : 'Total:'} {formatDuration(totalMins)}
               </p>
             </div>
             {pendingRequest && (
               <div className="mt-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 p-3 text-center">
                 <Clock className="h-4 w-4 text-amber-500 mx-auto mb-1" />
                 <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">
-                  {language === 'pt' ? 'Aguardando aprovação do tempo extra...' : 'Waiting for extra time approval...'}
+                  {pt ? 'Aguardando aprovação do tempo extra...' : 'Waiting for extra time approval...'}
                 </p>
               </div>
             )}
@@ -403,15 +405,15 @@ const ProviderActiveJob = () => {
           <TabsList className="w-full grid grid-cols-3 rounded-xl">
             <TabsTrigger value="details" className="rounded-lg gap-1.5 text-xs">
               <Home className="h-3.5 w-3.5" />
-              {language === 'pt' ? 'Detalhes' : 'Details'}
+              {pt ? 'Detalhes' : 'Details'}
             </TabsTrigger>
             <TabsTrigger value="receipt" className="rounded-lg gap-1.5 text-xs">
               <FileText className="h-3.5 w-3.5" />
-              {language === 'pt' ? 'Recibo' : 'Receipt'}
+              {pt ? 'Recibo' : 'Receipt'}
             </TabsTrigger>
             <TabsTrigger value="tasks" className="rounded-lg gap-1.5 text-xs">
               <ListChecks className="h-3.5 w-3.5" />
-              {language === 'pt' ? 'Tarefas' : 'Tasks'}
+              {pt ? 'Tarefas' : 'Tasks'}
               {taskList.length > 0 && (
                 <span className="ml-1 text-[10px] text-muted-foreground">{checkedCount}/{taskList.length}</span>
               )}
@@ -424,7 +426,7 @@ const ProviderActiveJob = () => {
               <>
                 <div>
                   <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                    {language === 'pt' ? 'Endereço' : 'Address'}
+                    {pt ? 'Endereço' : 'Address'}
                   </p>
                   <p className="text-sm font-medium text-foreground">{booking.addresses.street}</p>
                   <p className="text-xs text-muted-foreground">
@@ -437,13 +439,13 @@ const ProviderActiveJob = () => {
                 <div className="flex gap-6">
                   <div>
                     <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">
-                      {language === 'pt' ? 'Tipo' : 'Type'}
+                      {pt ? 'Tipo' : 'Type'}
                     </p>
                     <p className="text-sm text-foreground capitalize">{booking.addresses.property_type || '—'}</p>
                   </div>
                   <div>
                     <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">
-                      {language === 'pt' ? 'Quartos' : 'Bedrooms'}
+                      {pt ? 'Quartos' : 'Bedrooms'}
                     </p>
                     <p className="text-sm text-foreground">{booking.addresses.num_bedrooms ?? '—'}</p>
                   </div>
@@ -451,18 +453,21 @@ const ProviderActiveJob = () => {
               </>
             )}
             <Separator />
+            {/* Fix #4: Formatted date */}
             <div className="flex gap-6">
               <div>
                 <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">
                   <Calendar className="h-3 w-3 inline mr-1" />
-                  {language === 'pt' ? 'Data' : 'Date'}
+                  {pt ? 'Data' : 'Date'}
                 </p>
-                <p className="text-sm text-foreground">{booking.scheduled_date}</p>
+                <p className="text-sm text-foreground">
+                  {format(parseISO(booking.scheduled_date), 'EEE, MMM d', { locale: pt ? ptLocale : undefined })}
+                </p>
               </div>
               <div>
                 <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-0.5">
                   <Clock className="h-3 w-3 inline mr-1" />
-                  {language === 'pt' ? 'Hora' : 'Time'}
+                  {pt ? 'Hora' : 'Time'}
                 </p>
                 <p className="text-sm text-foreground">{formatTime12h(booking.scheduled_time)}</p>
               </div>
@@ -472,7 +477,7 @@ const ProviderActiveJob = () => {
                 <Separator />
                 <div>
                   <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                    {language === 'pt' ? 'Notas' : 'Notes'}
+                    {pt ? 'Notas' : 'Notes'}
                   </p>
                   <p className="text-sm text-muted-foreground">{booking.notes}</p>
                 </div>
@@ -483,7 +488,7 @@ const ProviderActiveJob = () => {
                 <Separator />
                 <div>
                   <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-                    {language === 'pt' ? 'Contacto no Local' : 'On-site Contact'}
+                    {pt ? 'Contacto no Local' : 'On-site Contact'}
                   </p>
                   <p className="text-sm text-foreground">{booking.addresses.contact_name}</p>
                   {booking.addresses.contact_phone && (
@@ -497,7 +502,7 @@ const ProviderActiveJob = () => {
           {/* Receipt Tab */}
           <TabsContent value="receipt" className="rounded-2xl border border-border bg-card p-4 space-y-3">
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              {language === 'pt' ? 'Cálculo do Tempo' : 'Time Breakdown'}
+              {pt ? 'Cálculo do Tempo' : 'Time Breakdown'}
             </p>
             <div className="space-y-1.5">
               {timeParts.map((part, i) => (
@@ -508,27 +513,27 @@ const ProviderActiveJob = () => {
               ))}
               <Separator className="my-1.5" />
               <div className="flex justify-between text-sm font-bold">
-                <span className="text-foreground">{language === 'pt' ? 'Tempo Total' : 'Total Time'}</span>
+                <span className="text-foreground">{pt ? 'Tempo Total' : 'Total Time'}</span>
                 <span className="text-primary">{formatDuration(totalMins)}</span>
               </div>
             </div>
             <Separator />
             <div className="flex justify-between text-sm font-bold">
-              <span className="text-foreground">{language === 'pt' ? 'Preço Total' : 'Total Price'}</span>
+              <span className="text-foreground">{pt ? 'Preço Total' : 'Total Price'}</span>
               <span className="text-primary">€{Number(booking.total_price).toFixed(2)}</span>
             </div>
 
             {/* Provider Earnings */}
             <Separator className="my-2" />
             <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              {language === 'pt' ? 'Os seus ganhos' : 'Your earnings'}
+              {pt ? 'Os seus ganhos' : 'Your earnings'}
             </p>
             <div className="flex justify-between text-xs">
-              <span className="text-destructive">{language === 'pt' ? 'Taxa da plataforma (15%)' : 'Platform fee (15%)'}</span>
+              <span className="text-destructive">{pt ? 'Taxa da plataforma (15%)' : 'Platform fee (15%)'}</span>
               <span className="text-destructive">-€{calcPlatformFee(Number(booking.total_price)).toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-sm font-bold mt-1">
-              <span className="text-emerald-600 dark:text-emerald-400">{language === 'pt' ? 'Você ganha' : 'You earn'}</span>
+              <span className="text-emerald-600 dark:text-emerald-400">{pt ? 'Você ganha' : 'You earn'}</span>
               <span className="text-emerald-600 dark:text-emerald-400">€{calcProviderEarnings(Number(booking.total_price)).toFixed(2)}</span>
             </div>
           </TabsContent>
@@ -539,7 +544,7 @@ const ProviderActiveJob = () => {
               <div className="mb-3">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                    {language === 'pt' ? 'Progresso' : 'Progress'}
+                    {pt ? 'Progresso' : 'Progress'}
                   </p>
                   <p className="text-xs font-medium text-muted-foreground">{checkedCount}/{taskList.length}</p>
                 </div>
@@ -580,17 +585,30 @@ const ProviderActiveJob = () => {
           </TabsContent>
         </Tabs>
 
-        {/* Next Action Button */}
+        {/* Next Action Button — Fix #5: now includes "Complete Job" for job_started */}
         {nextAction && (
-          <Button
-            onClick={nextAction.action}
-            disabled={updating}
-            className="w-full rounded-xl gap-2 py-6 text-base font-semibold"
-            size="lg"
-          >
-            <nextAction.icon className="h-5 w-5" />
-            {updating ? (language === 'pt' ? 'A atualizar...' : 'Updating...') : nextAction.label}
-          </Button>
+          <div className="space-y-3">
+            <Button
+              onClick={nextAction.action}
+              disabled={updating}
+              className="w-full rounded-xl gap-2 py-6 text-base font-semibold"
+              size="lg"
+            >
+              <nextAction.icon className="h-5 w-5" />
+              {updating ? (pt ? 'A atualizar...' : 'Updating...') : nextAction.label}
+            </Button>
+            {/* Extra time request button during job_started */}
+            {booking.status === 'job_started' && !pendingRequest && (
+              <Button
+                variant="outline"
+                onClick={() => setExtraTimeSheetOpen(true)}
+                className="w-full rounded-xl gap-2 py-5"
+              >
+                <Clock className="h-4 w-4" />
+                {pt ? 'Solicitar +20 min' : 'Request +20 min'}
+              </Button>
+            )}
+          </div>
         )}
 
         {/* If completed, show completion info */}
@@ -598,7 +616,7 @@ const ProviderActiveJob = () => {
           <div className="rounded-2xl bg-green-50 dark:bg-green-900/20 p-5 text-center">
             <CheckCircle className="h-10 w-10 text-green-600 dark:text-green-400 mx-auto mb-2" />
             <p className="text-lg font-bold text-green-700 dark:text-green-300">
-              {language === 'pt' ? 'Trabalho Concluído!' : 'Job Completed!'}
+              {pt ? 'Trabalho Concluído!' : 'Job Completed!'}
             </p>
           </div>
         )}
@@ -621,7 +639,7 @@ const ProviderActiveJob = () => {
             <div className="flex items-center gap-2">
               <AlertCircle className="h-5 w-5 text-amber-500" />
               <MobileSheetTitle>
-                {language === 'pt' ? 'Tempo Esgotado!' : 'Time\'s Up!'}
+                {pt ? 'Tempo Esgotado!' : 'Time\'s Up!'}
               </MobileSheetTitle>
             </div>
           </MobileSheetHeader>
@@ -629,7 +647,7 @@ const ProviderActiveJob = () => {
             <div className="rounded-2xl bg-amber-50 dark:bg-amber-900/20 p-4 mb-4 text-center">
               <Clock className="h-8 w-8 text-amber-500 mx-auto mb-2" />
               <p className="text-sm text-amber-700 dark:text-amber-400">
-                {language === 'pt' ? 'O tempo alocado para este trabalho terminou.' : 'The allocated time for this job has ended.'}
+                {pt ? 'O tempo alocado para este trabalho terminou.' : 'The allocated time for this job has ended.'}
               </p>
             </div>
           </MobileSheetBody>
@@ -640,7 +658,7 @@ const ProviderActiveJob = () => {
                 className="w-full rounded-xl gap-2 py-5"
               >
                 <Camera className="h-4 w-4" />
-                {language === 'pt' ? 'Trabalho Concluído — Tirar Foto' : 'Job Finished — Take Photo'}
+                {pt ? 'Trabalho Concluído — Tirar Foto' : 'Job Finished — Take Photo'}
               </Button>
               <Button
                 variant="outline"
@@ -648,7 +666,7 @@ const ProviderActiveJob = () => {
                 className="w-full rounded-xl gap-2 py-5"
               >
                 <Clock className="h-4 w-4" />
-                {language === 'pt' ? 'Solicitar +20 min' : 'Request +20 min'}
+                {pt ? 'Solicitar +20 min' : 'Request +20 min'}
               </Button>
             </div>
           </MobileSheetFooter>
@@ -662,20 +680,20 @@ const ProviderActiveJob = () => {
             <div className="flex items-center gap-2">
               <Camera className="h-5 w-5 text-primary" />
               <MobileSheetTitle>
-                {language === 'pt' ? 'Foto de Conclusão' : 'Completion Photo'}
+                {pt ? 'Foto de Conclusão' : 'Completion Photo'}
               </MobileSheetTitle>
             </div>
           </MobileSheetHeader>
           <MobileSheetBody>
             <p className="text-sm text-muted-foreground mb-4">
-              {language === 'pt' ? 'Tire uma foto como prova de conclusão do trabalho.' : 'Take a photo as proof of job completion.'}
+              {pt ? 'Tire uma foto como prova de conclusão do trabalho.' : 'Take a photo as proof of job completion.'}
             </p>
             <label className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border p-10 cursor-pointer hover:bg-muted/50 transition-colors">
               <Camera className="h-10 w-10 text-muted-foreground/50" />
               <span className="text-sm font-medium text-muted-foreground">
                 {uploading
-                  ? (language === 'pt' ? 'A carregar...' : 'Uploading...')
-                  : (language === 'pt' ? 'Tocar para tirar foto' : 'Tap to take photo')}
+                  ? (pt ? 'A carregar...' : 'Uploading...')
+                  : (pt ? 'Tocar para tirar foto' : 'Tap to take photo')}
               </span>
               <input
                 type="file"
