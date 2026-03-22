@@ -246,6 +246,7 @@ const CustomerActiveJob = () => {
       {/* Sticky Tab Bar */}
       <StickyTabBar tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
 
+      <SwipeableTabContent tabKeys={['details', 'service']} activeTab={activeTab} onTabChange={setActiveTab}>
       {/* Details Tab */}
       {activeTab === 'details' && (
         <div className="px-5 pt-5 space-y-0">
