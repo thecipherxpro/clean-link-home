@@ -1,9 +1,7 @@
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import {
   Calendar, Clock, Timer, MapPin, Package, FileText,
-  Home, Building2, BedDouble, PawPrint, Navigation, Hash, CalendarClock,
-  Circle, Square, CircleDot,
+  Home, Building2, BedDouble, PawPrint, Hash, CalendarClock, StickyNote,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
@@ -76,7 +74,7 @@ export const getBedroomLabel = (num: number, pt: boolean) => {
 export const MapSection = ({ street, city, postalCode }: { street: string; city: string; postalCode?: string }) => {
   const query = encodeURIComponent(`${street}, ${city}${postalCode ? ` ${postalCode}` : ''}`);
   return (
-    <div className="w-full h-[180px] bg-muted rounded-2xl overflow-hidden border border-border">
+    <div className="w-full h-[160px] bg-muted rounded-2xl overflow-hidden border border-border">
       <iframe
         title="Map"
         width="100%"
@@ -102,23 +100,36 @@ export const StatusBadge = ({ status, language }: { status: string; language: st
 };
 
 /* ── Section Title ── */
-export const SectionTitle = ({ label }: { label: string }) => (
-  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">{label}</p>
-);
-
-/* ── Info Row ── */
-export const InfoRow = ({ label, value }: { label: string; value: string }) => (
-  <div>
-    <p className="text-sm text-muted-foreground mb-0.5">{label}</p>
-    <p className="text-sm font-medium text-foreground">{value}</p>
+export const SectionTitle = ({ icon, label }: { icon?: React.ReactNode; label: string }) => (
+  <div className="flex items-center gap-2 mb-4">
+    {icon && <span className="text-muted-foreground">{icon}</span>}
+    <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{label}</p>
   </div>
 );
 
+/* ── Icon Info Row ── */
+export const IconInfoRow = ({ icon, label, value, className }: { icon: React.ReactNode; label: string; value: React.ReactNode; className?: string }) => (
+  <div className={cn('flex items-start gap-3', className)}>
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 mt-0.5">
+      {icon}
+    </div>
+    <div className="flex-1 min-w-0">
+      <p className="text-[11px] text-muted-foreground leading-tight">{label}</p>
+      <div className="text-[13px] font-semibold text-foreground leading-snug mt-0.5">{value}</div>
+    </div>
+  </div>
+);
+
+/* ── Divider ── */
+export const SectionDivider = () => (
+  <div className="h-[6px] bg-muted/40 -mx-5 my-5" />
+);
+
 /* ── Receipt Row ── */
-export const ReceiptRow = ({ label, value }: { label: string; value: string }) => (
-  <div className="flex justify-between">
-    <p className="text-sm text-foreground">{label}</p>
-    <p className="text-sm text-foreground">{value}</p>
+export const ReceiptRow = ({ label, value, bold }: { label: string; value: string; bold?: boolean }) => (
+  <div className="flex justify-between items-center">
+    <p className={cn('text-sm', bold ? 'font-bold text-foreground' : 'text-muted-foreground')}>{label}</p>
+    <p className={cn('text-sm', bold ? 'font-black text-foreground' : 'font-medium text-foreground')}>{value}</p>
   </div>
 );
 
@@ -129,34 +140,62 @@ export const ServiceDetailsSection = ({ booking, language }: { booking: BookingF
   const extras = Array.isArray(booking.extras) ? booking.extras : [];
 
   return (
-    <>
-      <SectionTitle label={pt ? 'Detalhes do serviço' : 'Service details'} />
-      <div className="space-y-4 mb-6">
-        <InfoRow label={pt ? 'Pacote' : 'Package'} value={pkgName} />
-        <InfoRow
+    <div className="px-5">
+      <SectionTitle icon={<Package className="h-3.5 w-3.5" />} label={pt ? 'Detalhes do serviço' : 'Service Details'} />
+      <div className="space-y-3.5 mb-1">
+        <IconInfoRow
+          icon={<Package className="h-4 w-4 text-muted-foreground" />}
+          label={pt ? 'Pacote' : 'Package'}
+          value={pkgName}
+        />
+        <IconInfoRow
+          icon={<Calendar className="h-4 w-4 text-muted-foreground" />}
           label={pt ? 'Data' : 'Date'}
           value={format(parseISO(booking.scheduled_date), 'EEEE, MMM d, yyyy', { locale: pt ? ptLocale : undefined })}
         />
-        <InfoRow label={pt ? 'Hora' : 'Time'} value={formatTime12h(booking.scheduled_time)} />
-        <InfoRow label={pt ? 'Duração' : 'Duration'} value={formatDuration(booking.total_time_minutes)} />
+        <IconInfoRow
+          icon={<Clock className="h-4 w-4 text-muted-foreground" />}
+          label={pt ? 'Hora' : 'Time'}
+          value={formatTime12h(booking.scheduled_time)}
+        />
+        <IconInfoRow
+          icon={<Timer className="h-4 w-4 text-muted-foreground" />}
+          label={pt ? 'Duração' : 'Duration'}
+          value={formatDuration(booking.total_time_minutes)}
+        />
         {booking.extra_time_minutes > 0 && (
-          <InfoRow label={pt ? 'Tempo extra' : 'Extra time'} value={`+${booking.extra_time_minutes}m`} />
+          <IconInfoRow
+            icon={<CalendarClock className="h-4 w-4 text-amber-600" />}
+            label={pt ? 'Tempo extra' : 'Extra time'}
+            value={<span className="text-amber-600 font-bold">+{booking.extra_time_minutes}m</span>}
+          />
         )}
         {extras.length > 0 && (
-          <div>
-            <p className="text-sm text-muted-foreground mb-1.5">Extras</p>
-            <div className="flex flex-wrap gap-2">
-              {extras.map((extra: any, i: number) => (
-                <Badge key={i} variant="outline" className="rounded-full text-xs font-medium px-3 py-1">
-                  {typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || `Extra ${i + 1}`}
-                </Badge>
-              ))}
+          <div className="flex items-start gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/60 mt-0.5">
+              <FileText className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[11px] text-muted-foreground leading-tight mb-1.5">Extras</p>
+              <div className="flex flex-wrap gap-1.5">
+                {extras.map((extra: any, i: number) => (
+                  <Badge key={i} variant="outline" className="rounded-full text-[10px] font-semibold px-2.5 py-0.5">
+                    {typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || `Extra ${i + 1}`}
+                  </Badge>
+                ))}
+              </div>
             </div>
           </div>
         )}
-        {booking.notes && <InfoRow label={pt ? 'Notas' : 'Notes'} value={booking.notes} />}
+        {booking.notes && (
+          <IconInfoRow
+            icon={<StickyNote className="h-4 w-4 text-muted-foreground" />}
+            label={pt ? 'Notas' : 'Notes'}
+            value={booking.notes}
+          />
+        )}
       </div>
-    </>
+    </div>
   );
 };
 
@@ -167,41 +206,50 @@ export const PropertyDetailsSection = ({ booking, language }: { booking: Booking
   if (!addr) return null;
 
   return (
-    <>
-      <SectionTitle label={pt ? 'Propriedade' : 'Property'} />
-      <div className="space-y-4 mb-6">
-        <InfoRow
-          label={pt ? 'Endereço completo' : 'Full address'}
-          value={`${addr.street}, ${addr.city}${addr.postal_code ? `, ${addr.postal_code}` : ''}${addr.state_province ? `, ${addr.state_province}` : ''}${addr.country ? ` (${addr.country})` : ''}`}
+    <div className="px-5">
+      <SectionTitle icon={<Home className="h-3.5 w-3.5" />} label={pt ? 'Propriedade' : 'Property'} />
+      <div className="space-y-3.5 mb-1">
+        <IconInfoRow
+          icon={<MapPin className="h-4 w-4 text-muted-foreground" />}
+          label={pt ? 'Endereço' : 'Address'}
+          value={`${addr.street}, ${addr.city}${addr.postal_code ? `, ${addr.postal_code}` : ''}`}
         />
         {addr.property_type && (
-          <InfoRow
+          <IconInfoRow
+            icon={addr.property_type === 'house' ? <Home className="h-4 w-4 text-muted-foreground" /> : <Building2 className="h-4 w-4 text-muted-foreground" />}
             label={pt ? 'Tipo' : 'Type'}
             value={pt ? (addr.property_type === 'house' ? 'Moradia' : 'Apartamento') : (addr.property_type === 'house' ? 'House' : 'Apartment')}
           />
         )}
         {addr.num_bedrooms != null && (
-          <InfoRow label={pt ? 'Quartos' : 'Bedrooms'} value={getBedroomLabel(addr.num_bedrooms, pt)} />
+          <IconInfoRow
+            icon={<BedDouble className="h-4 w-4 text-muted-foreground" />}
+            label={pt ? 'Quartos' : 'Bedrooms'}
+            value={getBedroomLabel(addr.num_bedrooms, pt)}
+          />
         )}
         {addr.has_pets && (
-          <div>
-            <p className="text-sm text-muted-foreground mb-0.5">{pt ? 'Animais' : 'Pets'}</p>
-            <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
-              🐾 {pt ? 'Esta casa tem animais' : 'This home has pets'}
-              {addr.pet_type && ` — ${addr.pet_type}`}
-              {addr.pet_caged && (pt ? ' (contido)' : ' (caged)')}
-            </p>
-          </div>
+          <IconInfoRow
+            icon={<PawPrint className="h-4 w-4 text-amber-600" />}
+            label={pt ? 'Animais' : 'Pets'}
+            value={
+              <span className="text-amber-600">
+                {pt ? 'Esta casa tem animais' : 'This home has pets'}
+                {addr.pet_type && ` — ${addr.pet_type}`}
+                {addr.pet_caged && (pt ? ' (contido)' : ' (caged)')}
+              </span>
+            }
+          />
         )}
-        {addr.instructions && <InfoRow label={pt ? 'Instruções' : 'Instructions'} value={addr.instructions} />}
-        {addr.is_self === false && addr.contact_name && (
-          <InfoRow
-            label={pt ? 'Contacto no local' : 'On-site contact'}
-            value={`${addr.contact_name}${addr.contact_phone ? ` · ${addr.contact_phone}` : ''}`}
+        {addr.instructions && (
+          <IconInfoRow
+            icon={<StickyNote className="h-4 w-4 text-muted-foreground" />}
+            label={pt ? 'Instruções' : 'Instructions'}
+            value={addr.instructions}
           />
         )}
       </div>
-    </>
+    </div>
   );
 };
 
@@ -210,25 +258,20 @@ export const ReceiptSection = ({ booking, language }: { booking: BookingFull; la
   const pt = language === 'pt';
   const pkgName = booking.packages ? (pt ? booking.packages.name_pt : booking.packages.name_en) : 'Booking';
   const extras = Array.isArray(booking.extras) ? booking.extras : [];
+  const extrasTotal = Number(booking.total_price) - Number(booking.packages?.base_price || booking.total_price);
 
   return (
-    <>
-      <SectionTitle label={pt ? 'Recibo' : 'Receipt'} />
-      <div className="space-y-3 mb-6">
+    <div className="px-5">
+      <SectionTitle icon={<FileText className="h-3.5 w-3.5" />} label={pt ? 'Recibo' : 'Receipt'} />
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <ReceiptRow label={pkgName} value={`€${Number(booking.packages?.base_price || booking.total_price).toFixed(2)}`} />
-        {extras.length > 0 && (
-          <ReceiptRow
-            label={`${extras.length} extras`}
-            value={`€${(Number(booking.total_price) - Number(booking.packages?.base_price || booking.total_price)).toFixed(2)}`}
-          />
+        {extras.length > 0 && extrasTotal > 0 && (
+          <ReceiptRow label={`${extras.length} extras`} value={`€${extrasTotal.toFixed(2)}`} />
         )}
-        <Separator />
-        <div className="flex justify-between">
-          <p className="text-base font-bold text-foreground">Total</p>
-          <p className="text-base font-bold text-foreground">€{Number(booking.total_price).toFixed(2)}</p>
-        </div>
+        <div className="h-px bg-border" />
+        <ReceiptRow label="Total" value={`€${Number(booking.total_price).toFixed(2)}`} bold />
       </div>
-    </>
+    </div>
   );
 };
 
@@ -236,12 +279,15 @@ export const ReceiptSection = ({ booking, language }: { booking: BookingFull; la
 export const ReferenceSection = ({ booking, language }: { booking: BookingFull; language: string }) => {
   const pt = language === 'pt';
   return (
-    <div className="space-y-2 mb-6 opacity-60">
-      <InfoRow label={pt ? 'Referência' : 'Booking ID'} value={booking.id.slice(0, 8).toUpperCase()} />
-      <InfoRow
-        label={pt ? 'Criado em' : 'Created'}
-        value={format(parseISO(booking.created_at), "MMM d, yyyy 'at' h:mm a", { locale: pt ? ptLocale : undefined })}
-      />
+    <div className="px-5">
+      <div className="flex items-center gap-3 opacity-50">
+        <Hash className="h-3.5 w-3.5 text-muted-foreground" />
+        <div className="text-[11px] text-muted-foreground">
+          <span className="font-semibold">{booking.id.slice(0, 8).toUpperCase()}</span>
+          <span className="mx-1.5">·</span>
+          <span>{format(parseISO(booking.created_at), "MMM d, yyyy", { locale: pt ? ptLocale : undefined })}</span>
+        </div>
+      </div>
     </div>
   );
 };
