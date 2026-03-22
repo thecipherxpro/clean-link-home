@@ -221,7 +221,7 @@ const BookingDetail = () => {
             <ActionButton
               icon={MessageSquare}
               label={language === 'pt' ? 'Mensagem' : 'Message'}
-              onClick={() => navigate(isCustomer ? '/customer/chat' : '/provider/chat')}
+              onClick={() => navigate(isCustomer ? `/customer/chat?booking=${booking.id}` : `/provider/chat?booking=${booking.id}`)}
             />
             {otherPerson?.phone && (
               <ActionButton
