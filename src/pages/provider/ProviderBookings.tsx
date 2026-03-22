@@ -176,8 +176,9 @@ const ProviderBookings = () => {
             </button>
           ))}
         </div>
+      </div>
 
-        <SwipeableTabContent tabKeys={tabOrder} activeTab={tab} onTabChange={setTab}>
+      <SwipeableTabContent tabKeys={tabOrder} activeTab={tab} onTabChange={setTab} className="px-5">
         {/* Content */}
         {loading ? (
           <div className="space-y-4">
