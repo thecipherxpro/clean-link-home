@@ -152,10 +152,7 @@ const PublicProfile = () => {
         { key: 'reviews', label: pt ? 'Avaliações' : 'Reviews' },
       ];
     }
-    return [
-      { key: 'reviews', label: pt ? 'Avaliações' : 'Reviews' },
-      { key: 'stats', label: pt ? 'Estatísticas' : 'Stats' },
-    ];
+    return [];
   }, [role, pt]);
 
   const initials = profile
