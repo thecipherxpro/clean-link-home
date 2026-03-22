@@ -12,12 +12,15 @@ import {
   ArrowLeft, Calendar, Clock, MapPin, Package, FileText, Hash, Timer,
   Home, Building2, BedDouble, PawPrint, Navigation, Star, Receipt,
   Phone, MessageSquare, ChevronRight, CircleDot, Square, Circle, Repeat,
+  XCircle, RotateCcw,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import { statusConfig } from '@/lib/booking-types';
 import ReceiptSheet from '@/components/ReceiptSheet';
+import RefundSheet from '@/components/payment/RefundSheet';
+import { useToast } from '@/hooks/use-toast';
 import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
 
 interface BookingFull {
@@ -33,6 +36,8 @@ interface BookingFull {
   created_at: string;
   customer_id: string;
   provider_id: string | null;
+  address_id: string;
+  package_id: string;
   completion_photo_url: string | null;
   job_started_at: string | null;
   schedule_id: string | null;
@@ -85,11 +90,14 @@ const BookingDetail = () => {
   const navigate = useNavigate();
   const { language } = useLanguage();
   const { user, role } = useAuth();
+  const { toast } = useToast();
   const [booking, setBooking] = useState<BookingFull | null>(null);
   const [otherPerson, setOtherPerson] = useState<PersonProfile | null>(null);
   const [schedule, setSchedule] = useState<RecurringScheduleData | null>(null);
   const [loading, setLoading] = useState(true);
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   useEffect(() => {
     if (!bookingId || !user) return;
 
@@ -201,9 +209,7 @@ const BookingDetail = () => {
           <div className="mt-3 mb-5">
             <Badge variant="secondary" className={cn('rounded-full text-xs font-semibold px-3 py-1 border-0', cfg.color)}>
               <span className={cn('h-1.5 w-1.5 rounded-full mr-1.5', cfg.dot)} />
-              {language === 'pt'
-                ? (statusConfig as any)[booking.status]?.label_pt || booking.status
-                : booking.status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+              {language === 'pt' ? cfg.label_pt : cfg.label_en}
             </Badge>
           </div>
 
@@ -217,7 +223,7 @@ const BookingDetail = () => {
             <ActionButton
               icon={MessageSquare}
               label={language === 'pt' ? 'Mensagem' : 'Message'}
-              onClick={() => navigate(isCustomer ? '/customer/chat' : '/provider/chat')}
+              onClick={() => navigate(isCustomer ? `/customer/chat?booking=${booking.id}` : `/provider/chat?booking=${booking.id}`)}
             />
             {otherPerson?.phone && (
               <ActionButton
@@ -434,6 +440,65 @@ const BookingDetail = () => {
               value={format(parseISO(booking.created_at), "MMM d, yyyy 'at' h:mm a", { locale: language === 'pt' ? ptLocale : undefined })}
             />
           </div>
+          {/* Cancel button for posted/applied */}
+          {isCustomer && ['posted', 'applied'].includes(booking.status) && (
+            <>
+              <Separator className="mb-6" />
+              <Button
+                variant="outline"
+                className="w-full rounded-xl gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 h-12 mb-4"
+                disabled={cancelling}
+                onClick={async () => {
+                  setCancelling(true);
+                  const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', booking.id);
+                  setCancelling(false);
+                  if (error) {
+                    toast({ title: language === 'pt' ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
+                  } else {
+                    toast({ title: language === 'pt' ? 'Reserva cancelada' : 'Booking cancelled' });
+                    navigate(-1);
+                  }
+                }}
+              >
+                <XCircle className="h-4 w-4" />
+                {language === 'pt' ? 'Cancelar Reserva' : 'Cancel Booking'}
+              </Button>
+            </>
+          )}
+
+          {/* Cancel + Refund for accepted */}
+          {isCustomer && booking.status === 'accepted' && (
+            <>
+              <Separator className="mb-6" />
+              <Button
+                variant="outline"
+                className="w-full rounded-xl gap-2 text-destructive border-destructive/30 hover:bg-destructive/10 h-12 mb-4"
+                onClick={() => setRefundOpen(true)}
+              >
+                <XCircle className="h-4 w-4" />
+                {language === 'pt' ? 'Cancelar e Reembolsar' : 'Cancel & Refund'}
+              </Button>
+            </>
+          )}
+
+          {/* Book Again for completed */}
+          {isCustomer && booking.status === 'completed' && (
+            <>
+              <Separator className="mb-6" />
+              <Button
+                className="w-full rounded-xl gap-2 h-12 mb-4"
+                onClick={() => {
+                  const params = new URLSearchParams();
+                  params.set('addressId', booking.address_id || '');
+                  params.set('packageId', booking.package_id || '');
+                  navigate(`/customer/book?${params.toString()}`);
+                }}
+              >
+                <RotateCcw className="h-4 w-4" />
+                {language === 'pt' ? 'Reservar novamente' : 'Book Again'}
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -445,6 +510,20 @@ const BookingDetail = () => {
         personName={personName}
         isProvider={role === 'provider'}
       />
+
+      {/* Refund Sheet */}
+      {isCustomer && booking.status === 'accepted' && (
+        <RefundSheet
+          open={refundOpen}
+          onOpenChange={setRefundOpen}
+          bookingId={booking.id}
+          amount={Number(booking.total_price)}
+          onRefunded={async () => {
+            await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', booking.id);
+            navigate(-1);
+          }}
+        />
+      )}
     </div>
   );
 };

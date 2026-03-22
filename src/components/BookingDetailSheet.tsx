@@ -19,6 +19,7 @@ import RefundSheet from '@/components/payment/RefundSheet';
 import ReviewSheet from '@/components/ReviewSheet';
 import StarRating from '@/components/StarRating';
 import ProviderProfileCard from '@/components/ProviderProfileCard';
+import { statusConfig as sharedStatusConfig } from '@/lib/booking-types';
 import { useAcceptApplication } from '@/hooks/use-accept-application';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -100,6 +101,7 @@ interface Applicant {
     transport: string | null;
     ok_with_pets: boolean;
   };
+  rating?: { avg: number; count: number };
 }
 
 interface BookingDetailSheetProps {
@@ -109,17 +111,9 @@ interface BookingDetailSheetProps {
   onBookingUpdated?: () => void;
 }
 
-const statusConfig: Record<string, { color: string; label_en: string; label_pt: string }> = {
-  posted: { color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', label_en: 'Posted', label_pt: 'Publicado' },
-  applied: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', label_en: 'Applied', label_pt: 'Candidaturas' },
-  accepted: { color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300', label_en: 'Accepted', label_pt: 'Aceite' },
-  on_the_way: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', label_en: 'On the Way', label_pt: 'A Caminho' },
-  arrived: { color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300', label_en: 'Arrived', label_pt: 'Chegou' },
-  job_started: { color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300', label_en: 'Job Started', label_pt: 'Trabalho Iniciado' },
-  in_progress: { color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300', label_en: 'In Progress', label_pt: 'Em Progresso' },
-  completed: { color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', label_en: 'Completed', label_pt: 'Concluído' },
-  cancelled: { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300', label_en: 'Cancelled', label_pt: 'Cancelado' },
-};
+const statusConfig: Record<string, { color: string; label_en: string; label_pt: string }> = Object.fromEntries(
+  Object.entries(sharedStatusConfig).map(([k, v]) => [k, { color: v.color, label_en: v.label_en, label_pt: v.label_pt }])
+);
 
 const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: BookingDetailSheetProps) => {
   const { language } = useLanguage();
@@ -226,9 +220,18 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
           .in('user_id', providerIds);
 
         const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
+        // Fetch ratings
+        const ratingMap: Record<string, { avg: number; count: number }> = {};
+        await Promise.all(providerIds.map(async (pid) => {
+          const { data: rData } = await supabase.rpc('get_provider_rating', { _provider_id: pid });
+          if (rData && rData.length > 0) {
+            ratingMap[pid] = { avg: Number(rData[0].avg_rating) || 0, count: Number(rData[0].review_count) || 0 };
+          }
+        }));
         const enriched = data.map(a => ({
           ...a,
           profile: profileMap.get(a.provider_id) || undefined,
+          rating: ratingMap[a.provider_id] || { avg: 0, count: 0 },
         }));
         setApplicants(enriched);
       } else {
@@ -553,7 +556,14 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                               {p ? `${p.first_name} ${p.last_name}` : 'Provider'}
                             </p>
                             <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                              {p?.years_experience != null && <span>{p.years_experience}+ {language === 'pt' ? 'anos' : 'yrs'}</span>}
+                              {app.rating && app.rating.count > 0 ? (
+                                <div className="flex items-center gap-1">
+                                  <StarRating rating={app.rating.avg} size="sm" variant="provider" />
+                                  <span className="text-[10px] text-muted-foreground">({app.rating.count})</span>
+                                </div>
+                              ) : p?.years_experience != null ? (
+                                <span>{p.years_experience}+ {language === 'pt' ? 'anos' : 'yrs'}</span>
+                              ) : null}
                               {p?.transport && <span>· {p.transport}</span>}
                               {p?.ok_with_pets && <span>· 🐾</span>}
                             </div>
