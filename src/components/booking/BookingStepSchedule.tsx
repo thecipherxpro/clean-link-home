@@ -6,7 +6,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { CalendarIcon, Clock, Repeat, Tag, Zap, CalendarRange, List } from 'lucide-react';
+import { CalendarIcon, Clock, Repeat, Tag, Zap, CalendarRange, List, Sparkles, CalendarDays, CalendarClock, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format, addDays, addWeeks, addMonths, isBefore, isEqual } from 'date-fns';
 
