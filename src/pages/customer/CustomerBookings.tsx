@@ -342,11 +342,16 @@ const CustomerBookings = () => {
                     {profile ? `${profile.first_name} ${profile.last_name}` : (pt ? 'Prestador' : 'Provider')}
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
-                    {profile?.years_experience != null && (
+                    {app.rating && app.rating.count > 0 ? (
+                      <div className="flex items-center gap-1">
+                        <StarRating rating={app.rating.avg} size="sm" variant="provider" />
+                        <span className="text-[10px] text-muted-foreground">({app.rating.count})</span>
+                      </div>
+                    ) : profile?.years_experience != null ? (
                       <span className="text-[11px] text-muted-foreground">
                         {profile.years_experience} {pt ? 'anos exp.' : 'yrs exp.'}
                       </span>
-                    )}
+                    ) : null}
                     <Badge variant="secondary" className={cn('rounded-full text-[9px] font-bold px-2 py-0 border-0', statusBadge.color)}>
                       {statusBadge.label}
                     </Badge>
