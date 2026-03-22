@@ -1,119 +1,76 @@
 
 
-## Plan: Public Profile Screens with Badge System
+## Plan: Refactor Profile Page, Edit Profile Screen, and Header Fixes
 
-### Overview
-Build a unified public profile system for both Customers and Providers, with a reusable badge/chip component that awards achievements based on account age, booking count, ratings, and verification status.
+### Changes Overview
 
----
-
-### 1. Database: Customer Rating Function
-
-Create a new DB function `get_customer_rating` (mirroring `get_provider_rating`) so providers can rate customers and we can display customer ratings.
-
-**Migration SQL:**
-- Add a `customer_reviews` table: `id`, `booking_id`, `provider_id`, `customer_id`, `rating (smallint)`, `comment (text)`, `created_at`
-- RLS: providers insert (only for their completed bookings), everyone can read
-- Create `get_customer_rating(_customer_id uuid)` security definer function
-- Add RLS policy so providers can view customer profiles (already exists via "Providers viewable by authenticated" — but we need a customer equivalent; we'll use the existing "Providers view booking customer profiles" policy which covers it)
+1. **Avatar border → white** in `ProfileHeader.tsx`
+2. **Separate "View Public Profile" button and "Complete your profile" banner** into two distinct elements on `ProfilePage.tsx`
+3. **New Edit Profile sheet/page** matching the attached design exactly (for providers; simplified for customers)
+4. **Database migration** to add `cleaning_types` (text array) and `languages_spoken` (text array) columns to `profiles` table
 
 ---
 
-### 2. Reusable `ProfileBadge` Component
+### 1. Database Migration
 
-**File:** `src/components/ProfileBadge.tsx`
-
-A small chip component that renders an icon + text label. Props: `icon`, `label`, `colorClass`.
-
-**Badge logic helper** (`src/lib/profile-badges.ts`):
-- Takes `role`, `createdAt`, `bookingCount`, `avgRating`, `isVerified`, `cancellations`
-- Returns array of badge definitions:
-
-| Role | Condition | Icon | Label |
-|------|-----------|------|-------|
-| Customer | Account < 20 days | Sparkles | New Customer |
-| Customer | 10+ bookings | Trophy | The Big Booker |
-| Customer | Rating 5/5 | Star | Perfect Rating |
-| Provider | Account < 20 days | Sparkles | New |
-| Provider | ID verified | ShieldCheck | Verified |
-| Provider | Rating 5/5 | Flame | Book Me Now |
+Add two new columns to `profiles`:
+```sql
+ALTER TABLE public.profiles ADD COLUMN cleaning_types text[] DEFAULT '{}';
+ALTER TABLE public.profiles ADD COLUMN languages_spoken text[] DEFAULT '{}';
+```
 
 ---
 
-### 3. Unified `PublicProfile` Screen
+### 2. `ProfileHeader.tsx` — Avatar Border White
 
-**File:** `src/pages/shared/PublicProfile.tsx`
-
-**Route:** `/profile/:userId` (replaces `/provider-profile/:userId`)
-
-Fetches the user's profile, role, booking stats, rating, and account creation date in one query set.
-
-**Header section (shared):**
-- Back button + Share button (Web Share API / copy link)
-- Avatar (large, with camera upload if viewing own profile)
-- Name
-- Badge chips row
-- Star rating + review count
-- Role badge ("Provider" / "Customer")
-
-**Tabbed content using `StickyTabBar` + `SwipeableTabContent`:**
-
-**Provider tabs:**
-1. **Reviews** — `ReviewList` component (already exists)
-2. **Info** — Bio, Gender, Language, Experience, Pet-friendly, Cleaning type, Commute mode, Stats card (bookings, cancellations, acceptance rate, member since)
-
-**Customer tabs:**
-1. **Reviews** — New `CustomerReviewList` showing reviews left by providers
-2. **Stats** — Bookings count, cancellations, member since
+Change `border-foreground` → `border-white` on the Avatar element (line 88).
 
 ---
 
-### 4. `CustomerReviewList` Component
+### 3. `ProfilePage.tsx` — Separate View Profile & Completion Banner
 
-**File:** `src/components/CustomerReviewList.tsx`
+Split the current `ProfileCompletionBanner` into two separate UI elements:
 
-Same pattern as `ReviewList` but queries `customer_reviews` table and shows provider names. Uses `variant="customer"` green stars.
-
----
-
-### 5. Hook: `useCustomerRating`
-
-**File:** `src/hooks/use-customer-rating.ts`
-
-Mirrors `useProviderRating`, calls `get_customer_rating` RPC.
+- **"View Public Profile" button**: A bordered card/button with an eye icon and text, navigates to `/profile/:userId`. Always visible.
+- **"Complete your profile" banner**: Only shown when `completionPercent < 100`. Shows the progress ring, "Complete your profile" title, subtitle text, and an "Edit now →" link that opens the Edit Profile page. Uses amber/warning color scheme per the design.
 
 ---
 
-### 6. Route + Navigation Updates
+### 4. New `EditProfileSheet.tsx` — Full Edit Profile Page
 
-**`App.tsx`:**
-- Add route `/profile/:userId` → `PublicProfile`
-- Keep `/provider-profile/:userId` as redirect to `/profile/:userId` for backwards compat
+Create `src/components/EditProfileSheet.tsx` as a full-screen sheet/page matching the attached design:
 
-**Update references** in `ProviderProfileCard`, `BookingDetailSheet`, etc. to link to `/profile/:userId` instead of `/provider-profile/:userId`.
+- **Header**: X (close) button, "Edit Profile" title, "Save" text button (right)
+- **Provider fields** (matching design exactly):
+  - **Bio** — Textarea
+  - **Gender** — Chip toggle group: Female, Male, Non-binary, Prefer not to say
+  - **Languages Spoken** — Multi-select chip toggle: English, Portuguese, French, Spanish
+  - **Years of Experience** — Number input with "years" suffix
+  - **Pet Friendly** — Switch toggle
+  - **Cleaning Types** — Multi-select chip toggle: Residential, Commercial, Deep Clean, Move-out/Move-in, Post-construction
+  - **Commute Methods** — Multi-select chip toggle: Car, Bus, Bicycle, Walk
+- **Customer fields** (simplified): Only name, phone (already inline editable — the edit profile won't have provider-specific fields)
+- Saves all fields to `profiles` table via Supabase update
+- Uses chip/pill toggle pattern (black fill when selected, outlined when not) per the design
 
 ---
 
-### 7. Stats Queries
+### 5. Route & Navigation
 
-For the Info/Stats tab, fetch via Supabase:
-- Total bookings: `bookings` count where `customer_id` or `provider_id` = userId
-- Cancellations: `bookings` count where status = `'cancelled'`
-- Acceptance rate (provider): `job_applications` accepted / total
-- Member since: `profiles.created_at`
+- Replace `/provider/settings` content with the new `EditProfileSheet` when navigating from the profile page
+- OR: Open `EditProfileSheet` as a sheet/drawer from `ProfilePage` "Edit now" link
+- Update `ProfilePage` menu item "Edit Full Profile" to open the edit profile
 
 ---
 
-### Files to Create/Edit
+### Files
 
 | Action | File |
 |--------|------|
-| Create | `src/components/ProfileBadge.tsx` |
-| Create | `src/lib/profile-badges.ts` |
-| Create | `src/pages/shared/PublicProfile.tsx` |
-| Create | `src/components/CustomerReviewList.tsx` |
-| Create | `src/hooks/use-customer-rating.ts` |
-| Edit | `src/App.tsx` (new route) |
-| Edit | `src/components/ProviderProfileCard.tsx` (update link) |
-| Migration | `customer_reviews` table + `get_customer_rating` function |
+| Migration | Add `cleaning_types`, `languages_spoken` to profiles |
+| Edit | `src/components/ProfileHeader.tsx` — white avatar border |
+| Edit | `src/components/ProfilePage.tsx` — separate View Profile button + Completion banner, add Edit Profile navigation |
+| Create | `src/components/EditProfileSheet.tsx` — full edit profile screen |
+| Edit | `src/components/ProfileCompletionBanner.tsx` — restyle to amber "Complete your profile" with edit link |
+| Edit | `src/pages/provider/ProviderSettings.tsx` — replace with EditProfileSheet or redirect |
 
