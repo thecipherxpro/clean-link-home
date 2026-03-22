@@ -44,7 +44,7 @@ const ProviderProfileCard = ({
     <div className={cn('flex items-center gap-3', className)}>
       <button
         type="button"
-        onClick={() => navigate(`/provider-profile/${providerId}`)}
+        onClick={() => navigate(`/profile/${providerId}`)}
         className="shrink-0 active:scale-95 transition-transform"
       >
         <UserAvatar

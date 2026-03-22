@@ -42,7 +42,7 @@ import ProviderBookings from "./pages/provider/ProviderBookings";
 import ProviderWallet from "./pages/provider/ProviderWallet";
 import ProviderProfile from "./pages/provider/ProviderProfile";
 import ProviderSettings from "./pages/provider/ProviderSettings";
-import ProviderPublicProfile from "./pages/provider/ProviderPublicProfile";
+// ProviderPublicProfile replaced by shared PublicProfile
 import ProviderChat from "./pages/provider/ProviderChat";
 import ProviderActiveJob from "./pages/provider/ProviderActiveJob";
 import ProviderActive from "./pages/provider/ProviderActive";
