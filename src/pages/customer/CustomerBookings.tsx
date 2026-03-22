@@ -424,7 +424,7 @@ const CustomerBookings = () => {
         </div>
       </div>
 
-      <div className="px-5" {...swipeHandlers}>
+      <SwipeableTabContent tabKeys={tabOrder} activeTab={tab} onTabChange={setTab} className="px-5">
         {/* ══════ ACTIVE TAB ══════ */}
         {tab === 'active' && (
           <>
