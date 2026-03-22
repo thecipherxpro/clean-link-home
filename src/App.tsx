@@ -22,6 +22,7 @@ import InstallPage from "./pages/Install";
 import BookingDetail from "./pages/BookingDetail";
 import HelpPage from "./pages/HelpPage";
 import NotificationsPage from "./pages/notifications/NotificationsPage";
+import PublicProfile from "./pages/shared/PublicProfile";
 
 // Customer
 import CustomerHome from "./pages/customer/CustomerHome";
