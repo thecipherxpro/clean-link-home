@@ -221,7 +221,7 @@ const ProviderBookings = () => {
             ))}
           </div>
         )}
-      </div>
+      </SwipeableTabContent>
 
       <BottomNav />
     </div>
