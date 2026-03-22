@@ -33,16 +33,6 @@ const ProviderBookings = () => {
 
   const { data: bookings = [], isLoading: loading } = useProviderBookings(user?.id);
 
-  const swipeHandlers = useSwipeNavigation({
-    onSwipeLeft: () => {
-      const idx = tabOrder.indexOf(tab);
-      if (idx < tabOrder.length - 1) setTab(tabOrder[idx + 1]);
-    },
-    onSwipeRight: () => {
-      const idx = tabOrder.indexOf(tab);
-      if (idx > 0) setTab(tabOrder[idx - 1]);
-    },
-  });
 
   // Active job (currently working)
   const activeJob = bookings.find(b => ['on_the_way', 'arrived', 'job_started'].includes(b.status));
