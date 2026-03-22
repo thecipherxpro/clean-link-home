@@ -12,12 +12,15 @@ import {
   ArrowLeft, Calendar, Clock, MapPin, Package, FileText, Hash, Timer,
   Home, Building2, BedDouble, PawPrint, Navigation, Star, Receipt,
   Phone, MessageSquare, ChevronRight, CircleDot, Square, Circle, Repeat,
+  XCircle, RotateCcw,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import { statusConfig } from '@/lib/booking-types';
 import ReceiptSheet from '@/components/ReceiptSheet';
+import RefundSheet from '@/components/payment/RefundSheet';
+import { useToast } from '@/hooks/use-toast';
 import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
 
 interface BookingFull {
