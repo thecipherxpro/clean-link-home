@@ -110,17 +110,9 @@ interface BookingDetailSheetProps {
   onBookingUpdated?: () => void;
 }
 
-const statusConfig: Record<string, { color: string; label_en: string; label_pt: string }> = {
-  posted: { color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', label_en: 'Posted', label_pt: 'Publicado' },
-  applied: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', label_en: 'Applied', label_pt: 'Candidaturas' },
-  accepted: { color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300', label_en: 'Accepted', label_pt: 'Aceite' },
-  on_the_way: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', label_en: 'On the Way', label_pt: 'A Caminho' },
-  arrived: { color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300', label_en: 'Arrived', label_pt: 'Chegou' },
-  job_started: { color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300', label_en: 'Job Started', label_pt: 'Trabalho Iniciado' },
-  in_progress: { color: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300', label_en: 'In Progress', label_pt: 'Em Progresso' },
-  completed: { color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', label_en: 'Completed', label_pt: 'Concluído' },
-  cancelled: { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300', label_en: 'Cancelled', label_pt: 'Cancelado' },
-};
+const statusConfig: Record<string, { color: string; label_en: string; label_pt: string }> = Object.fromEntries(
+  Object.entries(sharedStatusConfig).map(([k, v]) => [k, { color: v.color, label_en: v.label_en, label_pt: v.label_pt }])
+);
 
 const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: BookingDetailSheetProps) => {
   const { language } = useLanguage();

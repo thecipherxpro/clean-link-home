@@ -36,6 +36,8 @@ interface BookingFull {
   created_at: string;
   customer_id: string;
   provider_id: string | null;
+  address_id: string;
+  package_id: string;
   completion_photo_url: string | null;
   job_started_at: string | null;
   schedule_id: string | null;
