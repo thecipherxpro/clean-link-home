@@ -165,6 +165,44 @@ export type Database = {
           },
         ]
       }
+      customer_reviews: {
+        Row: {
+          booking_id: string
+          comment: string | null
+          created_at: string
+          customer_id: string
+          id: string
+          provider_id: string
+          rating: number
+        }
+        Insert: {
+          booking_id: string
+          comment?: string | null
+          created_at?: string
+          customer_id: string
+          id?: string
+          provider_id: string
+          rating: number
+        }
+        Update: {
+          booking_id?: string
+          comment?: string | null
+          created_at?: string
+          customer_id?: string
+          id?: string
+          provider_id?: string
+          rating?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_transactions: {
         Row: {
           amount: number
@@ -865,6 +903,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_customer_rating: {
+        Args: { _customer_id: string }
+        Returns: {
+          avg_rating: number
+          review_count: number
+        }[]
+      }
       get_provider_rating: {
         Args: { _provider_id: string }
         Returns: {
