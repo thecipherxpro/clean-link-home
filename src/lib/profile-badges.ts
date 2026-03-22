@@ -28,7 +28,7 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
   if (input.role === 'customer') {
     if (daysSinceCreation < 20) {
       badges.push({
-        icon: Sparkles,
+        icon: Zap,
         label: 'New Customer',
         labelPt: 'Novo Cliente',
         colorClass: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
@@ -37,7 +37,7 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
     }
     if (input.bookingCount >= 10) {
       badges.push({
-        icon: CalendarCheck,
+        icon: CalendarCheck2,
         label: 'Big Booker',
         labelPt: 'Grande Reservador',
         colorClass: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
@@ -46,7 +46,7 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
     }
     if (input.reviewCount > 0 && input.avgRating === 5) {
       badges.push({
-        icon: Star,
+        icon: Award,
         label: 'Top Rated',
         labelPt: 'Melhor Avaliado',
         colorClass: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
@@ -58,7 +58,7 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
   if (input.role === 'provider') {
     if (daysSinceCreation < 20) {
       badges.push({
-        icon: Sparkles,
+        icon: Zap,
         label: 'New',
         labelPt: 'Novo',
         colorClass: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
@@ -67,7 +67,7 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
     }
     if (input.isVerified) {
       badges.push({
-        icon: ShieldCheck,
+        icon: BadgeCheck,
         label: 'Verified',
         labelPt: 'Verificado',
         colorClass: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
@@ -76,7 +76,7 @@ export function getProfileBadges(input: BadgeInput): ProfileBadgeDef[] {
     }
     if (input.reviewCount > 0 && input.avgRating === 5) {
       badges.push({
-        icon: Star,
+        icon: Crown,
         label: 'Book Me Now',
         labelPt: 'Reserve Agora',
         colorClass: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
