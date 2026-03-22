@@ -13,7 +13,7 @@ import { useCustomerRating } from '@/hooks/use-customer-rating';
 import { useProfileStats } from '@/hooks/use-profile-stats';
 import { getProfileBadges } from '@/lib/profile-badges';
 import {
-  ArrowLeft, Share2, User, Globe, Heart,
+  ArrowLeft, Share2, User, Globe, Heart, Star,
   Briefcase, CalendarDays, XCircle, CheckCircle2, ClipboardList,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
