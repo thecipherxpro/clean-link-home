@@ -64,7 +64,7 @@ const ReviewSheet = ({ open, onOpenChange, bookingId, providerId, onReviewSubmit
             <p className="text-sm text-muted-foreground mb-4">
               {pt ? 'Como foi a sua experiência?' : 'How was your experience?'}
             </p>
-            <StarRating rating={rating} size="lg" interactive onRate={setRating} />
+            <StarRating rating={rating} size="lg" interactive onRate={setRating} variant="customer" />
             {rating > 0 && (
               <p className="text-sm font-medium text-foreground mt-2">
                 {rating === 1 ? (pt ? 'Mau' : 'Poor') :

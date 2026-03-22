@@ -65,7 +65,7 @@ const ProviderProfileCard = ({
             </span>
           ) : (
             <>
-              <StarRating rating={avgRating} size="sm" />
+              <StarRating rating={avgRating} size="sm" variant="provider" />
               <span className="text-[11px] font-medium text-muted-foreground">
                 {avgRating} ({reviewCount})
               </span>

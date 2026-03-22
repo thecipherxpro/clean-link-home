@@ -166,7 +166,7 @@ const ProviderPublicProfile = () => {
           <div className="flex items-center gap-1.5 mt-1">
             {reviewCount > 0 ? (
               <>
-                <StarRating rating={avgRating} size="sm" />
+                <StarRating rating={avgRating} size="sm" variant="provider" />
                 <span className="text-sm font-medium text-foreground">{avgRating}</span>
                 <span className="text-xs text-muted-foreground">({reviewCount} {language === 'pt' ? 'avaliações' : 'reviews'})</span>
               </>

@@ -99,7 +99,7 @@ const ReviewList = ({ providerId }: ReviewListProps) => {
                 </p>
               </div>
             </div>
-            <StarRating rating={review.rating} size="sm" />
+            <StarRating rating={review.rating} size="sm" variant="customer" />
           </div>
           {review.comment && (
             <p className="text-sm text-foreground/80 leading-relaxed">{review.comment}</p>
