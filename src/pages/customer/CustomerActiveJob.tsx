@@ -597,6 +597,7 @@ const CustomerActiveJob = () => {
           )}
         </div>
       )}
+      </SwipeableTabContent>
 
       {/* Bottom Sticky Receipt Button */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-background border-t border-border p-4 safe-bottom">
