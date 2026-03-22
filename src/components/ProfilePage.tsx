@@ -205,6 +205,7 @@ const ProfilePage = () => {
           <ProfileCompletionBanner
             percent={completionPercent}
             onEditNow={() => isProvider ? setShowEditProfile(true) : handleEdit()}
+            role={isProvider ? 'provider' : 'customer'}
           />
         </div>
       )}
