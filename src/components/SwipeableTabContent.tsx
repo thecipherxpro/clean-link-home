@@ -1,20 +1,17 @@
-import { useRef, useCallback, useState } from 'react';
-import { motion, AnimatePresence, type PanInfo } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface SwipeableTabContentProps {
   tabKeys: string[];
   activeTab: string;
   onTabChange: (key: string) => void;
   children: React.ReactNode;
-  direction?: number;
   className?: string;
-  /** Minimum horizontal swipe distance in px (default 50) */
-  threshold?: number;
 }
 
 const variants = {
   enter: (dir: number) => ({
-    x: dir > 0 ? '40%' : '-40%',
+    x: dir > 0 ? '30%' : '-30%',
     opacity: 0,
   }),
   center: {
@@ -22,7 +19,7 @@ const variants = {
     opacity: 1,
   },
   exit: (dir: number) => ({
-    x: dir > 0 ? '-40%' : '40%',
+    x: dir > 0 ? '-15%' : '15%',
     opacity: 0,
   }),
 };
@@ -33,36 +30,13 @@ const SwipeableTabContent = ({
   onTabChange,
   children,
   className = '',
-  threshold = 50,
 }: SwipeableTabContentProps) => {
   const [direction, setDirection] = useState(0);
+  const prevTab = useRef(activeTab);
   const startX = useRef(0);
   const startY = useRef(0);
-  const swiping = useRef(false);
 
-  const handleDragEnd = useCallback(
-    (_: any, info: PanInfo) => {
-      const { offset, velocity } = info;
-      // Ignore vertical-dominant swipes
-      if (Math.abs(offset.y) > Math.abs(offset.x)) return;
-
-      const idx = tabKeys.indexOf(activeTab);
-      const swipeThreshold = threshold;
-      const velocityThreshold = 300;
-
-      if ((offset.x < -swipeThreshold || velocity.x < -velocityThreshold) && idx < tabKeys.length - 1) {
-        setDirection(1);
-        onTabChange(tabKeys[idx + 1]);
-      } else if ((offset.x > swipeThreshold || velocity.x > velocityThreshold) && idx > 0) {
-        setDirection(-1);
-        onTabChange(tabKeys[idx - 1]);
-      }
-    },
-    [activeTab, tabKeys, onTabChange, threshold]
-  );
-
-  // Track direction when tab changes externally (tap)
-  const prevTab = useRef(activeTab);
+  // Track direction when tab changes
   if (prevTab.current !== activeTab) {
     const prevIdx = tabKeys.indexOf(prevTab.current);
     const nextIdx = tabKeys.indexOf(activeTab);
@@ -71,8 +45,40 @@ const SwipeableTabContent = ({
     prevTab.current = activeTab;
   }
 
+  // Touch handlers for swipe detection (works well with scrolling)
+  const onTouchStart = (e: React.TouchEvent) => {
+    startX.current = e.touches[0].clientX;
+    startY.current = e.touches[0].clientY;
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const dx = e.changedTouches[0].clientX - startX.current;
+    const dy = e.changedTouches[0].clientY - startY.current;
+
+    // Ignore vertical-dominant or short swipes
+    if (Math.abs(dy) > Math.abs(dx)) return;
+    if (Math.abs(dx) < 50) return;
+
+    // Ignore swipes on interactive elements
+    const target = e.target as HTMLElement;
+    if (target.closest('input, textarea, select, [data-no-swipe], .overflow-x-auto, button, a')) return;
+
+    const idx = tabKeys.indexOf(activeTab);
+    if (dx < -50 && idx < tabKeys.length - 1) {
+      if (navigator.vibrate) navigator.vibrate(8);
+      onTabChange(tabKeys[idx + 1]);
+    } else if (dx > 50 && idx > 0) {
+      if (navigator.vibrate) navigator.vibrate(8);
+      onTabChange(tabKeys[idx - 1]);
+    }
+  };
+
   return (
-    <div className={`overflow-hidden ${className}`}>
+    <div
+      className={`overflow-hidden ${className}`}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
       <AnimatePresence mode="popLayout" custom={direction} initial={false}>
         <motion.div
           key={activeTab}
@@ -82,14 +88,9 @@ const SwipeableTabContent = ({
           animate="center"
           exit="exit"
           transition={{
-            x: { type: 'spring', stiffness: 400, damping: 35, mass: 0.8 },
-            opacity: { duration: 0.15 },
+            x: { type: 'spring', stiffness: 500, damping: 40, mass: 0.6 },
+            opacity: { duration: 0.12 },
           }}
-          drag="x"
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.12}
-          onDragEnd={handleDragEnd}
-          style={{ touchAction: 'pan-y' }}
         >
           {children}
         </motion.div>
