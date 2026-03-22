@@ -12,10 +12,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { MobileAlertSheet } from '@/components/ui/mobile-alert-sheet';
 import {
-  MobileSheet, MobileSheetContent, MobileSheetHeader, MobileSheetTitle,
-  MobileSheetDescription, MobileSheetBody, MobileSheetFooter,
-} from '@/components/ui/mobile-sheet';
-import {
   Calendar, Clock, MapPin, Timer, ChevronRight, Users, Briefcase,
   CheckCircle2, XCircle, Eye, Play, ArrowRight, Zap,
   Package, Repeat, Pause,

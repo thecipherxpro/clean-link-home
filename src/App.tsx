@@ -107,6 +107,7 @@ const App = () => (
               <Route path="/customer/payments" element={<ProtectedRoute allowedRoles={['customer']}><CustomerPayments /></ProtectedRoute>} />
               <Route path="/customer/booking/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><BookingDetail /></ProtectedRoute>} />
               <Route path="/customer/active-job/:bookingId" element={<ProtectedRoute allowedRoles={['customer']}><CustomerActiveJob /></ProtectedRoute>} />
+              <Route path="/customer/schedule/:scheduleId" element={<ProtectedRoute allowedRoles={['customer']}><CustomerScheduleDetail /></ProtectedRoute>} />
               <Route path="/customer/help" element={<ProtectedRoute allowedRoles={['customer']}><HelpPage /></ProtectedRoute>} />
               <Route path="/customer/notifications" element={<ProtectedRoute allowedRoles={['customer']}><NotificationsPage /></ProtectedRoute>} />
               <Route path="/customer/schedules" element={<Navigate to="/customer/bookings" replace />} />
