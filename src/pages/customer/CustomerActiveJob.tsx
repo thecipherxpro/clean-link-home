@@ -379,54 +379,20 @@ const CustomerActiveJob = () => {
             </>
           )}
 
-          {/* Provider Section — Fix #2: Real rating */}
-          {providerProfile && (
+          {/* Provider Section */}
+          {providerProfile && booking.provider_id && (
             <>
               <div className="pt-5 pb-5">
-                <div className="flex items-center">
-                  <UserAvatar
-                    firstName={providerProfile.first_name}
-                    lastName={providerProfile.last_name}
-                    avatarUrl={providerProfile.avatar_url}
-                    size="md"
-                    className="h-14 w-14 text-lg"
-                  />
-                  <div className="flex-1 min-w-0 ml-3.5">
-                    <p className="text-lg font-black tracking-[-0.03em] text-foreground truncate leading-tight">
-                      {providerProfile.first_name} {providerProfile.last_name}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-1.5 py-[2px] rounded">
-                        {pt ? 'Prestador' : 'Provider'}
-                      </span>
-                      {/* Fix #2: Real rating from useProviderRating */}
-                      {reviewCount > 0 ? (
-                        <div className="flex items-center gap-1">
-                          <StarRating rating={avgRating} size="sm" variant="provider" />
-                          <span className="text-[11px] text-muted-foreground/70">({reviewCount})</span>
-                        </div>
-                      ) : (
-                        <span className="text-[11px] text-muted-foreground/70">{pt ? 'Novo' : 'New'}</span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex gap-2 shrink-0 ml-3">
-                    {/* Fix #3: Chat navigation with booking ID */}
-                    <button
-                      onClick={() => navigate(`/customer/chat?booking=${booking.id}`)}
-                      className="h-8 w-8 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
-                    >
-                      <img src={iconChat} alt="Chat" className="h-4 w-4" />
-                    </button>
-                    {providerProfile.phone && (
-                      <a href={`tel:${providerProfile.phone}`}>
-                        <span className="h-8 w-8 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">
-                          <img src={iconCall} alt="Call" className="h-4 w-4" />
-                        </span>
-                      </a>
-                    )}
-                  </div>
-                </div>
+                <ProviderBannerCard
+                  providerId={booking.provider_id}
+                  firstName={providerProfile.first_name}
+                  lastName={providerProfile.last_name}
+                  avatarUrl={providerProfile.avatar_url}
+                  rating={avgRating}
+                  reviewCount={reviewCount}
+                  phone={providerProfile.phone}
+                  onChat={() => navigate(`/customer/chat?booking=${booking.id}`)}
+                />
               </div>
             </>
           )}
