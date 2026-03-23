@@ -146,7 +146,7 @@ const NotificationItem = ({
     <div className="relative overflow-hidden rounded-2xl">
       {/* Delete background */}
       <div className="absolute inset-0 flex items-center justify-end rounded-2xl bg-muted-foreground/20 px-5">
-        <Trash2 className="h-5 w-5 text-white" />
+        <Trash2 className="h-5 w-5 text-muted-foreground" />
       </div>
 
       {/* Card */}
