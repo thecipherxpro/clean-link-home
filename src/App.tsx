@@ -44,10 +44,12 @@ import ProviderBookings from "./pages/provider/ProviderBookings";
 import ProviderWallet from "./pages/provider/ProviderWallet";
 import ProviderProfile from "./pages/provider/ProviderProfile";
 import ProviderSettings from "./pages/provider/ProviderSettings";
-// ProviderPublicProfile replaced by shared PublicProfile
 import ProviderChat from "./pages/provider/ProviderChat";
 import ProviderActiveJob from "./pages/provider/ProviderActiveJob";
 import ProviderActive from "./pages/provider/ProviderActive";
+import ProviderJobDetail from "./pages/provider/ProviderJobDetail";
+import ProviderBookingDetail from "./pages/provider/ProviderBookingDetail";
+import ProviderRecurringJobDetail from "./pages/provider/ProviderRecurringJobDetail";
 
 // Admin
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -125,6 +127,9 @@ const App = () => (
               <Route path="/provider/profile" element={<ProtectedRoute allowedRoles={['provider']}><ProviderProfile /></ProtectedRoute>} />
               <Route path="/provider/chat" element={<ProtectedRoute allowedRoles={['provider']}><ProviderChat /></ProtectedRoute>} />
               <Route path="/provider/active-job/:bookingId" element={<ProtectedRoute allowedRoles={['provider']}><ProviderActiveJob /></ProtectedRoute>} />
+              <Route path="/provider/job/:bookingId" element={<ProtectedRoute allowedRoles={['provider']}><ProviderJobDetail /></ProtectedRoute>} />
+              <Route path="/provider/booking/:bookingId" element={<ProtectedRoute allowedRoles={['provider']}><ProviderBookingDetail /></ProtectedRoute>} />
+              <Route path="/provider/recurring-job/:scheduleId" element={<ProtectedRoute allowedRoles={['provider']}><ProviderRecurringJobDetail /></ProtectedRoute>} />
               <Route path="/provider/settings" element={<ProtectedRoute allowedRoles={['provider']}><ProviderSettings /></ProtectedRoute>} />
               <Route path="/provider/help" element={<ProtectedRoute allowedRoles={['provider']}><HelpPage /></ProtectedRoute>} />
               <Route path="/provider/notifications" element={<ProtectedRoute allowedRoles={['provider']}><NotificationsPage /></ProtectedRoute>} />

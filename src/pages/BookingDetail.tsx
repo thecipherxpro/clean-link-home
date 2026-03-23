@@ -87,8 +87,12 @@ const BookingDetail = () => {
     }
   }
 
-  // For provider role: use UpcomingBookingDetail as a generic view (provider gets same layout)
-  // They share mostly the same info — provider sees customer info instead
+  // For provider role: redirect to provider-specific detail page
+  if (role === 'provider') {
+    navigate(`/provider/booking/${booking.id}`, { replace: true });
+    return null;
+  }
+
   return <UpcomingBookingDetail booking={booking} />;
 };
 
