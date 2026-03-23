@@ -675,49 +675,16 @@ const ProviderActiveJob = () => {
           </TabsContent>
 
           {/* Tasks Tab */}
-          <TabsContent value="tasks" className="rounded-2xl border border-border bg-card p-4">
-            {taskList.length > 0 && (
-              <div className="mb-3">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                    {pt ? 'Progresso' : 'Progress'}
-                  </p>
-                  <p className="text-xs font-medium text-muted-foreground">{checkedCount}/{taskList.length}</p>
-                </div>
-                <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-primary transition-all duration-300"
-                    style={{ width: `${(checkedCount / taskList.length) * 100}%` }}
-                  />
-                </div>
-              </div>
-            )}
-            <div className="space-y-2">
-              {taskList.map(task => (
-                <label
-                  key={task.id}
-                  className={cn(
-                    'flex items-center gap-3 rounded-xl p-3 cursor-pointer transition-colors border',
-                    checkedTasks[task.id]
-                      ? 'bg-primary/5 border-primary/20'
-                      : 'bg-background border-border hover:bg-muted/50'
-                  )}
-                >
-                  <Checkbox
-                    checked={!!checkedTasks[task.id]}
-                    onCheckedChange={(checked) =>
-                      setCheckedTasks(prev => ({ ...prev, [task.id]: !!checked }))
-                    }
-                  />
-                  <span className={cn(
-                    'text-sm',
-                    checkedTasks[task.id] ? 'line-through text-muted-foreground' : 'text-foreground'
-                  )}>
-                    {task.label}
-                  </span>
-                </label>
-              ))}
-            </div>
+          <TabsContent value="tasks" className="mt-3">
+            <CleaningTasksView
+              numBedrooms={booking.addresses?.num_bedrooms || 0}
+              propertyType={booking.addresses?.property_type || 'apartment'}
+              extras={extras}
+              checkedTasks={checkedTasks}
+              onToggleTask={(taskId, checked) =>
+                setCheckedTasks(prev => ({ ...prev, [taskId]: checked }))
+              }
+            />
           </TabsContent>
         </Tabs>
 
