@@ -160,7 +160,7 @@ const NotificationItem = ({
           'relative flex gap-3 rounded-2xl border p-3.5 transition-colors cursor-pointer',
           n.read
             ? 'border-border/40 bg-card'
-            : 'border-border bg-accent/50'
+            : 'border-blue-200/60 bg-blue-50/50 dark:border-blue-900/30 dark:bg-blue-950/20'
         )}
       >
         <div
