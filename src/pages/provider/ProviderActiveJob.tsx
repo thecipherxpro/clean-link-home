@@ -17,7 +17,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
   Navigation, Phone, Camera, Clock, Play, CheckCircle,
   MapPin, Package, Calendar, Timer, AlertCircle, Home, FileText, ListChecks,
-  DollarSign,
+  DollarSign, PawPrint, StickyNote, MessageSquare, BedDouble, Building2,
+  ShieldAlert,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
