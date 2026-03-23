@@ -423,6 +423,7 @@ const ProviderJobs = () => {
       </SwipeableTabContent>
       <BottomNav />
     </div>
+    </FeatureIntroScreen>
   );
 };
 
