@@ -6,7 +6,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import PortalHeader from '@/components/PortalHeader';
-import CustomerBannerCard from '@/components/booking/CustomerBannerCard';
+import ProfileBannerCard from '@/components/booking/ProfileBannerCard';
+import { useCustomerRating } from '@/hooks/use-customer-rating';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -57,7 +58,7 @@ const ProviderRecurringJobDetail = () => {
   const [applyOpen, setApplyOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [applying, setApplying] = useState(false);
-
+  const customerRating = useCustomerRating(bookings[0]?.customer_id);
   useEffect(() => {
     if (!scheduleId || !user) return;
     const load = async () => {
@@ -323,11 +324,14 @@ const ProviderRecurringJobDetail = () => {
         <>
           <div className="px-5">
             <SectionTitle label={pt ? 'Cliente' : 'Customer'} />
-            <CustomerBannerCard
-              customerId={first.customer_id}
+            <ProfileBannerCard
+              userId={first.customer_id}
               firstName={customer.first_name}
               lastName={customer.last_name}
               avatarUrl={customer.avatar_url}
+              rating={customerRating?.avgRating || 0}
+              reviewCount={customerRating?.reviewCount || 0}
+              statsLabel={pt ? 'reservas' : 'bookings'}
             />
           </div>
           <SectionDivider />

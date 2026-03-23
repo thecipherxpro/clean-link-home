@@ -4,7 +4,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useProviderRating } from '@/hooks/use-provider-rating';
 import PortalHeader from '@/components/PortalHeader';
-import ProviderBannerCard from './ProviderBannerCard';
+import ProfileBannerCard from './ProfileBannerCard';
 import RefundSheet from '@/components/payment/RefundSheet';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -73,14 +73,14 @@ const UpcomingBookingDetail = ({ booking }: { booking: BookingFull }) => {
           {/* Provider Banner */}
           {provider && booking.provider_id && (
             <div className="mb-2">
-              <ProviderBannerCard
-                providerId={booking.provider_id}
+              <ProfileBannerCard
+                userId={booking.provider_id}
                 firstName={provider.first_name}
                 lastName={provider.last_name}
                 avatarUrl={provider.avatar_url}
                 rating={avgRating}
                 reviewCount={reviewCount}
-                phone={provider.phone}
+                statsLabel={pt ? 'trabalhos' : 'jobs'}
                 onChat={() => navigate(`/customer/chat?booking=${booking.id}`)}
               />
             </div>

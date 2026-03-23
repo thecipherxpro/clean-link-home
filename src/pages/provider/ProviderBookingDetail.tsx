@@ -4,7 +4,8 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
-import CustomerBannerCard from '@/components/booking/CustomerBannerCard';
+import ProfileBannerCard from '@/components/booking/ProfileBannerCard';
+import { useCustomerRating } from '@/hooks/use-customer-rating';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -32,6 +33,7 @@ const ProviderBookingDetail = () => {
   const [booking, setBooking] = useState<BookingFull | null>(null);
   const [customer, setCustomer] = useState<PersonProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const customerRating = useCustomerRating(booking?.customer_id);
 
   useEffect(() => {
     if (!bookingId) return;
@@ -167,17 +169,18 @@ const ProviderBookingDetail = () => {
 
       <SectionDivider />
 
-      {/* ── Customer ── */}
       {customer && (
         <>
           <div className="px-5">
             <SectionTitle label={pt ? 'Cliente' : 'Customer'} />
-            <CustomerBannerCard
-              customerId={booking.customer_id}
+            <ProfileBannerCard
+              userId={booking.customer_id}
               firstName={customer.first_name}
               lastName={customer.last_name}
               avatarUrl={customer.avatar_url}
-              phone={customer.phone}
+              rating={customerRating?.avgRating || 0}
+              reviewCount={customerRating?.reviewCount || 0}
+              statsLabel={pt ? 'reservas' : 'bookings'}
               onChat={() => navigate('/provider/chat')}
             />
           </div>

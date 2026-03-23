@@ -7,7 +7,8 @@ import { useToast } from '@/hooks/use-toast';
 import PortalHeader from '@/components/PortalHeader';
 import JobStatusStepper, { STATUS_ORDER } from '@/components/JobStatusStepper';
 import ExtraTimeRequestSheet from '@/components/ExtraTimeRequestSheet';
-import CustomerBannerCard from '@/components/booking/CustomerBannerCard';
+import ProfileBannerCard from '@/components/booking/ProfileBannerCard';
+import { useCustomerRating } from '@/hooks/use-customer-rating';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -95,6 +96,8 @@ const ProviderActiveJob = () => {
     supabase.from('profiles').select('first_name, last_name, avatar_url, phone').eq('user_id', booking.customer_id).single()
       .then(({ data }) => setCustomerProfile(data || null));
   }, [booking?.customer_id]);
+
+  const customerRating = useCustomerRating(booking?.customer_id);
 
   // Realtime subscription
   useEffect(() => {
@@ -328,14 +331,15 @@ const ProviderActiveJob = () => {
 
         {/* Customer Card */}
         {customerProfile && (
-          <CustomerBannerCard
-            customerId={booking.customer_id}
+          <ProfileBannerCard
+            userId={booking.customer_id}
             firstName={customerProfile.first_name}
             lastName={customerProfile.last_name}
             avatarUrl={customerProfile.avatar_url}
-            phone={customerProfile.phone}
+            rating={customerRating?.avgRating || 0}
+            reviewCount={customerRating?.reviewCount || 0}
+            statsLabel={pt ? 'reservas' : 'bookings'}
             onChat={() => navigate(`/provider/chat?booking=${booking.id}`)}
-            onCall={callNumber ? () => window.open(`tel:${callNumber}`) : undefined}
           />
         )}
 
