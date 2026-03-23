@@ -44,10 +44,12 @@ import ProviderBookings from "./pages/provider/ProviderBookings";
 import ProviderWallet from "./pages/provider/ProviderWallet";
 import ProviderProfile from "./pages/provider/ProviderProfile";
 import ProviderSettings from "./pages/provider/ProviderSettings";
-// ProviderPublicProfile replaced by shared PublicProfile
 import ProviderChat from "./pages/provider/ProviderChat";
 import ProviderActiveJob from "./pages/provider/ProviderActiveJob";
 import ProviderActive from "./pages/provider/ProviderActive";
+import ProviderJobDetail from "./pages/provider/ProviderJobDetail";
+import ProviderBookingDetail from "./pages/provider/ProviderBookingDetail";
+import ProviderRecurringJobDetail from "./pages/provider/ProviderRecurringJobDetail";
 
 // Admin
 import AdminLayout from "./pages/admin/AdminLayout";
