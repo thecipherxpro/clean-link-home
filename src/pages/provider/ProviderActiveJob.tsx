@@ -72,6 +72,7 @@ const ProviderActiveJob = () => {
   const [timeUpSheetOpen, setTimeUpSheetOpen] = useState(false);
   const [photoSheetOpen, setPhotoSheetOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
   const [pendingRequest, setPendingRequest] = useState<any>(null);
   const [checkedTasks, setCheckedTasks] = useState<Record<string, boolean>>({});
 
