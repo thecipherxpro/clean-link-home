@@ -132,7 +132,25 @@ const ProviderJobs = () => {
     }
   };
 
+  const JOB_MARKET_FEATURES = [
+    { icon: Search, textEn: 'Browse available cleaning jobs near you', textPt: 'Veja trabalhos de limpeza disponíveis perto de si' },
+    { icon: DollarSign, textEn: 'See earnings upfront before applying', textPt: 'Veja os ganhos antes de se candidatar' },
+    { icon: Star, textEn: 'Build your reputation with reviews & ratings', textPt: 'Construa sua reputação com avaliações' },
+    { icon: Shield, textEn: 'Secure payments processed through the platform', textPt: 'Pagamentos seguros processados pela plataforma' },
+  ];
+
   return (
+    <FeatureIntroScreen
+      featureKey="job_market"
+      heroImage={jobMarketHero}
+      heroAlt="Job market"
+      titleEn="Job Market"
+      titlePt="Mercado de Trabalhos"
+      features={JOB_MARKET_FEATURES}
+      ctaEn="Explore Jobs"
+      ctaPt="Explorar Trabalhos"
+      onBack={() => navigate(-1)}
+    >
     <div className="min-h-screen pb-nav bg-background">
       <PortalHeader title={t('job_market')} showBack />
       <StickyTabBar tabs={tabs} activeTab={tab} onTabChange={setTab} />
