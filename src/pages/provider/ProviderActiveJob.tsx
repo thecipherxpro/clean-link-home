@@ -550,8 +550,8 @@ const ProviderActiveJob = () => {
             <TabsTrigger value="tasks" className="rounded-lg gap-1.5 text-xs">
               <ListChecks className="h-3.5 w-3.5" />
               {pt ? 'Tarefas' : 'Tasks'}
-              {taskList.length > 0 && (
-                <span className="ml-1 text-[10px] text-muted-foreground">{checkedCount}/{taskList.length}</span>
+              {allRoomTasks > 0 && (
+                <span className="ml-1 text-[10px] text-muted-foreground">{allRoomTasks}</span>
               )}
             </TabsTrigger>
           </TabsList>
