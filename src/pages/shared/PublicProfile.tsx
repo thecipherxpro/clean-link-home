@@ -251,14 +251,18 @@ const PublicProfile = () => {
           })()}
         </div>
 
-        {/* Badge pill */}
-        {topBadge && (
-          <div className={cn(
-            'flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold mt-2',
-            topBadge.colorClass
-          )}>
-            <topBadge.icon className="h-3 w-3" />
-            {pt ? topBadge.labelPt : topBadge.label}
+        {/* Badge pills */}
+        {badges.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-1.5 mt-2">
+            {badges.map((badge, i) => (
+              <div key={i} className={cn(
+                'flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                badge.colorClass
+              )}>
+                <badge.icon className="h-3 w-3" />
+                {pt ? badge.labelPt : badge.label}
+              </div>
+            ))}
           </div>
         )}
 
