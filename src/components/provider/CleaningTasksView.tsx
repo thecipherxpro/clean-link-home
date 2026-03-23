@@ -206,52 +206,72 @@ const CleaningTasksView = ({
               )}
             >
               {/* Room Header */}
-              <button
-                onClick={() => toggleRoom(room.id)}
-                className="w-full flex items-center gap-3 p-4 text-left active:scale-[0.98] transition-transform"
-              >
-                <div className={cn(
-                  'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors',
-                  complete ? 'bg-success/15' : room.bgColor,
-                )}>
-                  {complete ? (
-                    <CheckCircle2 className="h-5 w-5 text-success" />
-                  ) : (
-                    <Icon className={cn('h-5 w-5', room.color)} />
-                  )}
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <p className={cn(
-                    'text-sm font-bold',
-                    complete ? 'text-success' : 'text-foreground'
+              <div className="flex items-center p-4 gap-3">
+                <button
+                  onClick={() => toggleRoom(room.id)}
+                  className="flex items-center gap-3 flex-1 min-w-0 text-left active:scale-[0.98] transition-transform"
+                >
+                  <div className={cn(
+                    'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors',
+                    complete ? 'bg-success/15' : room.bgColor,
                   )}>
-                    {pt ? room.label_pt : room.label_en}
-                  </p>
-                  <div className="flex items-center gap-2 mt-1">
-                    <div className="flex-1 h-1 rounded-full bg-muted/60 overflow-hidden max-w-[100px]">
-                      <div
-                        className={cn(
-                          'h-full rounded-full transition-all duration-300',
-                          complete ? 'bg-success' : 'bg-primary'
-                        )}
-                        style={{ width: `${total > 0 ? (done / total) * 100 : 0}%` }}
-                      />
-                    </div>
-                    <span className={cn(
-                      'text-[11px] font-semibold',
-                      complete ? 'text-success' : 'text-muted-foreground'
-                    )}>
-                      {done}/{total}
-                    </span>
+                    {complete ? (
+                      <CheckCircle2 className="h-5 w-5 text-success" />
+                    ) : (
+                      <Icon className={cn('h-5 w-5', room.color)} />
+                    )}
                   </div>
-                </div>
 
-                <ChevronDown className={cn(
-                  'h-4 w-4 text-muted-foreground/50 shrink-0 transition-transform duration-200',
-                  isExpanded && 'rotate-180'
-                )} />
-              </button>
+                  <div className="flex-1 min-w-0">
+                    <p className={cn(
+                      'text-sm font-bold',
+                      complete ? 'text-success' : 'text-foreground'
+                    )}>
+                      {pt ? room.label_pt : room.label_en}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <div className="flex-1 h-1 rounded-full bg-muted/60 overflow-hidden max-w-[100px]">
+                        <div
+                          className={cn(
+                            'h-full rounded-full transition-all duration-300',
+                            complete ? 'bg-success' : 'bg-primary'
+                          )}
+                          style={{ width: `${total > 0 ? (done / total) * 100 : 0}%` }}
+                        />
+                      </div>
+                      <span className={cn(
+                        'text-[11px] font-semibold',
+                        complete ? 'text-success' : 'text-muted-foreground'
+                      )}>
+                        {done}/{total}
+                      </span>
+                    </div>
+                  </div>
+
+                  <ChevronDown className={cn(
+                    'h-4 w-4 text-muted-foreground/50 shrink-0 transition-transform duration-200',
+                    isExpanded && 'rotate-180'
+                  )} />
+                </button>
+
+                {/* Complete All toggle */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const allChecked = room.tasks.every(t => checkedTasks[t.id]);
+                    room.tasks.forEach(t => onToggleTask(t.id, !allChecked));
+                  }}
+                  className={cn(
+                    'shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-all active:scale-95',
+                    complete
+                      ? 'bg-success/15 text-success'
+                      : 'bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary'
+                  )}
+                >
+                  <CheckCircle2 className="h-3 w-3" />
+                  {complete ? (pt ? 'Feito' : 'Done') : (pt ? 'Tudo' : 'All')}
+                </button>
+              </div>
 
               {/* Expanded Task List */}
               <AnimatePresence>
