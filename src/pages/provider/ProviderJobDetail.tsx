@@ -269,29 +269,25 @@ const ProviderJobDetail = () => {
                 <AvatarImage src={customer.avatar_url || ''} />
                 <AvatarFallback className="bg-emerald-500/10 text-emerald-600 font-bold text-sm">{initials}</AvatarFallback>
               </Avatar>
-              <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 border-2 border-card">
-                <CheckCircle className="h-3 w-3 text-white" />
+              <span className="absolute -bottom-1 -left-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 border-2 border-card">
+                <CalendarCheck2 className="h-3 w-3 text-white" />
               </span>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-foreground">{customer.first_name} {customer.last_name}</p>
               <div className="flex items-center gap-1.5 mt-0.5">
-                {customerRating && customerRating.count > 0 ? (
-                  <>
-                    <StarRating rating={customerRating.avg} size="sm" variant="customer" />
-                    <span className="text-xs text-muted-foreground">
-                      {customerRating.avg.toFixed(1)} avg · {customerRating.count} {pt ? 'reservas' : 'bookings'}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-xs text-muted-foreground">{pt ? 'Novo cliente' : 'New customer'}</span>
-                )}
+                <StarRating rating={customerRating?.avg ?? 0} size="sm" variant="customer" />
+                <span className="text-xs text-muted-foreground">
+                  {customerRating && customerRating.count > 0
+                    ? `${customerRating.avg.toFixed(1)} avg · ${customerRating.count} ${pt ? 'reservas' : 'bookings'}`
+                    : `0 ${pt ? 'reservas' : 'bookings'}`}
+                </span>
               </div>
-              {/* Badge row */}
               {customerRating && customerRating.count >= 5 && (
                 <div className="mt-1">
-                  <Badge variant="secondary" className="rounded-full text-[9px] font-bold px-2 py-0 border-0 bg-emerald-500/10 text-emerald-600">
-                    🏠 {pt ? 'Reservas frequentes' : 'Big Booker'}
+                  <Badge variant="secondary" className="rounded-full text-[9px] font-bold px-2 py-0 border-0 bg-emerald-500/10 text-emerald-600 gap-1 inline-flex items-center">
+                    <CalendarCheck2 className="h-3 w-3" />
+                    {pt ? 'Reservas frequentes' : 'Big Booker'}
                   </Badge>
                 </div>
               )}
