@@ -4,7 +4,8 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
-import CustomerBannerCard from '@/components/booking/CustomerBannerCard';
+import ProfileBannerCard from '@/components/booking/ProfileBannerCard';
+import { useCustomerRating } from '@/hooks/use-customer-rating';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {

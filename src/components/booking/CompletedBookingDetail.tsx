@@ -81,14 +81,14 @@ const CompletedBookingDetail = ({ booking }: { booking: BookingFull }) => {
           {/* Provider Banner */}
           {provider && booking.provider_id && (
             <div className="mb-2">
-              <ProviderBannerCard
-                providerId={booking.provider_id}
+              <ProfileBannerCard
+                userId={booking.provider_id}
                 firstName={provider.first_name}
                 lastName={provider.last_name}
                 avatarUrl={provider.avatar_url}
                 rating={avgRating}
                 reviewCount={reviewCount}
-                phone={provider.phone}
+                statsLabel={pt ? 'trabalhos' : 'jobs'}
                 onChat={() => navigate(`/customer/chat?booking=${booking.id}`)}
               />
             </div>
