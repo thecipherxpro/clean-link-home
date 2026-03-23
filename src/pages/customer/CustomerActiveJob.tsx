@@ -468,41 +468,6 @@ const CustomerActiveJob = () => {
 
           <Separator />
 
-          {/* Address & Layout */}
-          {addr && (
-            <>
-              <div className="py-5">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-                  <MapPin className="h-3 w-3 inline mr-1" />
-                  {pt ? 'Endereço' : 'Address'}
-                </p>
-                <p className="text-base font-bold text-foreground">{addr.street}</p>
-                <p className="text-sm text-muted-foreground">
-                  {addr.city}{addr.postal_code ? `, ${addr.postal_code}` : ''}
-                  {addr.state_province ? `, ${addr.state_province}` : ''}
-                  {addr.country ? ` — ${addr.country}` : ''}
-                </p>
-                <div className="flex gap-6 mt-4">
-                  <div className="flex items-center gap-2">
-                    <Building2 className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-[11px] text-muted-foreground uppercase">{pt ? 'Tipo' : 'Type'}</p>
-                      <p className="text-sm font-bold text-foreground capitalize">{addr.property_type || '—'}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <BedDouble className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-[11px] text-muted-foreground uppercase">{pt ? 'Quartos' : 'Bedrooms'}</p>
-                      <p className="text-sm font-bold text-foreground">{addr.num_bedrooms ?? '—'}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <Separator />
-            </>
-          )}
-
           {/* Instructions */}
           {addr?.instructions && (
             <>
