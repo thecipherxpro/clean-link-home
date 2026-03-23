@@ -58,7 +58,7 @@ const ProviderRecurringJobDetail = () => {
   const [applyOpen, setApplyOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [applying, setApplying] = useState(false);
-
+  const customerRating = useCustomerRating(bookings[0]?.customer_id);
   useEffect(() => {
     if (!scheduleId || !user) return;
     const load = async () => {
