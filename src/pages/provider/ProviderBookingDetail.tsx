@@ -33,6 +33,7 @@ const ProviderBookingDetail = () => {
   const [booking, setBooking] = useState<BookingFull | null>(null);
   const [customer, setCustomer] = useState<PersonProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const customerRating = useCustomerRating(booking?.customer_id);
 
   useEffect(() => {
     if (!bookingId) return;
