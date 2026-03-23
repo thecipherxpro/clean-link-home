@@ -344,39 +344,149 @@ const ProviderActiveJob = () => {
           />
         )}
 
-        {/* Earnings Hero */}
-        <div className="rounded-2xl bg-foreground p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
-            {pt ? 'Seus Ganhos' : 'Your Earnings'}
-          </p>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground mb-0.5">{pt ? 'Total' : 'Total'}</p>
-              <p className="text-lg font-black text-background">€{Number(booking.total_price).toFixed(2)}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground mb-0.5">{pt ? 'Taxa (15%)' : 'Fee (15%)'}</p>
-              <p className="text-lg font-black text-red-400">-€{calcPlatformFee(Number(booking.total_price)).toFixed(2)}</p>
-            </div>
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground mb-0.5">{pt ? 'Ganhos' : 'Earnings'}</p>
-              <p className="text-lg font-black text-emerald-400">€{calcProviderEarnings(Number(booking.total_price)).toFixed(2)}</p>
+        {/* 🐾 Pet Alert Banner */}
+        {booking.addresses?.has_pets && (
+          <div className="rounded-2xl border-2 border-amber-400/50 bg-amber-50 dark:bg-amber-900/20 p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/40">
+                <PawPrint className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                  {pt ? '⚠️ Esta casa tem animais' : '⚠️ This home has pets'}
+                </p>
+                <p className="text-xs text-amber-700/80 dark:text-amber-400/80 mt-0.5">
+                  {booking.addresses.pet_type && (
+                    <span className="capitalize font-semibold">{booking.addresses.pet_type}</span>
+                  )}
+                  {booking.addresses.pet_type && ' · '}
+                  {booking.addresses.pet_caged
+                    ? (pt ? 'Contido/Na gaiola' : 'Caged/Contained')
+                    : (pt ? 'Livre pela casa' : 'Free-roaming')}
+                </p>
+              </div>
             </div>
           </div>
+        )}
+
+        {/* 📝 Customer Instructions Callout */}
+        {booking.addresses?.instructions && (
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 mt-0.5">
+                <StickyNote className="h-4 w-4 text-primary" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-bold text-primary uppercase tracking-wider mb-1">
+                  {pt ? 'Instruções do Cliente' : 'Customer Instructions'}
+                </p>
+                <p className="text-sm text-foreground leading-relaxed">{booking.addresses.instructions}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 🏠 Property Brief */}
+        {booking.addresses && (
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-3">
+              {pt ? 'Detalhes da Propriedade' : 'Property Details'}
+            </p>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="flex flex-col items-center rounded-xl bg-muted/50 p-3">
+                {booking.addresses.property_type === 'house'
+                  ? <Home className="h-5 w-5 text-primary mb-1" />
+                  : <Building2 className="h-5 w-5 text-primary mb-1" />}
+                <p className="text-[11px] font-bold text-foreground text-center">
+                  {pt
+                    ? (booking.addresses.property_type === 'house' ? 'Moradia' : 'Apartamento')
+                    : (booking.addresses.property_type === 'house' ? 'House' : 'Apartment')}
+                </p>
+              </div>
+              <div className="flex flex-col items-center rounded-xl bg-muted/50 p-3">
+                <BedDouble className="h-5 w-5 text-primary mb-1" />
+                <p className="text-[11px] font-bold text-foreground">
+                  {booking.addresses.num_bedrooms || 0} {pt ? 'quartos' : 'beds'}
+                </p>
+              </div>
+              <div className="flex flex-col items-center rounded-xl bg-muted/50 p-3">
+                <Timer className="h-5 w-5 text-primary mb-1" />
+                <p className="text-[11px] font-bold text-foreground">
+                  {formatDuration(booking.total_time_minutes + booking.extra_time_minutes)}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 📱 Quick Action Row: Navigate · Call · Chat */}
+        <div className="grid grid-cols-3 gap-3">
+          <a href={getDirectionsUrl()} target="_blank" rel="noopener noreferrer" className="contents">
+            <button className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-4 active:scale-95 transition-transform">
+              <Navigation className="h-5 w-5 text-primary" />
+              <span className="text-[11px] font-bold text-foreground">{pt ? 'Direções' : 'Navigate'}</span>
+            </button>
+          </a>
+          {callNumber ? (
+            <a href={`tel:${callNumber}`} className="contents">
+              <button className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-4 active:scale-95 transition-transform">
+                <Phone className="h-5 w-5 text-primary" />
+                <span className="text-[11px] font-bold text-foreground">{pt ? 'Ligar' : 'Call'}</span>
+              </button>
+            </a>
+          ) : (
+            <button disabled className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-4 opacity-40">
+              <Phone className="h-5 w-5 text-muted-foreground" />
+              <span className="text-[11px] font-bold text-muted-foreground">{pt ? 'Ligar' : 'Call'}</span>
+            </button>
+          )}
+          <button
+            onClick={() => navigate(`/provider/chat?booking=${booking.id}`)}
+            className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-4 active:scale-95 transition-transform"
+          >
+            <MessageSquare className="h-5 w-5 text-primary" />
+            <span className="text-[11px] font-bold text-foreground">{pt ? 'Chat' : 'Chat'}</span>
+          </button>
         </div>
 
-        {/* Directions Button */}
-        <a href={getDirectionsUrl()} target="_blank" rel="noopener noreferrer">
-          <Button variant="outline" className="w-full rounded-xl gap-2 py-5">
-            <Navigation className="h-4 w-4" />
-            {pt ? 'Direções' : 'Directions'}
-          </Button>
-        </a>
+        {/* 👤 On-site Contact Card */}
+        {booking.addresses && !booking.addresses.is_self && booking.addresses.contact_name && (
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
+              {pt ? 'Contacto no Local' : 'On-site Contact'}
+            </p>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-bold text-foreground">{booking.addresses.contact_name}</p>
+                {booking.addresses.contact_phone && (
+                  <p className="text-xs text-muted-foreground">{booking.addresses.contact_phone}</p>
+                )}
+              </div>
+              {booking.addresses.contact_phone && (
+                <a href={`tel:${booking.addresses.contact_phone}`}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                >
+                  <Phone className="h-4 w-4" />
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Customer Notes */}
+        {booking.notes && (
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
+              {pt ? 'Notas do Cliente' : 'Customer Notes'}
+            </p>
+            <p className="text-sm text-foreground leading-relaxed">{booking.notes}</p>
+          </div>
+        )}
 
         {/* Map */}
         {booking.addresses && (
           <div className="rounded-2xl overflow-hidden border border-border">
-            <div className="relative w-full h-[200px] bg-muted">
+            <div className="relative w-full h-[180px] bg-muted">
               <iframe
                 title="Map"
                 width="100%"
