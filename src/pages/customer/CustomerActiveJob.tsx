@@ -12,24 +12,21 @@ import SwipeableTabContent from '@/components/SwipeableTabContent';
 import ExtraTimeApprovalSheet from '@/components/ExtraTimeApprovalSheet';
 import ReceiptSheet from '@/components/ReceiptSheet';
 import ReviewSheet from '@/components/ReviewSheet';
-import StarRating from '@/components/StarRating';
-import UserAvatar from '@/components/UserAvatar';
+import ProviderBannerCard from '@/components/booking/ProviderBannerCard';
 import { MobileAlertSheet } from '@/components/ui/mobile-alert-sheet';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Phone, Clock, MapPin, Timer, AlertCircle,
-  Home, LayoutGrid, Calendar, Play, CheckCircle, MessageCircle,
+  Clock, MapPin, Timer, AlertCircle,
+  Home, LayoutGrid, Calendar, Play, CheckCircle,
   PawPrint, StickyNote, BedDouble, Building2, FileText,
-  Sparkles, SprayCan, Shirt, CookingPot, Trash2, Wind, Droplets,
-  Star, XCircle, Receipt,
+  Sparkles, Package,
+  Star, XCircle,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
-import iconChat from '@/assets/icon-chat.svg';
-import iconCall from '@/assets/icon-call.svg';
 
 interface BookingFull {
   id: string;
@@ -382,54 +379,20 @@ const CustomerActiveJob = () => {
             </>
           )}
 
-          {/* Provider Section — Fix #2: Real rating */}
-          {providerProfile && (
+          {/* Provider Section */}
+          {providerProfile && booking.provider_id && (
             <>
               <div className="pt-5 pb-5">
-                <div className="flex items-center">
-                  <UserAvatar
-                    firstName={providerProfile.first_name}
-                    lastName={providerProfile.last_name}
-                    avatarUrl={providerProfile.avatar_url}
-                    size="md"
-                    className="h-14 w-14 text-lg"
-                  />
-                  <div className="flex-1 min-w-0 ml-3.5">
-                    <p className="text-lg font-black tracking-[-0.03em] text-foreground truncate leading-tight">
-                      {providerProfile.first_name} {providerProfile.last_name}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-1.5 py-[2px] rounded">
-                        {pt ? 'Prestador' : 'Provider'}
-                      </span>
-                      {/* Fix #2: Real rating from useProviderRating */}
-                      {reviewCount > 0 ? (
-                        <div className="flex items-center gap-1">
-                          <StarRating rating={avgRating} size="sm" variant="provider" />
-                          <span className="text-[11px] text-muted-foreground/70">({reviewCount})</span>
-                        </div>
-                      ) : (
-                        <span className="text-[11px] text-muted-foreground/70">{pt ? 'Novo' : 'New'}</span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex gap-2 shrink-0 ml-3">
-                    {/* Fix #3: Chat navigation with booking ID */}
-                    <button
-                      onClick={() => navigate(`/customer/chat?booking=${booking.id}`)}
-                      className="h-8 w-8 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
-                    >
-                      <img src={iconChat} alt="Chat" className="h-4 w-4" />
-                    </button>
-                    {providerProfile.phone && (
-                      <a href={`tel:${providerProfile.phone}`}>
-                        <span className="h-8 w-8 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">
-                          <img src={iconCall} alt="Call" className="h-4 w-4" />
-                        </span>
-                      </a>
-                    )}
-                  </div>
-                </div>
+                <ProviderBannerCard
+                  providerId={booking.provider_id}
+                  firstName={providerProfile.first_name}
+                  lastName={providerProfile.last_name}
+                  avatarUrl={providerProfile.avatar_url}
+                  rating={avgRating}
+                  reviewCount={reviewCount}
+                  phone={providerProfile.phone}
+                  onChat={() => navigate(`/customer/chat?booking=${booking.id}`)}
+                />
               </div>
             </>
           )}
@@ -504,41 +467,6 @@ const CustomerActiveJob = () => {
           </div>
 
           <Separator />
-
-          {/* Address & Layout */}
-          {addr && (
-            <>
-              <div className="py-5">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-                  <MapPin className="h-3 w-3 inline mr-1" />
-                  {pt ? 'Endereço' : 'Address'}
-                </p>
-                <p className="text-base font-bold text-foreground">{addr.street}</p>
-                <p className="text-sm text-muted-foreground">
-                  {addr.city}{addr.postal_code ? `, ${addr.postal_code}` : ''}
-                  {addr.state_province ? `, ${addr.state_province}` : ''}
-                  {addr.country ? ` — ${addr.country}` : ''}
-                </p>
-                <div className="flex gap-6 mt-4">
-                  <div className="flex items-center gap-2">
-                    <Building2 className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-[11px] text-muted-foreground uppercase">{pt ? 'Tipo' : 'Type'}</p>
-                      <p className="text-sm font-bold text-foreground capitalize">{addr.property_type || '—'}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <BedDouble className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-[11px] text-muted-foreground uppercase">{pt ? 'Quartos' : 'Bedrooms'}</p>
-                      <p className="text-sm font-bold text-foreground">{addr.num_bedrooms ?? '—'}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <Separator />
-            </>
-          )}
 
           {/* Instructions */}
           {addr?.instructions && (
@@ -622,27 +550,21 @@ const CustomerActiveJob = () => {
           </div>
           <Separator />
 
-          {/* Cleaning Services Included */}
-          <div className="py-5">
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">
-              {pt ? 'Serviços Incluídos' : 'Services Included'}
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { icon: SprayCan, en: 'Surface Cleaning', pt: 'Limpeza de Superfícies' },
-                { icon: Droplets, en: 'Bathroom Sanitizing', pt: 'Sanitização de Banheiro' },
-                { icon: CookingPot, en: 'Kitchen Cleaning', pt: 'Limpeza de Cozinha' },
-                { icon: Wind, en: 'Dusting & Vacuuming', pt: 'Aspirar e Tirar Pó' },
-                { icon: Trash2, en: 'Trash Removal', pt: 'Remoção de Lixo' },
-                { icon: Shirt, en: 'Bed Making', pt: 'Fazer Camas' },
-              ].map((svc) => (
-                <div key={svc.en} className="flex items-center gap-2.5 p-3 rounded-xl bg-card border border-border">
-                  <svc.icon className="h-4 w-4 text-primary shrink-0" strokeWidth={2} />
-                  <span className="text-sm font-semibold text-foreground leading-tight">{pt ? svc.pt : svc.en}</span>
-                </div>
-              ))}
+          {/* Package Info */}
+          {booking.packages && (
+            <div className="py-5">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                <Package className="h-3 w-3 inline mr-1" />
+                {pt ? 'Pacote' : 'Package'}
+              </p>
+              <p className="text-base font-bold text-foreground">
+                {pt ? booking.packages.name_pt : booking.packages.name_en}
+              </p>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {formatDuration(booking.packages.base_time_minutes)} · €{booking.total_price.toFixed(2)}
+              </p>
             </div>
-          </div>
+          )}
 
           {/* Extras if any */}
           {booking.extras && Array.isArray(booking.extras) && booking.extras.length > 0 && (
@@ -663,24 +585,6 @@ const CustomerActiveJob = () => {
                     </div>
                   ))}
                 </div>
-              </div>
-            </>
-          )}
-
-          {/* Package Info */}
-          {booking.packages && (
-            <>
-              <Separator />
-              <div className="py-5">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-                  {pt ? 'Pacote' : 'Package'}
-                </p>
-                <p className="text-base font-bold text-foreground">
-                  {pt ? booking.packages.name_pt : booking.packages.name_en}
-                </p>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  {formatDuration(booking.packages.base_time_minutes)} · €{booking.total_price.toFixed(2)}
-                </p>
               </div>
             </>
           )}
