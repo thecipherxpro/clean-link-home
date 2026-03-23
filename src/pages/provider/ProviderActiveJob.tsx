@@ -500,6 +500,27 @@ const ProviderActiveJob = () => {
           </div>
         )}
 
+        {/* Earnings Hero */}
+        <div className="rounded-2xl bg-foreground p-4">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
+            {pt ? 'Seus Ganhos' : 'Your Earnings'}
+          </p>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="text-center">
+              <p className="text-xs text-muted-foreground mb-0.5">{pt ? 'Total' : 'Total'}</p>
+              <p className="text-lg font-black text-background">€{Number(booking.total_price).toFixed(2)}</p>
+            </div>
+            <div className="text-center">
+              <p className="text-xs text-muted-foreground mb-0.5">{pt ? 'Taxa (15%)' : 'Fee (15%)'}</p>
+              <p className="text-lg font-black text-destructive">-€{calcPlatformFee(Number(booking.total_price)).toFixed(2)}</p>
+            </div>
+            <div className="text-center">
+              <p className="text-xs text-muted-foreground mb-0.5">{pt ? 'Ganhos' : 'Earnings'}</p>
+              <p className="text-lg font-black text-emerald-400">€{calcProviderEarnings(Number(booking.total_price)).toFixed(2)}</p>
+            </div>
+          </div>
+        </div>
+
         {/* Timer Section (visible after job_started) */}
         {booking.status === 'job_started' && remaining !== null && (
           <div className="rounded-2xl border border-border bg-card p-5">
