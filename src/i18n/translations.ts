@@ -270,6 +270,19 @@ export const translations = {
     your_review: 'Your Review',
     new_provider: 'New',
     rating: 'Rating',
+
+    // Onboarding slides
+    onboarding_tag_1: 'Trusted Cleaners',
+    onboarding_title_1: 'Professional\nHome Cleaning',
+    onboarding_desc_1: 'Connect with verified cleaning experts in your area. Quality service, every time.',
+    onboarding_tag_2: 'Easy Booking',
+    onboarding_title_2: 'Book in\nSeconds',
+    onboarding_desc_2: 'Pick a date, choose your package, and confirm — all from your phone.',
+    onboarding_tag_3: 'Guaranteed',
+    onboarding_title_3: 'Spotless\nResults',
+    onboarding_desc_3: 'Enjoy a sparkling home with our satisfaction guarantee and transparent pricing.',
+    onboarding_get_started: 'Get Started',
+    onboarding_sign_in: 'Sign In',
   },
   pt: {
     // Common
@@ -542,6 +555,19 @@ export const translations = {
     your_review: 'Sua Avaliação',
     new_provider: 'Novo',
     rating: 'Avaliação',
+
+    // Onboarding slides
+    onboarding_tag_1: 'Profissionais Verificados',
+    onboarding_title_1: 'Limpeza\nProfissional',
+    onboarding_desc_1: 'Conecte-se com especialistas de limpeza verificados na sua área. Qualidade garantida.',
+    onboarding_tag_2: 'Reserva Fácil',
+    onboarding_title_2: 'Reserve em\nSegundos',
+    onboarding_desc_2: 'Escolha a data, selecione o pacote e confirme — tudo pelo telemóvel.',
+    onboarding_tag_3: 'Garantido',
+    onboarding_title_3: 'Resultados\nImpecáveis',
+    onboarding_desc_3: 'Desfrute de uma casa impecável com a nossa garantia de satisfação e preços transparentes.',
+    onboarding_get_started: 'Começar',
+    onboarding_sign_in: 'Entrar',
   },
 } as const;
 
