@@ -97,6 +97,8 @@ const ProviderActiveJob = () => {
       .then(({ data }) => setCustomerProfile(data || null));
   }, [booking?.customer_id]);
 
+  const customerRating = useCustomerRating(booking?.customer_id);
+
   // Realtime subscription
   useEffect(() => {
     if (!bookingId) return;
