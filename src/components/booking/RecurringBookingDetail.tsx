@@ -7,8 +7,8 @@ import PortalHeader from '@/components/PortalHeader';
 import ProfileBannerCard from './ProfileBannerCard';
 import { Badge } from '@/components/ui/badge';
 import {
-  Repeat, ChevronRight, ChevronDown, ChevronUp,
-  MapPin, CheckSquare, Search,
+  Repeat, ChevronDown, ChevronUp,
+  MapPin, CheckSquare,
 } from 'lucide-react';
 import { format, parseISO, isToday, isPast } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
