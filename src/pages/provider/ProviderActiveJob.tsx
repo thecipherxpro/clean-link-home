@@ -8,6 +8,7 @@ import PortalHeader from '@/components/PortalHeader';
 import JobStatusStepper, { STATUS_ORDER } from '@/components/JobStatusStepper';
 import ExtraTimeRequestSheet from '@/components/ExtraTimeRequestSheet';
 import ProfileBannerCard from '@/components/booking/ProfileBannerCard';
+import ProviderReviewSheet from '@/components/ProviderReviewSheet';
 import { useCustomerRating } from '@/hooks/use-customer-rating';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -71,6 +72,7 @@ const ProviderActiveJob = () => {
   const [timeUpSheetOpen, setTimeUpSheetOpen] = useState(false);
   const [photoSheetOpen, setPhotoSheetOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [reviewSheetOpen, setReviewSheetOpen] = useState(false);
   const [pendingRequest, setPendingRequest] = useState<any>(null);
   const [checkedTasks, setCheckedTasks] = useState<Record<string, boolean>>({});
 
@@ -219,7 +221,7 @@ const ProviderActiveJob = () => {
     toast({ title: pt ? 'Trabalho concluído! 🎉' : 'Job completed! 🎉' });
     setUploading(false);
     setPhotoSheetOpen(false);
-    navigate('/provider/bookings');
+    setReviewSheetOpen(true);
   };
 
   const formatTimer = (ms: number) => {
@@ -809,6 +811,24 @@ const ProviderActiveJob = () => {
           </MobileSheetBody>
         </MobileSheetContent>
       </MobileSheet>
+
+      {/* Provider Review Customer Sheet */}
+      {booking && customerProfile && (
+        <ProviderReviewSheet
+          open={reviewSheetOpen}
+          onOpenChange={(open) => {
+            setReviewSheetOpen(open);
+            if (!open) navigate('/provider/bookings');
+          }}
+          bookingId={booking.id}
+          customerId={booking.customer_id}
+          customerName={`${customerProfile.first_name} ${customerProfile.last_name}`}
+          customerAvatar={customerProfile.avatar_url}
+          onReviewSubmitted={() => {
+            setTimeout(() => navigate('/provider/bookings'), 2000);
+          }}
+        />
+      )}
     </div>
   );
 };
