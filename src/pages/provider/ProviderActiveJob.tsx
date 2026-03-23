@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Checkbox } from '@/components/ui/checkbox';
+import CleaningTasksView from '@/components/provider/CleaningTasksView';
 import {
   Navigation, Phone, Camera, Clock, Play, CheckCircle,
   MapPin, Package, Calendar, Timer, AlertCircle, Home, FileText, ListChecks,
@@ -247,26 +247,11 @@ const ProviderActiveJob = () => {
   const nextAction = getNextAction();
   const extras = booking ? (Array.isArray(booking.extras) ? booking.extras : []) : [];
 
-  const taskList = useMemo(() => {
-    if (!booking) return [];
-    const tasks: { id: string; label: string }[] = [];
-    tasks.push({ id: 'dust', label: pt ? 'Limpar superfícies' : 'Dust all surfaces' });
-    tasks.push({ id: 'vacuum', label: pt ? 'Aspirar todos os pisos' : 'Vacuum all floors' });
-    tasks.push({ id: 'kitchen', label: pt ? 'Limpar cozinha' : 'Clean kitchen' });
-    tasks.push({ id: 'living', label: pt ? 'Limpar sala' : 'Clean living room' });
-    tasks.push({ id: 'bathroom', label: pt ? 'Limpar casa de banho' : 'Clean bathroom' });
-    const numBedrooms = booking.addresses?.num_bedrooms || 0;
-    for (let i = 1; i <= numBedrooms; i++) {
-      tasks.push({ id: `bedroom-${i}`, label: pt ? `Limpar Quarto ${i}` : `Clean Bedroom ${i}` });
-    }
-    extras.forEach((extra: any, idx: number) => {
-      const name = typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || 'Extra';
-      tasks.push({ id: `extra-${idx}`, label: name });
-    });
-    return tasks;
-  }, [booking, extras, pt]);
-
-  const checkedCount = taskList.filter(t => checkedTasks[t.id]).length;
+  const allRoomTasks = useMemo(() => {
+    // Count for tab badge
+    const count = Object.values(checkedTasks).filter(Boolean).length;
+    return count;
+  }, [checkedTasks]);
 
   if (loading) {
     return (
@@ -564,8 +549,8 @@ const ProviderActiveJob = () => {
             <TabsTrigger value="tasks" className="rounded-lg gap-1.5 text-xs">
               <ListChecks className="h-3.5 w-3.5" />
               {pt ? 'Tarefas' : 'Tasks'}
-              {taskList.length > 0 && (
-                <span className="ml-1 text-[10px] text-muted-foreground">{checkedCount}/{taskList.length}</span>
+              {allRoomTasks > 0 && (
+                <span className="ml-1 text-[10px] text-muted-foreground">{allRoomTasks}</span>
               )}
             </TabsTrigger>
           </TabsList>
@@ -689,49 +674,16 @@ const ProviderActiveJob = () => {
           </TabsContent>
 
           {/* Tasks Tab */}
-          <TabsContent value="tasks" className="rounded-2xl border border-border bg-card p-4">
-            {taskList.length > 0 && (
-              <div className="mb-3">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                    {pt ? 'Progresso' : 'Progress'}
-                  </p>
-                  <p className="text-xs font-medium text-muted-foreground">{checkedCount}/{taskList.length}</p>
-                </div>
-                <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-primary transition-all duration-300"
-                    style={{ width: `${(checkedCount / taskList.length) * 100}%` }}
-                  />
-                </div>
-              </div>
-            )}
-            <div className="space-y-2">
-              {taskList.map(task => (
-                <label
-                  key={task.id}
-                  className={cn(
-                    'flex items-center gap-3 rounded-xl p-3 cursor-pointer transition-colors border',
-                    checkedTasks[task.id]
-                      ? 'bg-primary/5 border-primary/20'
-                      : 'bg-background border-border hover:bg-muted/50'
-                  )}
-                >
-                  <Checkbox
-                    checked={!!checkedTasks[task.id]}
-                    onCheckedChange={(checked) =>
-                      setCheckedTasks(prev => ({ ...prev, [task.id]: !!checked }))
-                    }
-                  />
-                  <span className={cn(
-                    'text-sm',
-                    checkedTasks[task.id] ? 'line-through text-muted-foreground' : 'text-foreground'
-                  )}>
-                    {task.label}
-                  </span>
-                </label>
-              ))}
-            </div>
+          <TabsContent value="tasks" className="mt-3">
+            <CleaningTasksView
+              numBedrooms={booking.addresses?.num_bedrooms || 0}
+              propertyType={booking.addresses?.property_type || 'apartment'}
+              extras={extras}
+              checkedTasks={checkedTasks}
+              onToggleTask={(taskId, checked) =>
+                setCheckedTasks(prev => ({ ...prev, [taskId]: checked }))
+              }
+            />
           </TabsContent>
         </Tabs>
 
