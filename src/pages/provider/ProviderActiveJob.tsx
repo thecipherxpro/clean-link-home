@@ -8,6 +8,7 @@ import PortalHeader from '@/components/PortalHeader';
 import JobStatusStepper, { STATUS_ORDER } from '@/components/JobStatusStepper';
 import ExtraTimeRequestSheet from '@/components/ExtraTimeRequestSheet';
 import ProfileBannerCard from '@/components/booking/ProfileBannerCard';
+import ProviderReviewSheet from '@/components/ProviderReviewSheet';
 import { useCustomerRating } from '@/hooks/use-customer-rating';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
