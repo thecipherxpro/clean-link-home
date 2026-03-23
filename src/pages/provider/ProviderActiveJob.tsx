@@ -62,7 +62,7 @@ const ProviderActiveJob = () => {
   const navigate = useNavigate();
   const pt = language === 'pt';
 
-  const [booking, setBooking] = useState<BookingFull | null>(null);
+  const [booking, setBooking] = useState<(BookingFull & { addresses: BookingFull['addresses'] & { has_pets?: boolean; pet_type?: string | null; pet_caged?: boolean | null; instructions?: string | null } | null }) | null>(null);
   const [loading, setLoading] = useState(true);
   const [customerProfile, setCustomerProfile] = useState<{ first_name: string; last_name: string; avatar_url: string | null; phone: string | null } | null>(null);
   const [updating, setUpdating] = useState(false);
