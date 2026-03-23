@@ -221,7 +221,7 @@ const ProviderActiveJob = () => {
     toast({ title: pt ? 'Trabalho concluído! 🎉' : 'Job completed! 🎉' });
     setUploading(false);
     setPhotoSheetOpen(false);
-    navigate('/provider/bookings');
+    setReviewSheetOpen(true);
   };
 
   const formatTimer = (ms: number) => {
