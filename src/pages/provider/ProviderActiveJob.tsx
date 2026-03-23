@@ -811,6 +811,24 @@ const ProviderActiveJob = () => {
           </MobileSheetBody>
         </MobileSheetContent>
       </MobileSheet>
+
+      {/* Provider Review Customer Sheet */}
+      {booking && customerProfile && (
+        <ProviderReviewSheet
+          open={reviewSheetOpen}
+          onOpenChange={(open) => {
+            setReviewSheetOpen(open);
+            if (!open) navigate('/provider/bookings');
+          }}
+          bookingId={booking.id}
+          customerId={booking.customer_id}
+          customerName={`${customerProfile.first_name} ${customerProfile.last_name}`}
+          customerAvatar={customerProfile.avatar_url}
+          onReviewSubmitted={() => {
+            setTimeout(() => navigate('/provider/bookings'), 2000);
+          }}
+        />
+      )}
     </div>
   );
 };
