@@ -550,27 +550,21 @@ const CustomerActiveJob = () => {
           </div>
           <Separator />
 
-          {/* Cleaning Services Included */}
-          <div className="py-5">
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">
-              {pt ? 'Serviços Incluídos' : 'Services Included'}
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { icon: SprayCan, en: 'Surface Cleaning', pt: 'Limpeza de Superfícies' },
-                { icon: Droplets, en: 'Bathroom Sanitizing', pt: 'Sanitização de Banheiro' },
-                { icon: CookingPot, en: 'Kitchen Cleaning', pt: 'Limpeza de Cozinha' },
-                { icon: Wind, en: 'Dusting & Vacuuming', pt: 'Aspirar e Tirar Pó' },
-                { icon: Trash2, en: 'Trash Removal', pt: 'Remoção de Lixo' },
-                { icon: Shirt, en: 'Bed Making', pt: 'Fazer Camas' },
-              ].map((svc) => (
-                <div key={svc.en} className="flex items-center gap-2.5 p-3 rounded-xl bg-card border border-border">
-                  <svc.icon className="h-4 w-4 text-primary shrink-0" strokeWidth={2} />
-                  <span className="text-sm font-semibold text-foreground leading-tight">{pt ? svc.pt : svc.en}</span>
-                </div>
-              ))}
+          {/* Package Info */}
+          {booking.packages && (
+            <div className="py-5">
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                <Package className="h-3 w-3 inline mr-1" />
+                {pt ? 'Pacote' : 'Package'}
+              </p>
+              <p className="text-base font-bold text-foreground">
+                {pt ? booking.packages.name_pt : booking.packages.name_en}
+              </p>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {formatDuration(booking.packages.base_time_minutes)} · €{booking.total_price.toFixed(2)}
+              </p>
             </div>
-          </div>
+          )}
 
           {/* Extras if any */}
           {booking.extras && Array.isArray(booking.extras) && booking.extras.length > 0 && (
@@ -591,24 +585,6 @@ const CustomerActiveJob = () => {
                     </div>
                   ))}
                 </div>
-              </div>
-            </>
-          )}
-
-          {/* Package Info */}
-          {booking.packages && (
-            <>
-              <Separator />
-              <div className="py-5">
-                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-                  {pt ? 'Pacote' : 'Package'}
-                </p>
-                <p className="text-base font-bold text-foreground">
-                  {pt ? booking.packages.name_pt : booking.packages.name_en}
-                </p>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  {formatDuration(booking.packages.base_time_minutes)} · €{booking.total_price.toFixed(2)}
-                </p>
               </div>
             </>
           )}
