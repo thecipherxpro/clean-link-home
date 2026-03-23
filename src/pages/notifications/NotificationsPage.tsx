@@ -176,7 +176,7 @@ const NotificationItem = ({
             <p className={cn('text-sm leading-tight', n.read ? 'font-medium text-foreground' : 'font-semibold text-foreground')}>
               {n.title}
             </p>
-            {!n.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />}
+            {!n.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-500" />}
           </div>
           <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{n.body}</p>
           <p className="mt-1 text-[11px] text-muted-foreground/60">
