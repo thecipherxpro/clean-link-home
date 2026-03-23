@@ -18,17 +18,15 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Phone, Clock, MapPin, Timer, AlertCircle,
-  Home, LayoutGrid, Calendar, Play, CheckCircle, MessageCircle,
+  Clock, MapPin, Timer, AlertCircle,
+  Home, LayoutGrid, Calendar, Play, CheckCircle,
   PawPrint, StickyNote, BedDouble, Building2, FileText,
-  Sparkles, SprayCan, Shirt, CookingPot, Trash2, Wind, Droplets,
-  Star, XCircle, Receipt,
+  Sparkles, Package,
+  Star, XCircle,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
-import iconChat from '@/assets/icon-chat.svg';
-import iconCall from '@/assets/icon-call.svg';
 
 interface BookingFull {
   id: string;
