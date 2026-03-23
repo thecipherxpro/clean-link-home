@@ -4,7 +4,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useProviderRating } from '@/hooks/use-provider-rating';
 import PortalHeader from '@/components/PortalHeader';
-import ProviderBannerCard from './ProviderBannerCard';
+import ProfileBannerCard from './ProfileBannerCard';
 import RefundSheet from '@/components/payment/RefundSheet';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
