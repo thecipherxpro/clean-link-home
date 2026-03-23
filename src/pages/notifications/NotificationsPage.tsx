@@ -145,8 +145,8 @@ const NotificationItem = ({
   return (
     <div className="relative overflow-hidden rounded-2xl">
       {/* Delete background */}
-      <div className="absolute inset-0 flex items-center justify-end rounded-2xl bg-destructive px-5">
-        <Trash2 className="h-5 w-5 text-white" />
+      <div className="absolute inset-0 flex items-center justify-end rounded-2xl bg-muted-foreground/20 px-5">
+        <Trash2 className="h-5 w-5 text-muted-foreground" />
       </div>
 
       {/* Card */}
@@ -166,7 +166,7 @@ const NotificationItem = ({
         <div
           className={cn(
             'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
-            n.read ? 'bg-muted/60 text-muted-foreground' : 'bg-primary/10 text-primary'
+            n.read ? 'bg-muted/60 text-muted-foreground' : 'bg-blue-100/70 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
           )}
         >
           <Icon className="h-5 w-5" />
@@ -176,7 +176,7 @@ const NotificationItem = ({
             <p className={cn('text-sm leading-tight', n.read ? 'font-medium text-foreground' : 'font-semibold text-foreground')}>
               {n.title}
             </p>
-            {!n.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />}
+            {!n.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-500" />}
           </div>
           <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{n.body}</p>
           <p className="mt-1 text-[11px] text-muted-foreground/60">
