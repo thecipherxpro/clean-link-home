@@ -19,9 +19,6 @@ import { formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import jobMarketHero from '@/assets/job-market-intro.jpg';
-import { formatTime12h } from '@/lib/utils';
-import { format, parseISO } from 'date-fns';
-import { pt as ptLocale } from 'date-fns/locale';
 
 type Booking = Tables<'bookings'>;
 
