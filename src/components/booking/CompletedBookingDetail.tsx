@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useProviderRating } from '@/hooks/use-provider-rating';
 import PortalHeader from '@/components/PortalHeader';
-import ProviderBannerCard from './ProviderBannerCard';
+import ProfileBannerCard from './ProfileBannerCard';
 import ReviewSheet from '@/components/ReviewSheet';
 import StarRating from '@/components/StarRating';
 import { Button } from '@/components/ui/button';
