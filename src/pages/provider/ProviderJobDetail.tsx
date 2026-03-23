@@ -24,7 +24,7 @@ import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import {
   Send, CheckCircle, MapPin, Clock, AlertCircle,
-  Calendar, ChevronRight, CheckCircle2,
+  Calendar, ChevronRight, CheckCircle2, CalendarCheck2,
 } from 'lucide-react';
 
 interface CustomerProfile {
