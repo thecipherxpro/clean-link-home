@@ -385,16 +385,60 @@ const CustomerActiveJob = () => {
           {providerProfile && booking.provider_id && (
             <>
               <div className="pt-5 pb-5">
-                <ProviderBannerCard
-                  providerId={booking.provider_id}
-                  firstName={providerProfile.first_name}
-                  lastName={providerProfile.last_name}
-                  avatarUrl={providerProfile.avatar_url}
-                  rating={avgRating}
-                  reviewCount={reviewCount}
-                  phone={providerProfile.phone}
-                  onChat={() => navigate(`/customer/chat?booking=${booking.id}`)}
-                />
+                <div className="rounded-2xl border bg-card overflow-hidden">
+                  <div className="flex items-center gap-3.5 p-4">
+                    <button
+                      onClick={() => navigate(`/profile/${booking.provider_id}`)}
+                      className="shrink-0 active:scale-95 transition-transform"
+                    >
+                      <UserAvatar
+                        firstName={providerProfile.first_name}
+                        lastName={providerProfile.last_name}
+                        avatarUrl={providerProfile.avatar_url}
+                        size="lg"
+                        className="h-12 w-12 text-base bg-foreground text-background"
+                      />
+                    </button>
+
+                    <div className="flex-1 min-w-0">
+                      <button
+                        onClick={() => navigate(`/profile/${booking.provider_id}`)}
+                        className="block text-left"
+                      >
+                        <p className="text-[15px] font-bold tracking-tight text-foreground truncate leading-tight">
+                          {providerProfile.first_name} {providerProfile.last_name}
+                        </p>
+                      </button>
+                      <div className="flex items-center gap-2 mt-1">
+                        <StarRating rating={avgRating} size="sm" variant="customer" />
+                        {reviewCount > 0 ? (
+                          <span className="text-[11px] font-semibold text-muted-foreground">
+                            {avgRating.toFixed(1)} avg · {reviewCount} {pt ? 'trabalhos' : 'jobs'}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-semibold text-muted-foreground/70">
+                            {pt ? 'Novo prestador' : 'New provider'}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <ChevronRight
+                      className="h-5 w-5 text-muted-foreground/30 shrink-0 cursor-pointer"
+                      onClick={() => navigate(`/profile/${booking.provider_id}`)}
+                    />
+                  </div>
+
+                  <div className="border-t">
+                    <button
+                      onClick={() => navigate(`/customer/chat?booking=${booking.id}`)}
+                      className="w-full flex items-center justify-center gap-2 py-3 text-xs font-bold text-muted-foreground transition-colors active:bg-accent"
+                    >
+                      <Search className="h-4 w-4" />
+                      {pt ? `Conversar com ${providerProfile.first_name}` : `Chat with ${providerProfile.first_name}`}
+                    </button>
+                  </div>
+                </div>
               </div>
             </>
           )}
