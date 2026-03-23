@@ -432,6 +432,48 @@ const Auth = () => {
                   {language === 'pt' ? 'Continuar com Google' : 'Continue with Google'}
                 </Button>
 
+                {/* Demo Accounts */}
+                <div className="flex items-center gap-4 py-4">
+                  <div className="h-px flex-1 bg-border" />
+                  <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Demo</span>
+                  <div className="h-px flex-1 bg-border" />
+                </div>
+
+                <div className="flex gap-2 mb-6">
+                  {([
+                    { role: 'admin', email: 'demo-admin@clinlix.com', icon: Shield, label: 'Admin' },
+                    { role: 'customer', email: 'demo-customer@clinlix.com', icon: UserRound, label: language === 'pt' ? 'Cliente' : 'Customer' },
+                    { role: 'provider', email: 'demo-provider@clinlix.com', icon: Briefcase, label: language === 'pt' ? 'Prestador' : 'Provider' },
+                  ] as const).map((demo) => (
+                    <button
+                      key={demo.role}
+                      type="button"
+                      disabled={loading}
+                      onClick={async () => {
+                        setLoading(true);
+                        try {
+                          // Seed demo data first (idempotent)
+                          await supabase.functions.invoke('seed-demo');
+                          await signIn(demo.email, 'demo1234');
+                          navigate('/redirect');
+                        } catch (err: any) {
+                          toast({
+                            variant: 'destructive',
+                            title: t('error'),
+                            description: err.message || 'Demo login failed',
+                          });
+                        } finally {
+                          setLoading(false);
+                        }
+                      }}
+                      className="flex-1 flex flex-col items-center gap-1.5 rounded-2xl border-2 border-border bg-card py-3 text-muted-foreground transition-all active:scale-[0.97] hover:border-primary/40 hover:bg-accent disabled:opacity-50"
+                    >
+                      <demo.icon className="h-5 w-5" />
+                      <span className="text-[11px] font-bold">{demo.label}</span>
+                    </button>
+                  ))}
+                </div>
+
                 {/* Create Account */}
                 <p className="text-center text-sm text-muted-foreground">
                   {language === 'pt' ? 'Não tem uma conta?' : "Don't have an account?"}{' '}
