@@ -4,8 +4,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useProviderRating } from '@/hooks/use-provider-rating';
 import PortalHeader from '@/components/PortalHeader';
-import UserAvatar from '@/components/UserAvatar';
-import StarRating from '@/components/StarRating';
+import ProfileBannerCard from './ProfileBannerCard';
 import { Badge } from '@/components/ui/badge';
 import {
   Repeat, ChevronRight, ChevronDown, ChevronUp,
