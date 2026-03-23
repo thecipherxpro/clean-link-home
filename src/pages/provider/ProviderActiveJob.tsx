@@ -328,32 +328,45 @@ const ProviderActiveJob = () => {
 
         {/* Customer Card */}
         {customerProfile && (
-          <UserProfileCard
+          <CustomerBannerCard
+            customerId={booking.customer_id}
             firstName={customerProfile.first_name}
             lastName={customerProfile.last_name}
             avatarUrl={customerProfile.avatar_url}
             phone={customerProfile.phone}
-            isRevealed={true}
+            onChat={() => navigate(`/provider/chat?booking=${booking.id}`)}
+            onCall={callNumber ? () => window.open(`tel:${callNumber}`) : undefined}
           />
         )}
 
-        {/* Action Buttons */}
-        <div className="flex gap-3">
-          <a href={getDirectionsUrl()} target="_blank" rel="noopener noreferrer" className="flex-1">
-            <Button variant="outline" className="w-full rounded-xl gap-2 py-5">
-              <Navigation className="h-4 w-4" />
-              {pt ? 'Direções' : 'Directions'}
-            </Button>
-          </a>
-          {callNumber && (
-            <a href={`tel:${callNumber}`} className="flex-1">
-              <Button variant="outline" className="w-full rounded-xl gap-2 py-5">
-                <Phone className="h-4 w-4" />
-                {pt ? 'Ligar' : 'Call'}
-              </Button>
-            </a>
-          )}
+        {/* Earnings Hero */}
+        <div className="rounded-2xl bg-foreground p-4">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
+            {pt ? 'Seus Ganhos' : 'Your Earnings'}
+          </p>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="text-center">
+              <p className="text-xs text-muted-foreground mb-0.5">{pt ? 'Total' : 'Total'}</p>
+              <p className="text-lg font-black text-background">€{Number(booking.total_price).toFixed(2)}</p>
+            </div>
+            <div className="text-center">
+              <p className="text-xs text-muted-foreground mb-0.5">{pt ? 'Taxa (15%)' : 'Fee (15%)'}</p>
+              <p className="text-lg font-black text-red-400">-€{calcPlatformFee(Number(booking.total_price)).toFixed(2)}</p>
+            </div>
+            <div className="text-center">
+              <p className="text-xs text-muted-foreground mb-0.5">{pt ? 'Ganhos' : 'Earnings'}</p>
+              <p className="text-lg font-black text-emerald-400">€{calcProviderEarnings(Number(booking.total_price)).toFixed(2)}</p>
+            </div>
+          </div>
         </div>
+
+        {/* Directions Button */}
+        <a href={getDirectionsUrl()} target="_blank" rel="noopener noreferrer">
+          <Button variant="outline" className="w-full rounded-xl gap-2 py-5">
+            <Navigation className="h-4 w-4" />
+            {pt ? 'Direções' : 'Directions'}
+          </Button>
+        </a>
 
         {/* Map */}
         {booking.addresses && (
