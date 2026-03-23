@@ -7,13 +7,18 @@ import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import StickyTabBar from '@/components/StickyTabBar';
 import SwipeableTabContent from '@/components/SwipeableTabContent';
+import FeatureIntroScreen from '@/components/FeatureIntroScreen';
 import { Badge } from '@/components/ui/badge';
 import {
   Briefcase, MapPin, Calendar, Clock, PawPrint, Home, Building2,
   Send, ChevronRight, Timer, ArrowUpDown, Repeat,
-  BedDouble, ChevronDown,
+  BedDouble, ChevronDown, Search, Star, Shield, DollarSign,
 } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
+import { formatTime12h } from '@/lib/utils';
+import { format, parseISO } from 'date-fns';
+import { pt as ptLocale } from 'date-fns/locale';
+import jobMarketHero from '@/assets/job-market-intro.jpg';
 import { formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
