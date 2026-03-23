@@ -324,11 +324,14 @@ const ProviderRecurringJobDetail = () => {
         <>
           <div className="px-5">
             <SectionTitle label={pt ? 'Cliente' : 'Customer'} />
-            <CustomerBannerCard
-              customerId={first.customer_id}
+            <ProfileBannerCard
+              userId={first.customer_id}
               firstName={customer.first_name}
               lastName={customer.last_name}
               avatarUrl={customer.avatar_url}
+              rating={customerRating?.avgRating || 0}
+              reviewCount={customerRating?.reviewCount || 0}
+              statsLabel={pt ? 'reservas' : 'bookings'}
             />
           </div>
           <SectionDivider />

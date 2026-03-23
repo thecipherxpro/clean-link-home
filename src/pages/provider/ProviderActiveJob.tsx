@@ -331,14 +331,15 @@ const ProviderActiveJob = () => {
 
         {/* Customer Card */}
         {customerProfile && (
-          <CustomerBannerCard
-            customerId={booking.customer_id}
+          <ProfileBannerCard
+            userId={booking.customer_id}
             firstName={customerProfile.first_name}
             lastName={customerProfile.last_name}
             avatarUrl={customerProfile.avatar_url}
-            phone={customerProfile.phone}
+            rating={customerRating?.avgRating || 0}
+            reviewCount={customerRating?.reviewCount || 0}
+            statsLabel={pt ? 'reservas' : 'bookings'}
             onChat={() => navigate(`/provider/chat?booking=${booking.id}`)}
-            onCall={callNumber ? () => window.open(`tel:${callNumber}`) : undefined}
           />
         )}
 

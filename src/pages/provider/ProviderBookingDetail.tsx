@@ -169,17 +169,18 @@ const ProviderBookingDetail = () => {
 
       <SectionDivider />
 
-      {/* ── Customer ── */}
       {customer && (
         <>
           <div className="px-5">
             <SectionTitle label={pt ? 'Cliente' : 'Customer'} />
-            <CustomerBannerCard
-              customerId={booking.customer_id}
+            <ProfileBannerCard
+              userId={booking.customer_id}
               firstName={customer.first_name}
               lastName={customer.last_name}
               avatarUrl={customer.avatar_url}
-              phone={customer.phone}
+              rating={customerRating?.avgRating || 0}
+              reviewCount={customerRating?.reviewCount || 0}
+              statsLabel={pt ? 'reservas' : 'bookings'}
               onChat={() => navigate('/provider/chat')}
             />
           </div>
