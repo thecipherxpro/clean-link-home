@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import PortalHeader from '@/components/PortalHeader';
 import JobStatusStepper, { STATUS_ORDER } from '@/components/JobStatusStepper';
 import ExtraTimeRequestSheet from '@/components/ExtraTimeRequestSheet';
-import UserProfileCard from '@/components/UserProfileCard';
+import CustomerBannerCard from '@/components/booking/CustomerBannerCard';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,6 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import {
   Navigation, Phone, Camera, Clock, Play, CheckCircle,
   MapPin, Package, Calendar, Timer, AlertCircle, Home, FileText, ListChecks,
+  DollarSign,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
