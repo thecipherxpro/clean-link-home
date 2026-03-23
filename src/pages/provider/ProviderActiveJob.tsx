@@ -248,26 +248,11 @@ const ProviderActiveJob = () => {
   const nextAction = getNextAction();
   const extras = booking ? (Array.isArray(booking.extras) ? booking.extras : []) : [];
 
-  const taskList = useMemo(() => {
-    if (!booking) return [];
-    const tasks: { id: string; label: string }[] = [];
-    tasks.push({ id: 'dust', label: pt ? 'Limpar superfícies' : 'Dust all surfaces' });
-    tasks.push({ id: 'vacuum', label: pt ? 'Aspirar todos os pisos' : 'Vacuum all floors' });
-    tasks.push({ id: 'kitchen', label: pt ? 'Limpar cozinha' : 'Clean kitchen' });
-    tasks.push({ id: 'living', label: pt ? 'Limpar sala' : 'Clean living room' });
-    tasks.push({ id: 'bathroom', label: pt ? 'Limpar casa de banho' : 'Clean bathroom' });
-    const numBedrooms = booking.addresses?.num_bedrooms || 0;
-    for (let i = 1; i <= numBedrooms; i++) {
-      tasks.push({ id: `bedroom-${i}`, label: pt ? `Limpar Quarto ${i}` : `Clean Bedroom ${i}` });
-    }
-    extras.forEach((extra: any, idx: number) => {
-      const name = typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || 'Extra';
-      tasks.push({ id: `extra-${idx}`, label: name });
-    });
-    return tasks;
-  }, [booking, extras, pt]);
-
-  const checkedCount = taskList.filter(t => checkedTasks[t.id]).length;
+  const allRoomTasks = useMemo(() => {
+    // Count for tab badge
+    const count = Object.values(checkedTasks).filter(Boolean).length;
+    return count;
+  }, [checkedTasks]);
 
   if (loading) {
     return (
