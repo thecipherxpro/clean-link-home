@@ -224,81 +224,105 @@ const ProviderJobs = () => {
                 const last = groupBookings[groupBookings.length - 1];
                 const pkgName = first.packages ? (language === 'pt' ? first.packages.name_pt : first.packages.name_en) : '';
                 const totalPrice = groupBookings.reduce((sum, b) => sum + Number(b.total_price), 0);
+                const perVisit = totalPrice / groupBookings.length;
                 const allApplied = groupBookings.every(b => appliedIds.has(b.id));
                 const someApplied = groupBookings.some(b => appliedIds.has(b.id));
+                const extras = Array.isArray(first.extras) ? first.extras : [];
+                const freq = first.recurring_schedules?.frequency;
+                const freqShort = freq === 'weekly' ? (pt ? 'Semanal' : 'Weekly')
+                  : freq === 'biweekly' ? (pt ? 'Quinzenal' : 'Bi-weekly')
+                  : (pt ? 'Mensal' : 'Monthly');
 
                 return (
-                  <button
+                  <div
                     key={scheduleId}
-                    onClick={() => navigate(`/provider/recurring-job/${scheduleId}`)}
-                    className="w-full rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
+                    className="rounded-2xl border border-border bg-card overflow-hidden transition-all"
                   >
-                    <div className="flex items-start justify-between mb-1">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold text-foreground">{pkgName}</p>
-                      </div>
-                      <div className="text-right shrink-0 ml-2">
-                        <p className="text-lg font-bold text-primary">€{totalPrice.toFixed(2)}</p>
-                        <p className="text-[10px] text-muted-foreground">total</p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
-                      <Badge className="bg-accent text-accent-foreground border-0 text-[10px] font-bold gap-1 rounded-full px-2.5 py-0.5">
-                        <Repeat className="h-3 w-3" />
-                        {first.recurring_schedules?.frequency ? getFrequencyLabel(first.recurring_schedules.frequency) : (pt ? 'Recorrente' : 'Recurring')}
-                      </Badge>
-                      <Badge className="bg-muted text-muted-foreground border-0 text-[10px] font-bold rounded-full px-2.5 py-0.5">
-                        {groupBookings.length} {pt ? 'visitas' : 'visits'}
-                      </Badge>
-                      {allApplied && (
-                        <Badge className="bg-primary/10 text-primary border-0 text-[10px] font-bold rounded-full px-2.5 py-0.5">
-                          {t('status_applied')}
-                        </Badge>
+                    <button
+                      onClick={() => navigate(`/provider/recurring-job/${scheduleId}`)}
+                      className="w-full text-left p-4 transition-all active:bg-muted/50"
+                    >
+                      {/* Location */}
+                      {first.addresses && (
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2.5">
+                          <MapPin className="h-3.5 w-3.5 shrink-0" />
+                          <span>{first.addresses.city}</span>
+                          <span>·</span>
+                          <span className="capitalize">{pt ? (first.addresses.property_type === 'house' ? 'Moradia' : 'Apartamento') : first.addresses.property_type}</span>
+                        </div>
                       )}
-                      {someApplied && !allApplied && (
-                        <Badge className="bg-primary/10 text-primary border-0 text-[10px] font-bold rounded-full px-2.5 py-0.5">
-                          {pt ? 'Parcial' : 'Partial'}
-                        </Badge>
-                      )}
-                    </div>
 
-                    {first.addresses && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-                        {first.addresses.property_type === 'house'
-                          ? <Home className="h-3.5 w-3.5" />
-                          : <Building2 className="h-3.5 w-3.5" />}
-                        <span>{t(first.addresses.property_type as any)}</span>
-                        <span className="text-border">·</span>
-                        <BedDouble className="h-3.5 w-3.5" />
-                        <span>{first.addresses.num_bedrooms === 0 ? t('bachelor') : `${first.addresses.num_bedrooms} ${t('beds')}`}</span>
-                        {first.addresses.has_pets && <PawPrint className="h-3.5 w-3.5 text-warning" />}
+                      {/* Badge + Package + Price */}
+                      <div className="flex items-start justify-between mb-2.5">
+                        <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
+                          <Badge className="bg-muted text-muted-foreground border-0 text-[10px] font-bold gap-1 rounded-full px-2.5 py-0.5 shrink-0">
+                            <Repeat className="h-3 w-3" />
+                            {groupBookings.length}× {freqShort}
+                          </Badge>
+                          <p className="text-base font-black text-foreground tracking-tight truncate">{pkgName}</p>
+                        </div>
+                        <div className="text-right shrink-0 ml-3">
+                          <p className="text-lg font-black text-primary">€{totalPrice.toFixed(0)}</p>
+                          <p className="text-[10px] text-muted-foreground">€{perVisit.toFixed(0)}/{pt ? 'cada' : 'each'}</p>
+                        </div>
+                      </div>
+
+                      {/* Chips row */}
+                      <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+                        {first.addresses && (
+                          <Badge variant="outline" className="rounded-full text-[10px] font-semibold px-2.5 py-0.5 gap-1">
+                            <BedDouble className="h-3 w-3" />
+                            {first.addresses.num_bedrooms === 0
+                              ? (pt ? 'Estúdio' : 'Bachelor')
+                              : `${first.addresses.num_bedrooms} ${pt ? 'Quartos' : 'Bedrooms'}`}
+                          </Badge>
+                        )}
+                        {extras.length > 0 && (
+                          <Badge variant="outline" className="rounded-full text-[10px] font-semibold px-2.5 py-0.5">
+                            + {extras.length} {extras.length === 1 ? 'extra' : 'extras'}
+                          </Badge>
+                        )}
+                        <Badge variant="outline" className="rounded-full text-[10px] font-semibold px-2.5 py-0.5 gap-1">
+                          <Clock className="h-3 w-3" />
+                          {formatDuration(first.total_time_minutes)}
+                        </Badge>
+                        {allApplied && (
+                          <Badge className="bg-primary/10 text-primary border-0 text-[10px] font-bold rounded-full px-2.5 py-0.5">
+                            {t('status_applied')}
+                          </Badge>
+                        )}
+                        {someApplied && !allApplied && (
+                          <Badge className="bg-primary/10 text-primary border-0 text-[10px] font-bold rounded-full px-2.5 py-0.5">
+                            {pt ? 'Parcial' : 'Partial'}
+                          </Badge>
+                        )}
+                      </div>
+
+                      {/* Date + Time */}
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5" />
+                          {formatDate(first.scheduled_date)} → {formatDate(last.scheduled_date)}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <Clock className="h-3.5 w-3.5" />
+                          {formatTime12h(first.scheduled_time)}
+                        </span>
+                      </div>
+                    </button>
+
+                    {/* Apply for Series button */}
+                    {!allApplied && (
+                      <div className="px-4 pb-4">
+                        <button
+                          onClick={() => navigate(`/provider/recurring-job/${scheduleId}`)}
+                          className="w-full rounded-2xl bg-foreground text-background py-3.5 text-sm font-bold tracking-tight transition-all active:scale-[0.97]"
+                        >
+                          {pt ? 'Candidatar-se à Série' : 'Apply for Series'}
+                        </button>
                       </div>
                     )}
-
-                    <div className="h-px bg-border mb-2.5" />
-
-                    <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-primary/60" />
-                        {formatDate(first.scheduled_date)} → {formatDate(last.scheduled_date)}
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 text-primary/60" />
-                        {formatTime12h(first.scheduled_time)}
-                      </span>
-                      {first.addresses && (
-                        <span className="flex items-center gap-1.5 ml-auto truncate">
-                          <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/60" />
-                          {first.addresses.city}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex justify-end mt-2">
-                      <ChevronRight className="h-4 w-4 text-muted-foreground/30" />
-                    </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>

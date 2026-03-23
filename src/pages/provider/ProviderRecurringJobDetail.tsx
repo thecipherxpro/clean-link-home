@@ -16,19 +16,20 @@ import {
   MobileSheetTitle, MobileSheetBody, MobileSheetFooter,
 } from '@/components/ui/mobile-sheet';
 import {
-  SectionDivider, SectionTitle, IconInfoRow,
-  PropertyDetailsSection, formatDuration,
-  type BookingFull,
+  SectionDivider, SectionTitle,
+  formatDuration,
 } from '@/components/booking/BookingDetailShared';
 import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
 import {
-  Send, CheckCircle, Calendar, Clock, Timer,
-  Repeat, Percent, CalendarRange, ChevronDown, ChevronUp,
-  DollarSign, TrendingDown, AlertCircle, Package,
+  Send, CheckCircle, MapPin, Clock,
+  Repeat, ChevronDown, ChevronUp,
+  AlertCircle, Package, CheckSquare,
+  Home, Building2, BedDouble,
 } from 'lucide-react';
-import { format, parseISO, isToday, isPast, isFuture } from 'date-fns';
+import { format, parseISO, isToday, isPast } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
+import { statusConfig } from '@/lib/booking-types';
 
 const BOOKING_SELECT = '*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_price, base_time_minutes), recurring_schedules(frequency, start_date, end_date, preferred_day, preferred_time, discount_percent, status)';
 
@@ -105,7 +106,6 @@ const ProviderRecurringJobDetail = () => {
       setAppliedIds(new Set(bookings.map(b => b.id)));
       queryClient.invalidateQueries({ queryKey: ['bookings', 'provider-jobs'] });
 
-      // Notify the customer
       const customerId = bookings[0]?.customer_id;
       if (customerId) {
         supabase.functions.invoke('send-push-notification', {
@@ -145,11 +145,12 @@ const ProviderRecurringJobDetail = () => {
   }
 
   const first = bookings[0];
-  const last = bookings[bookings.length - 1];
   const sched = first.recurring_schedules;
+  const addr = first.addresses;
   const pkgName = first.packages ? (pt ? first.packages.name_pt : first.packages.name_en) : '';
+  const extras = Array.isArray(first.extras) ? first.extras : [];
   const totalPrice = bookings.reduce((sum: number, b: any) => sum + Number(b.total_price), 0);
-  const totalEarnings = calcProviderEarnings(totalPrice);
+  const perVisit = totalPrice / bookings.length;
   const totalFee = calcPlatformFee(totalPrice);
   const allApplied = bookings.every((b: any) => appliedIds.has(b.id));
   const appliedCount = bookings.filter((b: any) => appliedIds.has(b.id)).length;
@@ -158,13 +159,8 @@ const ProviderRecurringJobDetail = () => {
     : sched?.frequency === 'biweekly' ? (pt ? 'Quinzenal' : 'Bi-weekly')
     : (pt ? 'Mensal' : 'Monthly');
 
-  const dayNames = pt
-    ? ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
-    : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const prefDay = sched ? dayNames[sched.preferred_day] || '' : '';
-
   const formatDate = (d: string) => {
-    try { return format(parseISO(d), 'EEE, MMM d', { locale: pt ? ptLocale : undefined }); }
+    try { return format(parseISO(d), 'EEE, MMM d, yyyy', { locale: pt ? ptLocale : undefined }); }
     catch { return d; }
   };
 
@@ -177,153 +173,148 @@ const ProviderRecurringJobDetail = () => {
       {/* ── Earnings Hero ── */}
       <div className="px-5 pt-4 pb-2">
         <div className="rounded-2xl bg-foreground p-5 text-background">
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
+          <div className="flex items-center gap-2 mb-3">
             <Badge className="bg-background/20 text-background border-0 text-[11px] font-bold gap-1 rounded-full px-3 py-1">
               <Repeat className="h-3.5 w-3.5" />
-              {freqLabel}
-            </Badge>
-            {sched?.discount_percent > 0 && (
-              <Badge className="bg-background/20 text-background border-0 text-[11px] font-bold gap-1 rounded-full px-3 py-1">
-                <Percent className="h-3.5 w-3.5" />
-                {sched.discount_percent}% {pt ? 'desc.' : 'off'}
-              </Badge>
-            )}
-            <Badge className="bg-background/20 text-background border-0 text-[11px] font-bold rounded-full px-3 py-1">
-              {bookings.length} {pt ? 'visitas' : 'visits'}
+              {bookings.length}× {freqLabel}
             </Badge>
           </div>
           <p className="text-xs font-semibold text-background/60 uppercase tracking-wider mb-1">
             {pt ? 'Ganhos Totais' : 'Total Earnings'}
           </p>
-          <p className="text-4xl font-black tracking-tight">€{totalEarnings.toFixed(2)}</p>
-          <div className="flex items-center gap-4 mt-2 text-sm text-background/60">
-            <span className="flex items-center gap-1">
-              <DollarSign className="h-3.5 w-3.5" />
-              Total: €{totalPrice.toFixed(2)}
-            </span>
-            <span className="flex items-center gap-1">
-              <TrendingDown className="h-3.5 w-3.5" />
-              Fee: €{totalFee.toFixed(2)}
-            </span>
+          <p className="text-4xl font-black tracking-tight">€{calcProviderEarnings(totalPrice).toFixed(0)}</p>
+          <p className="text-sm text-background/60 mt-1">
+            €{perVisit.toFixed(0)}/{pt ? 'limpeza' : 'cleaning'}
+            <span className="mx-2">·</span>
+            Fee: €{totalFee.toFixed(0)} (15%)
+          </p>
+        </div>
+      </div>
+
+      <SectionDivider />
+
+      {/* ── Location ── */}
+      <div className="px-5">
+        <SectionTitle label={pt ? 'Localização' : 'Location'} />
+        <div className="flex items-start gap-3">
+          <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+          <div>
+            <p className="text-[15px] font-semibold text-foreground">
+              {addr?.city}{addr?.postal_code ? `, ${addr.postal_code}` : ''}
+            </p>
+            <p className="text-xs text-muted-foreground/70 italic mt-0.5">
+              {pt ? 'Morada completa partilhada após aceitação' : 'Full address shared after acceptance'}
+            </p>
           </div>
         </div>
       </div>
 
       <SectionDivider />
 
-      {/* ── Schedule Info ── */}
+      {/* ── Service Details ── */}
       <div className="px-5">
-        <SectionTitle icon={<Repeat className="h-3.5 w-3.5" />} label={pt ? 'Horário' : 'Schedule'} />
+        <SectionTitle label={pt ? 'Detalhes do Serviço' : 'Service Details'} />
         <div className="space-y-3.5">
-          <IconInfoRow
-            icon={<Calendar className="h-4 w-4 text-muted-foreground" />}
-            label={pt ? 'Dia preferido' : 'Preferred day'}
-            value={prefDay}
-          />
-          <IconInfoRow
-            icon={<Clock className="h-4 w-4 text-muted-foreground" />}
-            label={pt ? 'Hora' : 'Time'}
-            value={sched ? formatTime12h(sched.preferred_time) : '—'}
-          />
-          <IconInfoRow
-            icon={<CalendarRange className="h-4 w-4 text-muted-foreground" />}
-            label={pt ? 'Período' : 'Period'}
-            value={`${formatDate(first.scheduled_date)} → ${formatDate(last.scheduled_date)}`}
-          />
-          <IconInfoRow
-            icon={<Timer className="h-4 w-4 text-muted-foreground" />}
-            label={pt ? 'Duração por visita' : 'Duration per visit'}
-            value={formatDuration(first.total_time_minutes)}
-          />
+          {/* Package + Duration */}
+          <div>
+            <p className="text-[11px] text-muted-foreground mb-1">{pt ? 'Pacote' : 'Package'}</p>
+            <div className="flex items-center gap-2">
+              <p className="text-[15px] font-bold text-foreground">{pkgName}</p>
+              <Badge variant="outline" className="rounded-full text-[10px] font-semibold px-2.5 py-0.5">
+                {formatDuration(first.total_time_minutes)}
+              </Badge>
+            </div>
+          </div>
+
+          {/* Extras */}
+          {extras.length > 0 && (
+            <div>
+              <p className="text-[11px] text-muted-foreground mb-1.5">Extras</p>
+              <div className="space-y-1.5">
+                {extras.map((extra: any, i: number) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <CheckSquare className="h-4 w-4 text-primary shrink-0" />
+                    <span className="text-sm text-foreground">
+                      {typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || `Extra ${i + 1}`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Property */}
+          {addr && (
+            <div>
+              <p className="text-[11px] text-muted-foreground mb-1">{pt ? 'Propriedade' : 'Property'}</p>
+              <p className="text-sm font-semibold text-foreground">
+                {pt ? (addr.property_type === 'house' ? 'Moradia' : 'Apartamento') : (addr.property_type === 'house' ? 'House' : 'Apartment')}
+                {' - '}
+                {addr.num_bedrooms === 0
+                  ? (pt ? 'Estúdio' : 'Bachelor')
+                  : `${addr.num_bedrooms} ${pt ? 'Quartos' : 'Bedrooms'}`}
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
       <SectionDivider />
 
-      {/* ── All Visits Timeline ── */}
+      {/* ── Schedule Timeline ── */}
       <div className="px-5">
-        <SectionTitle icon={<Calendar className="h-3.5 w-3.5" />} label={pt ? 'Todas as Visitas' : 'All Visits'} />
-        <div className="rounded-2xl border border-border bg-card overflow-hidden">
+        <SectionTitle label={`${pt ? 'Horário' : 'Schedule'} (${bookings.length} ${pt ? 'limpezas' : 'cleanings'})`} />
+        <div className="space-y-0">
           {visibleDates.map((b: any, i: number) => {
             const dateObj = parseISO(b.scheduled_date);
             const todayFlag = isToday(dateObj);
             const pastFlag = isPast(dateObj) && !todayFlag;
             const isApplied = appliedIds.has(b.id);
+            const cfg = statusConfig[b.status] || statusConfig.posted;
 
             return (
-              <div
-                key={b.id}
-                className={cn(
-                  'flex items-center gap-3 px-4 py-3',
-                  i !== visibleDates.length - 1 && 'border-b border-border',
-                  todayFlag && 'bg-primary/5',
-                  pastFlag && 'opacity-50'
+              <div key={b.id} className="flex items-start gap-3 relative">
+                {/* Vertical line */}
+                {i < visibleDates.length - 1 && (
+                  <div className="absolute left-[7px] top-[18px] bottom-0 w-[2px] bg-border" />
                 )}
-              >
+                {/* Dot */}
                 <div className={cn(
-                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-black',
-                  todayFlag ? 'bg-primary text-primary-foreground' :
-                  isApplied ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
-                )}>
-                  {i + 1}
+                  'relative z-10 mt-1.5 h-4 w-4 rounded-full border-2 shrink-0',
+                  isApplied ? 'bg-primary border-primary' :
+                  todayFlag ? 'bg-primary border-primary' :
+                  'bg-background border-muted-foreground/30'
+                )} />
+                {/* Content */}
+                <div className={cn('flex-1 pb-5 min-w-0', pastFlag && 'opacity-50')}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-bold text-foreground">
+                        {formatDate(b.scheduled_date)}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {formatTime12h(b.scheduled_time)}
+                      </p>
+                    </div>
+                    <Badge variant="secondary" className={cn('rounded-full text-[10px] font-bold px-2.5 py-0.5 border-0 shrink-0', cfg.color)}>
+                      {pt ? cfg.label_pt : cfg.label_en}
+                    </Badge>
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className={cn('text-sm font-semibold', todayFlag ? 'text-primary' : 'text-foreground')}>
-                    {formatDate(b.scheduled_date)}
-                    {todayFlag && <span className="ml-1.5 text-[10px] font-bold text-primary uppercase">{pt ? 'HOJE' : 'TODAY'}</span>}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground">
-                    {formatTime12h(b.scheduled_time)} · €{Number(b.total_price).toFixed(2)}
-                  </p>
-                </div>
-                {isApplied ? (
-                  <CheckCircle className="h-4 w-4 text-primary shrink-0" />
-                ) : pastFlag ? (
-                  <span className="text-[10px] text-muted-foreground font-semibold">{pt ? 'Passado' : 'Past'}</span>
-                ) : (
-                  <div className="h-2 w-2 rounded-full bg-muted-foreground/20 shrink-0" />
-                )}
               </div>
             );
           })}
-          {bookings.length > 5 && (
-            <button
-              onClick={() => setShowAllDates(!showAllDates)}
-              className="flex items-center justify-center gap-1.5 w-full py-3 text-xs font-bold text-primary border-t border-border active:bg-muted/50"
-            >
-              {showAllDates ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-              {showAllDates ? (pt ? 'Menos' : 'Less') : `${pt ? 'Ver todas' : 'View all'} ${bookings.length}`}
-            </button>
-          )}
         </div>
-
-        {/* Progress */}
-        {appliedCount > 0 && (
-          <div className="mt-3 flex items-center gap-3">
-            <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
-              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${(appliedCount / bookings.length) * 100}%` }} />
-            </div>
-            <span className="text-xs font-bold text-primary">{appliedCount}/{bookings.length}</span>
-          </div>
+        {bookings.length > 5 && (
+          <button
+            onClick={() => setShowAllDates(!showAllDates)}
+            className="flex items-center justify-center gap-1.5 w-full py-2 text-xs font-bold text-primary active:bg-muted/50"
+          >
+            {showAllDates ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            {showAllDates ? (pt ? 'Menos' : 'Less') : `${pt ? 'Ver todas' : 'View all'} ${bookings.length}`}
+          </button>
         )}
       </div>
-
-      <SectionDivider />
-
-      {/* ── Service ── */}
-      <div className="px-5">
-        <SectionTitle icon={<Package className="h-3.5 w-3.5" />} label={pt ? 'Serviço' : 'Service'} />
-        <IconInfoRow
-          icon={<Package className="h-4 w-4 text-muted-foreground" />}
-          label={pt ? 'Pacote' : 'Package'}
-          value={pkgName}
-        />
-      </div>
-
-      <SectionDivider />
-
-      {/* ── Property ── */}
-      <PropertyDetailsSection booking={first as any} language={language} />
 
       <SectionDivider />
 
@@ -356,7 +347,9 @@ const ProviderRecurringJobDetail = () => {
             className="w-full rounded-2xl gap-2 py-6 text-base font-bold tracking-tight active:scale-[0.97] transition-transform"
           >
             <Send className="h-5 w-5" />
-            {pt ? 'Candidatar-se a Todas' : 'Apply for All Visits'}
+            {pt
+              ? `Candidatar-se a Todas as ${bookings.length} Limpezas`
+              : `Apply for All ${bookings.length} Cleanings`}
           </Button>
         )}
       </div>
