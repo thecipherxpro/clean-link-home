@@ -166,7 +166,7 @@ const NotificationItem = ({
         <div
           className={cn(
             'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
-            n.read ? 'bg-muted/60 text-muted-foreground' : 'bg-primary/10 text-primary'
+            n.read ? 'bg-muted/60 text-muted-foreground' : 'bg-blue-100/70 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
           )}
         >
           <Icon className="h-5 w-5" />
