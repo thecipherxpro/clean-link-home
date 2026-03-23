@@ -51,6 +51,16 @@ export const useAcceptApplication = (onSuccess?: () => void) => {
       // Reject other pending applications
       await supabase.from('job_applications').update({ status: 'rejected' }).eq('booking_id', bookingId).neq('id', applicationId).eq('status', 'pending');
 
+      // Send push notification to the accepted provider
+      supabase.functions.invoke('send-push-notification', {
+        body: {
+          user_id: providerId,
+          title: pt ? 'Candidatura aceite! 🎉' : 'Application Accepted! 🎉',
+          body: pt ? 'O cliente aceitou a sua candidatura. Prepare-se para o trabalho!' : 'The customer accepted your application. Get ready for the job!',
+          data: { type: 'booking', booking_id: bookingId },
+        },
+      }).catch(console.error);
+
       toast.success(pt ? 'Prestador aceite com sucesso!' : 'Provider accepted successfully!');
       setPaymentFlow(initialState);
       onSuccess?.();
