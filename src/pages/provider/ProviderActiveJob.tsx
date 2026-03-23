@@ -81,7 +81,7 @@ const ProviderActiveJob = () => {
     if (!bookingId) return;
     const { data } = await supabase
       .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self, num_bedrooms, property_type), packages(name_en, name_pt, base_time_minutes, base_price)')
+      .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self, num_bedrooms, property_type, has_pets, pet_type, pet_caged, instructions), packages(name_en, name_pt, base_time_minutes, base_price)')
       .eq('id', bookingId)
       .single();
     if (data) setBooking(data as any);
