@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Checkbox } from '@/components/ui/checkbox';
+import CleaningTasksView from '@/components/provider/CleaningTasksView';
 import {
   Navigation, Phone, Camera, Clock, Play, CheckCircle,
   MapPin, Package, Calendar, Timer, AlertCircle, Home, FileText, ListChecks,
