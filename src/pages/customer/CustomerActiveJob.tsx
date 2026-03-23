@@ -21,7 +21,7 @@ import {
   Clock, MapPin, Timer, AlertCircle,
   Home, LayoutGrid, Calendar, Play, CheckCircle,
   PawPrint, StickyNote, BedDouble, Building2, FileText,
-  Sparkles, Package,
+  Sparkles, Package, Phone, MessageSquare,
   Star, XCircle,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
@@ -379,10 +379,10 @@ const CustomerActiveJob = () => {
             </>
           )}
 
-          {/* Provider Section */}
+          {/* Provider Section + Quick Actions */}
           {providerProfile && booking.provider_id && (
             <>
-              <div className="pt-5 pb-5">
+              <div className="pt-5 pb-3">
                 <ProfileBannerCard
                   userId={booking.provider_id}
                   firstName={providerProfile.first_name}
@@ -393,6 +393,30 @@ const CustomerActiveJob = () => {
                   statsLabel={pt ? 'trabalhos' : 'jobs'}
                   onChat={() => navigate(`/customer/chat?booking=${booking.id}`)}
                 />
+              </div>
+
+              {/* Quick Action Row: Call · Chat */}
+              <div className="grid grid-cols-2 gap-3 pb-5">
+                {providerProfile.phone ? (
+                  <a href={`tel:${providerProfile.phone}`} className="contents">
+                    <button className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-card p-3.5 active:scale-95 transition-transform">
+                      <Phone className="h-4 w-4 text-primary" />
+                      <span className="text-sm font-bold text-foreground">{pt ? 'Ligar' : 'Call'}</span>
+                    </button>
+                  </a>
+                ) : (
+                  <button disabled className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-card p-3.5 opacity-40">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-sm font-bold text-muted-foreground">{pt ? 'Ligar' : 'Call'}</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => navigate(`/customer/chat?booking=${booking.id}`)}
+                  className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-card p-3.5 active:scale-95 transition-transform"
+                >
+                  <MessageSquare className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-bold text-foreground">{pt ? 'Chat' : 'Chat'}</span>
+                </button>
               </div>
             </>
           )}
