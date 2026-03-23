@@ -92,6 +92,18 @@ const ProviderJobDetail = () => {
       setApplyOpen(false);
       setApplied(true);
       queryClient.invalidateQueries({ queryKey: ['bookings', 'provider-jobs'] });
+
+      // Notify the customer that a provider applied
+      if (booking?.customer_id) {
+        supabase.functions.invoke('send-push-notification', {
+          body: {
+            user_id: booking.customer_id,
+            title: pt ? 'Nova candidatura! 📩' : 'New Application! 📩',
+            body: pt ? 'Um prestador candidatou-se ao seu trabalho. Verifique agora!' : 'A provider applied for your job. Check it out!',
+            data: { type: 'booking', booking_id: bookingId },
+          },
+        }).catch(console.error);
+      }
     }
   };
 

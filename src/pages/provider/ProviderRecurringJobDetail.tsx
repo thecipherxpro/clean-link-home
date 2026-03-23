@@ -104,6 +104,19 @@ const ProviderRecurringJobDetail = () => {
       setApplyOpen(false);
       setAppliedIds(new Set(bookings.map(b => b.id)));
       queryClient.invalidateQueries({ queryKey: ['bookings', 'provider-jobs'] });
+
+      // Notify the customer
+      const customerId = bookings[0]?.customer_id;
+      if (customerId) {
+        supabase.functions.invoke('send-push-notification', {
+          body: {
+            user_id: customerId,
+            title: pt ? 'Nova candidatura recorrente! 📩' : 'New Recurring Application! 📩',
+            body: pt ? 'Um prestador candidatou-se às suas visitas recorrentes.' : 'A provider applied for your recurring visits.',
+            data: { type: 'booking', booking_id: bookings[0]?.id },
+          },
+        }).catch(console.error);
+      }
     }
   };
 
