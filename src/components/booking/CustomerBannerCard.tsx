@@ -24,9 +24,9 @@ const CustomerBannerCard = ({
   const navigate = useNavigate();
   const { language } = useLanguage();
   const pt = language === 'pt';
-  const { data: ratingData } = useCustomerRating(customerId);
-  const rating = ratingData?.avg_rating || 0;
-  const reviewCount = ratingData?.review_count || 0;
+  const ratingData = useCustomerRating(customerId);
+  const rating = ratingData?.avgRating || 0;
+  const reviewCount = ratingData?.reviewCount || 0;
 
   return (
     <div className={cn('rounded-2xl border-[1.5px] border-emerald-500/25 bg-card overflow-hidden', className)}>
