@@ -2,9 +2,9 @@ import { useNavigate } from 'react-router-dom';
 import UserAvatar from '@/components/UserAvatar';
 import StarRating from '@/components/StarRating';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { useCustomerRating } from '@/hooks/use-customer-rating';
 import { MessageCircle, Phone, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useCustomerRating } from '@/hooks/use-customer-rating';
 
 interface CustomerBannerCardProps {
   customerId: string;
