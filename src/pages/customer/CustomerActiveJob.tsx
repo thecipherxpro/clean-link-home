@@ -21,7 +21,7 @@ import {
   Clock, MapPin, Timer, AlertCircle,
   Home, LayoutGrid, Calendar, Play, CheckCircle,
   PawPrint, StickyNote, BedDouble, Building2, FileText,
-  Sparkles, Package,
+  Sparkles, Package, Phone, MessageSquare,
   Star, XCircle,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
