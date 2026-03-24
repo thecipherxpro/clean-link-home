@@ -1,35 +1,85 @@
 
 
-## Plan: Replace Provider Section in CustomerActiveJob with Screenshot Design
+## Plan: Database-Driven CTA Banner Carousel with Admin Management
 
-### What Changes
+### Overview
+Create a reusable CTA banner carousel on the Customer Home page, powered by a new `cta_banners` database table. Admins can create/edit/delete banners from a new admin page. The banner design matches the attached screenshot exactly (rounded card, 62/38 grid split, large title, pill button, right-side image).
 
-The current `ProviderBannerCard` on the customer active job page uses purple theming, a role badge overlay, and split Message/Call buttons. The screenshot shows a cleaner design:
+### Database
 
-- Simple rounded card with subtle gray border (no purple)
-- Black circle avatar with white initials, no role badge
-- Name bold on first line
-- **Green (emerald) filled stars** + "X.X avg · Y jobs" text
-- Chevron right for profile navigation
-- Single full-width "Chat with [FirstName]" button with search/chat icon, centered, no Call button
+**New table: `cta_banners`**
+```sql
+CREATE TABLE public.cta_banners (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  title_pt text,
+  image_url text NOT NULL,
+  image_alt text,
+  button_text text NOT NULL,
+  button_text_pt text,
+  button_link text NOT NULL DEFAULT '#',
+  bg_color text NOT NULL DEFAULT '#8AD79B',
+  text_color text NOT NULL DEFAULT '#000000',
+  button_bg_color text NOT NULL DEFAULT '#F1F1F1',
+  button_text_color text NOT NULL DEFAULT '#000000',
+  sort_order integer NOT NULL DEFAULT 0,
+  is_active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
 
-### Implementation
+ALTER TABLE public.cta_banners ENABLE ROW LEVEL SECURITY;
 
-**File: `src/pages/customer/CustomerActiveJob.tsx`** (lines 385-396)
+-- Everyone can read active banners
+CREATE POLICY "Anyone reads active banners" ON public.cta_banners
+  FOR SELECT TO authenticated USING (is_active = true OR has_role(auth.uid(), 'admin'));
 
-Replace the `ProviderBannerCard` usage with an inline card matching the screenshot exactly:
-- Rounded card with `border` (default gray, no purple)
-- `UserAvatar` with `className="h-12 w-12 bg-foreground text-background"` for the black circle look
-- Always show `StarRating` with `variant="customer"` (emerald green stars)
-- Show "X.X avg · Y jobs" next to stars, or show 5 empty green stars + "New provider" if no reviews
-- Single bottom button: `Search` icon + "Chat with {firstName}" text, centered, text-muted-foreground
-- `ChevronRight` on the right side navigating to `/profile/:id`
+-- Admin CRUD
+CREATE POLICY "Admins insert banners" ON public.cta_banners
+  FOR INSERT TO authenticated WITH CHECK (has_role(auth.uid(), 'admin'));
+CREATE POLICY "Admins update banners" ON public.cta_banners
+  FOR UPDATE TO authenticated USING (has_role(auth.uid(), 'admin'));
+CREATE POLICY "Admins delete banners" ON public.cta_banners
+  FOR DELETE TO authenticated USING (has_role(auth.uid(), 'admin'));
+```
 
-No changes to the shared `ProviderBannerCard` component — this is a context-specific design for the active job page only.
+### New Files
 
-### Files to Modify
+**1. `src/components/CTABanner.tsx`** — Reusable banner card
+- Uses the exact type and layout from the user's spec (62/38 grid, rounded-[34px], large bold title, pill button, right image)
+- Accepts `CTABannerData` prop, renders with inline styles for dynamic colors
+- Uses `navigate()` for internal links instead of `<a>` tags
+
+**2. `src/components/CTABannerCarousel.tsx`** — Carousel wrapper
+- Uses Embla carousel (already in project) with auto-play
+- Fetches active banners from `cta_banners` ordered by `sort_order`
+- Dot indicators below for pagination
+- Shows skeleton loader while fetching
+- Language-aware: uses `title_pt`/`button_text_pt` when Portuguese
+
+**3. `src/hooks/use-cta-banners.ts`** — Data hook
+- `useCtaBanners()` — fetches active banners for display
+- `useAdminCtaBanners()` — fetches all banners for admin CRUD
+- `useUpsertBanner()` / `useDeleteBanner()` — mutation hooks
+
+**4. `src/pages/admin/AdminBanners.tsx`** — Admin management page
+- List all banners with preview, toggle active, reorder
+- Add/Edit form in a sheet: title (EN/PT), image URL upload to storage, button text, link, color pickers for bg/text/button colors
+- Delete with confirmation
+
+### Modified Files
 
 | File | Change |
 |------|--------|
-| `src/pages/customer/CustomerActiveJob.tsx` | Replace `ProviderBannerCard` with inline card matching screenshot |
+| `src/pages/customer/CustomerHome.tsx` | Add `<CTABannerCarousel />` between Active Job Banner and Stats Row |
+| `src/App.tsx` | Add `/admin/banners` route |
+| `src/pages/admin/AdminDashboard.tsx` | Add "Banners" quick access card |
+| `src/components/admin/AdminSidebar.tsx` | Add "Banners" nav link |
+
+### Technical Details
+
+- Banner images uploaded to existing `email-assets` bucket (public) or a new `banners` storage bucket
+- Carousel uses `embla-carousel-autoplay` plugin (3s interval, stop on interaction)
+- Dot indicators: small circles, active dot uses primary color
+- Admin color pickers use native `<input type="color">` for simplicity
+- Sort order managed by simple number input (lower = first)
 
