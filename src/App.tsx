@@ -60,6 +60,7 @@ import AdminBookings from "./pages/admin/AdminBookings";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminFinance from "./pages/admin/AdminFinance";
 import AdminProfile from "./pages/admin/AdminProfile";
+import AdminBanners from "./pages/admin/AdminBanners";
 
 const queryClient = new QueryClient({
   defaultOptions: {
