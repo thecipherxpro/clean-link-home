@@ -165,6 +165,60 @@ export type Database = {
           },
         ]
       }
+      cta_banners: {
+        Row: {
+          bg_color: string
+          button_bg_color: string
+          button_link: string
+          button_text: string
+          button_text_color: string
+          button_text_pt: string | null
+          created_at: string
+          id: string
+          image_alt: string | null
+          image_url: string
+          is_active: boolean
+          sort_order: number
+          text_color: string
+          title: string
+          title_pt: string | null
+        }
+        Insert: {
+          bg_color?: string
+          button_bg_color?: string
+          button_link?: string
+          button_text: string
+          button_text_color?: string
+          button_text_pt?: string | null
+          created_at?: string
+          id?: string
+          image_alt?: string | null
+          image_url: string
+          is_active?: boolean
+          sort_order?: number
+          text_color?: string
+          title: string
+          title_pt?: string | null
+        }
+        Update: {
+          bg_color?: string
+          button_bg_color?: string
+          button_link?: string
+          button_text?: string
+          button_text_color?: string
+          button_text_pt?: string | null
+          created_at?: string
+          id?: string
+          image_alt?: string | null
+          image_url?: string
+          is_active?: boolean
+          sort_order?: number
+          text_color?: string
+          title?: string
+          title_pt?: string | null
+        }
+        Relationships: []
+      }
       customer_reviews: {
         Row: {
           booking_id: string
