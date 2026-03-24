@@ -30,6 +30,11 @@ const AdminDashboard = () => {
     { icon: PurpleAdminPricing, label: t('pricing'), path: '/admin/pricing' },
     { icon: PurpleAdminAnalytics, label: t('analytics'), path: '/admin/analytics' },
     { icon: PurpleAdminFinance, label: t('finance'), path: '/admin/finance' },
+    { icon: ({ className }: { className?: string }) => (
+      <div className={cn('flex items-center justify-center rounded-[14px]', className)} style={{ background: 'hsl(var(--purple-icon-bg) / 0.12)' }}>
+        <Image className="h-6 w-6" style={{ color: 'hsl(var(--purple-icon))' }} />
+      </div>
+    ), label: 'Banners', path: '/admin/banners' },
   ];
 
   return (

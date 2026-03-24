@@ -90,6 +90,9 @@ const CustomerHome = () => {
           </div>
         )}
 
+        {/* CTA Banner Carousel */}
+        <CTABannerCarousel />
+
         {/* Stats Row */}
         <div className="flex gap-3 px-5">
           <button

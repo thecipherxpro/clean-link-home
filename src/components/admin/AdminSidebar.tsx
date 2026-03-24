@@ -28,6 +28,7 @@ export function AdminSidebar() {
     { title: t('bookings'), url: '/admin/bookings', icon: Calendar },
     { title: t('analytics'), url: '/admin/analytics', icon: BarChart3 },
     { title: t('finance'), url: '/admin/finance', icon: Banknote },
+    { title: 'Banners', url: '/admin/banners', icon: Image },
   ];
 
   return (
