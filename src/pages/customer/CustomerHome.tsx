@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
+import CTABannerCarousel from '@/components/CTABannerCarousel';
 import { useAuth } from '@/contexts/AuthContext';
 import { HelpCircle, ChevronRight as ChevronRightIcon } from 'lucide-react';
 import { useCustomerHomeBookings } from '@/hooks/use-bookings';
@@ -88,6 +89,9 @@ const CustomerHome = () => {
             </button>
           </div>
         )}
+
+        {/* CTA Banner Carousel */}
+        <CTABannerCarousel />
 
         {/* Stats Row */}
         <div className="flex gap-3 px-5">

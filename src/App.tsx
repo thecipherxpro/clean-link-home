@@ -60,6 +60,7 @@ import AdminBookings from "./pages/admin/AdminBookings";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminFinance from "./pages/admin/AdminFinance";
 import AdminProfile from "./pages/admin/AdminProfile";
+import AdminBanners from "./pages/admin/AdminBanners";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -143,6 +144,7 @@ const App = () => (
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="analytics" element={<AdminAnalytics />} />
                 <Route path="finance" element={<AdminFinance />} />
+                <Route path="banners" element={<AdminBanners />} />
                 <Route path="profile" element={<AdminProfile />} />
                 <Route path="notifications" element={<NotificationsPage />} />
               </Route>
