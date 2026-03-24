@@ -12,8 +12,10 @@ export default function CTABanner({ banner, className = '' }: CTABannerProps) {
   const { language } = useLanguage();
   const pt = language === 'pt';
 
-  const title = (pt && banner.title_pt) ? banner.title_pt : banner.title;
-  const buttonText = (pt && banner.button_text_pt) ? banner.button_text_pt : banner.button_text;
+  const rawTitle = (pt && banner.title_pt) ? banner.title_pt : banner.title;
+  const title = rawTitle.replace(/\\n/g, '\n');
+  const rawButton = (pt && banner.button_text_pt) ? banner.button_text_pt : banner.button_text;
+  const buttonText = rawButton;
 
   const isInternal = banner.button_link.startsWith('/');
 
