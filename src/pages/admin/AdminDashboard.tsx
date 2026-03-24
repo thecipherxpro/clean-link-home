@@ -10,6 +10,7 @@ import {
   IconRevenue, IconProviders,
 } from '@/components/icons/AdminQuickIcons';
 import { Image } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const AdminDashboard = () => {
   const { t } = useLanguage();
