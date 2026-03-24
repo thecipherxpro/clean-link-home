@@ -29,7 +29,7 @@ export function useCtaBanners() {
         .eq('is_active', true)
         .order('sort_order', { ascending: true });
       if (error) throw error;
-      return (data || []) as CTABannerRow[];
+      return (data || []) as unknown as CTABannerRow[];
     },
   });
 }
@@ -43,7 +43,7 @@ export function useAdminCtaBanners() {
         .select('*')
         .order('sort_order', { ascending: true });
       if (error) throw error;
-      return (data || []) as CTABannerRow[];
+      return (data || []) as unknown as CTABannerRow[];
     },
   });
 }
