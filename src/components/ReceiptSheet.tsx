@@ -120,9 +120,12 @@ const ReceiptSheet = ({ open, onOpenChange, booking, personName, isProvider }: R
           {/* Line items */}
           <div className="space-y-4">
             <ReceiptLine label={pkgName} value={`€${Number(booking.packages?.base_price || booking.total_price).toFixed(2)}`} />
-            {extras.length > 0 && extras.map((extra: BookingExtraItem, i: number) => {
-              const name = typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || `Extra ${i + 1}`;
-              const price = extra?.price ? `€${Number(extra.price).toFixed(2)}` : '';
+            {extras.length > 0 && extras.map((extra, i: number) => {
+              if (typeof extra === 'string') {
+                return <ReceiptLine key={i} label={extra} value="" />;
+              }
+              const name = (pt ? extra.name_pt : extra.name_en) || extra.name || `Extra ${i + 1}`;
+              const price = extra.price ? `€${Number(extra.price).toFixed(2)}` : '';
               return <ReceiptLine key={i} label={name} value={price} />;
             })}
             {booking.extra_time_minutes > 0 && (
