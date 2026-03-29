@@ -21,9 +21,9 @@ const AdminLayout = () => {
   const isHome = location.pathname === '/admin';
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-[100dvh] flex flex-col bg-background">
       <PortalHeader title={t(titleKey as any)} showBack={!isHome} />
-      <main className="flex-1 overflow-y-auto px-4 py-4 pb-24">
+      <main className="flex-1 overflow-y-auto px-4 py-4 pb-nav">
         <Outlet />
       </main>
       <BottomNav />

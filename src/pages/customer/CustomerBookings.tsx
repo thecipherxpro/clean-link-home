@@ -385,7 +385,7 @@ const CustomerBookings = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-[100dvh] pb-nav bg-background">
       <PortalHeader title={t('bookings')} />
 
       {/* Tab bar — scrollable pills */}

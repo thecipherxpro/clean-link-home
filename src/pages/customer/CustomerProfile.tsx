@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { uploadAvatar } from '@/services/profile-service';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import UserAvatar from '@/components/UserAvatar';
@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Settings, MapPin, Mail, Phone, Globe, Camera, CreditCard } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 const CustomerProfile = () => {
   const { profile, user, refreshProfile } = useAuth();
@@ -23,30 +24,26 @@ const CustomerProfile = () => {
 
   const initials = `${(profile?.first_name?.[0] || '').toUpperCase()}${(profile?.last_name?.[0] || '').toUpperCase()}` || '?';
 
+  // # Uses service layer for avatar upload
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
     setUploading(true);
-    const ext = file.name.split('.').pop();
-    const path = `${user.id}/avatar.${ext}`;
-    const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
-    if (error) {
-      toast({ title: t('error'), description: error.message, variant: 'destructive' });
-      setUploading(false);
-      return;
+    try {
+      const newUrl = await uploadAvatar(user.id, file);
+      setAvatarUrl(newUrl);
+      await supabase.from('profiles').update({ avatar_url: newUrl }).eq('user_id', user.id);
+      await refreshProfile();
+      toast({ title: t('success') });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Upload failed';
+      toast({ title: t('error'), description: message, variant: 'destructive' });
     }
-    const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path);
-    const newUrl = `${publicUrl}?t=${Date.now()}`;
-    setAvatarUrl(newUrl);
-
-    await supabase.from('profiles').update({ avatar_url: newUrl }).eq('user_id', user.id);
-    await refreshProfile();
     setUploading(false);
-    toast({ title: t('success') });
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-[100dvh] pb-nav bg-background">
       <PortalHeader title={t('profile')} />
       <div className="px-5 pt-2">
         {/* Avatar & name */}

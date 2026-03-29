@@ -54,7 +54,7 @@ const ProviderWallet = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-[100dvh] pb-nav bg-background">
       <PortalHeader title={pt ? 'Carteira' : 'Wallet'} showBack />
       <div className="px-5 pt-2">
         {/* Balance card */}

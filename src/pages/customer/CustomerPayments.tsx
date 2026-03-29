@@ -23,7 +23,7 @@ const CustomerPayments = () => {
   const reload = () => queryClient.invalidateQueries({ queryKey: queryKeys.customerPayments(user?.id ?? '') });
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-[100dvh] bg-background pb-nav">
       <PortalHeader title={pt ? 'Pagamentos' : 'Payments'} showBack />
       <div className="px-5 pt-2">
         <PaymentCardList
