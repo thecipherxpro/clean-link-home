@@ -149,7 +149,7 @@ const CustomerBookings = () => {
   today.setHours(0, 0, 0, 0);
 
   // Categorize bookings
-  const activeBookings = bookings.filter(b => ACTIVE_STATUSES.includes(b.status));
+  const activeBookings = bookings.filter(b => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
   const allPostedBookings = bookings.filter(b => ['posted', 'applied'].includes(b.status));
   
   // Split posted into one-off and recurring groups
