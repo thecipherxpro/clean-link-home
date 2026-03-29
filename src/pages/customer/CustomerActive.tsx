@@ -61,7 +61,7 @@ const CustomerActive = () => {
   const liveJob = bookings.find(b => ['on_the_way', 'arrived', 'job_started', 'in_progress'].includes(b.status));
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-[100dvh] bg-background pb-nav">
       <PortalHeader title={language === 'pt' ? 'Em Andamento' : 'Active'} />
 
       <div className="px-5 pt-3">

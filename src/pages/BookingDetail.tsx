@@ -113,7 +113,7 @@ const BookingDetail = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       {/* Sticky header */}
       <div className="sticky top-0 z-30 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
@@ -472,7 +472,7 @@ const ReceiptRow = ({ label, value }: { label: string; value: string }) => (
 );
 
 const LoadingSkeleton = ({ onBack }: { onBack: () => void }) => (
-  <div className="min-h-screen bg-background">
+  <div className="min-h-[100dvh] bg-background">
     <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
       <button onClick={onBack} className="p-1 -ml-1"><ArrowLeft className="h-6 w-6" /></button>
       <Skeleton className="h-6 w-40" />
@@ -491,7 +491,7 @@ const LoadingSkeleton = ({ onBack }: { onBack: () => void }) => (
 );
 
 const NotFoundState = ({ onBack, language }: { onBack: () => void; language: string }) => (
-  <div className="min-h-screen bg-background flex flex-col items-center justify-center px-5">
+  <div className="min-h-[100dvh] bg-background flex flex-col items-center justify-center px-5">
     <p className="text-lg font-bold text-foreground mb-2">
       {language === 'pt' ? 'Reserva não encontrada' : 'Booking not found'}
     </p>

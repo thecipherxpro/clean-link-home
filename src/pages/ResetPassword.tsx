@@ -40,7 +40,7 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-[100dvh] flex-col bg-background">
       <div className="flex items-center justify-end px-5 pt-6">
         <LanguageToggle />
       </div>

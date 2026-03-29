@@ -41,7 +41,7 @@ const Index = () => {
   }, [user, role, profile, loading, initialized, navigate]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-white">
+    <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-white">
       <img src={clinlixLogo} alt="Clinlix" className="h-16 w-16 rounded-2xl object-contain animate-[fadeInScale_0.8s_ease-out_both]" />
     </div>
   );

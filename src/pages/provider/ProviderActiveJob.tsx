@@ -243,7 +243,7 @@ const ProviderActiveJob = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <PortalHeader title={language === 'pt' ? 'Trabalho Ativo' : 'Active Job'} showBack />
         <div className="p-5 space-y-4">
           <Skeleton className="h-16 w-full rounded-2xl" />
@@ -256,7 +256,7 @@ const ProviderActiveJob = () => {
 
   if (!booking) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <PortalHeader title={language === 'pt' ? 'Trabalho Ativo' : 'Active Job'} showBack />
         <div className="flex flex-col items-center justify-center py-20">
           <AlertCircle className="h-12 w-12 text-muted-foreground/40 mb-3" />
@@ -294,7 +294,7 @@ const ProviderActiveJob = () => {
   const callNumber = getCallNumber();
 
   return (
-    <div className="min-h-screen bg-background pb-8">
+    <div className="min-h-[100dvh] bg-background pb-8">
       <PortalHeader title={language === 'pt' ? 'Trabalho Ativo' : 'Active Job'} showBack />
 
       <div className="px-5 pt-3 space-y-5">

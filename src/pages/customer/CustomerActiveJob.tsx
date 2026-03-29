@@ -214,7 +214,7 @@ const CustomerActiveJob = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <PortalHeader title={pt ? 'Serviço Ativo' : 'Active Booking'} showBack />
         <div className="p-5 space-y-4">
           <Skeleton className="h-12 w-full" />
@@ -227,7 +227,7 @@ const CustomerActiveJob = () => {
 
   if (!booking) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <PortalHeader title={pt ? 'Serviço Ativo' : 'Active Booking'} showBack />
         <div className="flex flex-col items-center justify-center py-20">
           <AlertCircle className="h-12 w-12 text-muted-foreground/40 mb-3" />
