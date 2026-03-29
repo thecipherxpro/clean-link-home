@@ -30,7 +30,7 @@ import { toast } from 'sonner';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
 import { useAcceptApplication } from '@/hooks/use-accept-application';
 
-const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
+import { ACTIVE_STATUSES } from '@/lib/constants';
 
 interface Applicant {
   id: string;

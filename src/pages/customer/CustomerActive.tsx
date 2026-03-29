@@ -17,7 +17,7 @@ import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import { statusConfig, type BookingWithRelations } from '@/lib/booking-types';
 
-const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'] as const;
+import { ACTIVE_STATUSES } from '@/lib/constants';
 
 const CustomerActive = () => {
   const { language } = useLanguage();
