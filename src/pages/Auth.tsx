@@ -10,7 +10,6 @@ import clinlixLogo from '@/assets/clinlix-logo.png';
 import { useToast } from '@/hooks/use-toast';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const REMEMBER_KEY = 'clinlix_remember_email';
 type Role = 'customer' | 'provider';
