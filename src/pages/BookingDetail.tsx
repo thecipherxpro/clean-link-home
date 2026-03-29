@@ -240,7 +240,7 @@ const BookingDetail = () => {
               <div>
                 <p className="text-sm text-muted-foreground mb-1.5">{language === 'pt' ? 'Extras' : 'Extras'}</p>
                 <div className="flex flex-wrap gap-2">
-                  {extras.map((extra: any, i: number) => (
+                  {extras.map((extra: BookingExtraItem, i: number) => (
                     <Badge key={i} variant="outline" className="rounded-full text-xs font-medium px-3 py-1">
                       {typeof extra === 'string' ? extra : extra?.name || `Extra ${i + 1}`}
                     </Badge>

@@ -337,7 +337,7 @@ const EmptyState = ({
   language: string;
   tab: TabFilter;
   onJobs: () => void;
-  t: (key: any) => string;
+  t: (key: string) => string;
 }) => (
   <div className="flex flex-col items-center justify-center py-16">
     <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-muted mb-4">
