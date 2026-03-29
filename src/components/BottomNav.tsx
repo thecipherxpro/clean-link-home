@@ -69,23 +69,22 @@ const BottomNav = () => {
                 onClick={() => handleNav(item.path)}
                 className="flex flex-col items-center justify-center gap-1 min-w-[48px]"
               >
-                {/* Embossed circular icon button */}
                 <span
                   className={cn(
-                    'flex items-center justify-center w-11 h-11 rounded-full border border-border/30 transition-all duration-200',
+                    'flex items-center justify-center w-11 h-11 rounded-full border border-border/30',
                     isActive
                       ? 'shadow-emboss-pressed bg-muted/60 text-foreground'
                       : 'shadow-emboss-circle bg-background text-muted-foreground/60'
                   )}
                 >
                   <Icon
-                    className={cn('h-[20px] w-[20px] transition-all', isActive && 'scale-105')}
+                    className="h-[20px] w-[20px]"
                     strokeWidth={isActive ? 2 : 1.5}
                   />
                 </span>
                 <span
                   className={cn(
-                    'text-[9px] font-semibold leading-tight tracking-tight transition-colors',
+                    'text-[9px] font-semibold leading-tight tracking-tight',
                     isActive ? 'text-foreground' : 'text-muted-foreground/50'
                   )}
                 >

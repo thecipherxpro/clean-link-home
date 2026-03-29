@@ -78,7 +78,7 @@ const ProviderDashboard = () => {
         <div className="px-5">
           <button
             onClick={() => navigate('/provider/jobs')}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-foreground py-4 text-background shadow-emboss transition-all active:shadow-emboss-pressed active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-foreground py-4 text-background shadow-emboss transition-transform active:scale-[0.98]"
           >
             <Search className="h-5 w-5" strokeWidth={2.5} />
             <span className="text-base font-bold font-display tracking-tight">{t('jobs')}</span>
@@ -127,7 +127,7 @@ const ProviderDashboard = () => {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="flex w-full items-center gap-4 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-4 transition-all active:shadow-emboss-pressed active:scale-[0.98]"
+                className="flex w-full items-center gap-4 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-4 transition-transform active:scale-[0.98]"
               >
                 <span className="flex items-center justify-center w-9 h-9 rounded-full bg-background shadow-emboss-circle border border-border/20">
                   <Icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
@@ -168,7 +168,7 @@ const ProviderDashboard = () => {
                   <button
                     key={b.id}
                     onClick={() => navigate(`/provider/active-job/${b.id}`)}
-                    className="flex w-full items-center gap-3 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-4 text-left transition-all active:shadow-emboss-pressed active:scale-[0.98]"
+                    className="flex w-full items-center gap-3 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-4 text-left transition-transform active:scale-[0.98]"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-foreground">{pkgName}</p>
