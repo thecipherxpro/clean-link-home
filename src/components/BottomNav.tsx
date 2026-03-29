@@ -3,13 +3,13 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import {
-  HomeIcon, BookIcon, CalendarIcon, ProfileIcon,
-  DashboardIcon, JobsIcon, WalletIcon,
-  UsersIcon, PricingIcon, AnalyticsIcon, FinanceIcon,
-} from '@/components/icons/NavIcons';
+  Home, CalendarPlus, CalendarDays, User,
+  LayoutDashboard, Briefcase, Wallet,
+  Users, CreditCard, BarChart3,
+} from 'lucide-react';
 
 interface NavItem {
-  icon: React.FC<{ filled?: boolean; className?: string }>;
+  icon: React.FC<{ className?: string; strokeWidth?: number }>;
   label: string;
   path: string;
 }
@@ -21,36 +21,41 @@ const BottomNav = () => {
   const { role } = useAuth();
 
   const customerItems: NavItem[] = [
-    { icon: HomeIcon, label: t('home'), path: '/customer' },
-    { icon: BookIcon, label: t('book'), path: '/customer/book' },
-    { icon: CalendarIcon, label: t('bookings'), path: '/customer/bookings' },
-    { icon: ProfileIcon, label: t('profile'), path: '/customer/profile' },
+    { icon: Home, label: t('home'), path: '/customer' },
+    { icon: CalendarPlus, label: t('book'), path: '/customer/book' },
+    { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings' },
+    { icon: User, label: t('profile'), path: '/customer/profile' },
   ];
 
   const providerItems: NavItem[] = [
-    { icon: DashboardIcon, label: t('dashboard'), path: '/provider' },
-    { icon: JobsIcon, label: t('jobs'), path: '/provider/jobs' },
-    { icon: CalendarIcon, label: t('bookings'), path: '/provider/bookings' },
-    { icon: WalletIcon, label: t('wallet'), path: '/provider/wallet' },
+    { icon: LayoutDashboard, label: t('dashboard'), path: '/provider' },
+    { icon: Briefcase, label: t('jobs'), path: '/provider/jobs' },
+    { icon: CalendarDays, label: t('bookings'), path: '/provider/bookings' },
+    { icon: Wallet, label: t('wallet'), path: '/provider/wallet' },
   ];
 
   const adminItems: NavItem[] = [
-    { icon: DashboardIcon, label: t('dashboard'), path: '/admin' },
-    { icon: UsersIcon, label: t('users'), path: '/admin/users' },
-    { icon: CalendarIcon, label: t('bookings'), path: '/admin/bookings' },
-    { icon: FinanceIcon, label: t('finance'), path: '/admin/finance' },
-    { icon: AnalyticsIcon, label: t('analytics'), path: '/admin/analytics' },
+    { icon: LayoutDashboard, label: t('dashboard'), path: '/admin' },
+    { icon: Users, label: t('users'), path: '/admin/users' },
+    { icon: CalendarDays, label: t('bookings'), path: '/admin/bookings' },
+    { icon: CreditCard, label: t('finance'), path: '/admin/finance' },
+    { icon: BarChart3, label: t('analytics'), path: '/admin/analytics' },
   ];
 
   const items = role === 'admin' ? adminItems : role === 'provider' ? providerItems : customerItems;
 
   const handleNav = (path: string) => {
     if (navigator.vibrate) navigator.vibrate(8);
+    if (location.pathname === path) {
+      // Scroll to top on re-tap
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     navigate(path);
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border/40 safe-bottom">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg border-t border-border/30 safe-bottom">
       <div className="mx-auto flex max-w-md items-center justify-around px-1 pt-1.5 pb-1">
         {items.map((item) => {
           const isActive = location.pathname === item.path;
@@ -60,20 +65,20 @@ const BottomNav = () => {
               key={item.path}
               onClick={() => handleNav(item.path)}
               className={cn(
-                'flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] py-0.5 text-[11px] font-medium transition-colors duration-150',
-                isActive ? 'text-[hsl(var(--purple-icon))]' : 'text-muted-foreground/60'
+                'flex flex-col items-center justify-center gap-0.5 min-w-[52px] min-h-[44px] py-0.5 text-[10px] font-semibold transition-colors duration-150',
+                isActive ? 'text-foreground' : 'text-muted-foreground/50'
               )}
             >
               <span className={cn(
-                'flex items-center justify-center rounded-full px-5 py-[5px] transition-all duration-200',
-                isActive ? 'bg-[hsl(var(--purple-icon-bg)/0.12)]' : 'bg-transparent'
+                'flex items-center justify-center rounded-2xl px-4 py-[5px] transition-all duration-200',
+                isActive ? 'bg-foreground/10' : 'bg-transparent'
               )}>
                 <Icon
-                  filled={isActive}
-                  className="h-[22px] w-[22px]"
+                  className={cn('h-[21px] w-[21px] transition-all', isActive && 'scale-105')}
+                  strokeWidth={isActive ? 2.2 : 1.5}
                 />
               </span>
-              <span className="leading-tight">{item.label}</span>
+              <span className="leading-tight tracking-tight">{item.label}</span>
             </button>
           );
         })}
