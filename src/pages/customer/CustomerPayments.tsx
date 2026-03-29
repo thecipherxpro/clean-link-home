@@ -1,58 +1,26 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
-import { useRegisterRefresh } from '@/contexts/RefreshContext';
+import { useCustomerPayments, queryKeys } from '@/hooks/use-queries';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import AddCardSheet from '@/components/payment/AddCardSheet';
 import PaymentCardList from '@/components/payment/PaymentCardList';
 import TransactionList from '@/components/payment/TransactionList';
 
-interface PaymentCard {
-  id: string;
-  brand: string;
-  last_four: string;
-  exp_month: number;
-  exp_year: number;
-  cardholder_name: string;
-  is_default: boolean;
-  created_at: string;
-}
-
-interface CustomerTxn {
-  id: string;
-  amount: number;
-  status: 'succeeded' | 'failed' | 'pending' | 'refunded';
-  description: string | null;
-  failure_reason: string | null;
-  created_at: string;
-  booking_id: string | null;
-}
-
 const CustomerPayments = () => {
   const { language } = useLanguage();
   const { user } = useAuth();
   const pt = language === 'pt';
+  const queryClient = useQueryClient();
 
-  const [cards, setCards] = useState<PaymentCard[]>([]);
-  const [transactions, setTransactions] = useState<CustomerTxn[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading: loading } = useCustomerPayments();
+  const cards = data?.cards ?? [];
+  const transactions = data?.transactions ?? [];
   const [showAddCard, setShowAddCard] = useState(false);
 
-  const load = useCallback(async () => {
-    if (!user) return;
-    const [cardsRes, txnsRes] = await Promise.all([
-      supabase.from('payment_cards').select('*').eq('user_id', user.id).order('is_default', { ascending: false }).order('created_at', { ascending: false }),
-      supabase.from('customer_transactions').select('*').eq('customer_id', user.id).order('created_at', { ascending: false }).limit(50),
-    ]);
-    setCards((cardsRes.data as PaymentCard[]) || []);
-    setTransactions((txnsRes.data as CustomerTxn[]) || []);
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => { load(); }, [load]);
-  useRegisterRefresh(load);
+  const reload = () => queryClient.invalidateQueries({ queryKey: queryKeys.customerPayments(user?.id ?? '') });
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -62,12 +30,12 @@ const CustomerPayments = () => {
           cards={cards}
           loading={loading}
           onAddCard={() => setShowAddCard(true)}
-          onReload={load}
+          onReload={reload}
         />
         <TransactionList transactions={transactions} loading={loading} />
       </div>
 
-      <AddCardSheet open={showAddCard} onOpenChange={setShowAddCard} onCardAdded={load} />
+      <AddCardSheet open={showAddCard} onOpenChange={setShowAddCard} onCardAdded={reload} />
       <BottomNav />
     </div>
   );
