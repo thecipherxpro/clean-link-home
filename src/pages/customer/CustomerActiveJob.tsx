@@ -63,7 +63,7 @@ const CustomerActiveJob = () => {
   const [providerProfile, setProviderProfile] = useState<{
     first_name: string; last_name: string; avatar_url: string | null; phone: string | null;
   } | null>(null);
-  const [pendingRequest, setPendingRequest] = useState<any>(null);
+  const [pendingRequest, setPendingRequest] = useState<{ id: string; booking_id: string; minutes: number; reason: string; status: string; created_at: string } | null>(null);
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
@@ -80,7 +80,7 @@ const CustomerActiveJob = () => {
       .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self, num_bedrooms, property_type, has_pets, pet_type, pet_caged, instructions), packages(name_en, name_pt, base_time_minutes, base_price)')
       .eq('id', bookingId)
       .single();
-    if (data) setBooking(data as any);
+    if (data) setBooking(data as BookingFull);
     setLoading(false);
   }, [bookingId]);
 
@@ -623,7 +623,7 @@ const CustomerActiveJob = () => {
       <ReceiptSheet
         open={receiptOpen}
         onOpenChange={setReceiptOpen}
-        booking={booking as any}
+        booking={booking}
         personName={profile?.first_name || 'Customer'}
       />
 

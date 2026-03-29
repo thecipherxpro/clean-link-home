@@ -1,35 +1,16 @@
-import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useAdminDashboard } from '@/hooks/use-queries';
 import {
   Users, CalendarDays, ChevronRight, UserCheck, DollarSign,
   BarChart3, CreditCard, Tag,
 } from 'lucide-react';
 
+// # Migrated from useState+useEffect to useQuery for automatic caching
 const AdminDashboard = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const [stats, setStats] = useState({ users: 0, bookings: 0, providers: 0, revenue: 0 });
-
-  const load = useCallback(async () => {
-    const [profilesRes, bookingsRes, rolesRes] = await Promise.all([
-      supabase.from('profiles').select('id', { count: 'exact', head: true }),
-      supabase.from('bookings').select('id, total_price'),
-      supabase.from('user_roles').select('id', { count: 'exact', head: true }).eq('role', 'provider'),
-    ]);
-
-    const revenue = (bookingsRes.data || []).reduce((sum, b) => sum + Number(b.total_price), 0);
-
-    setStats({
-      users: profilesRes.count || 0,
-      bookings: bookingsRes.data?.length || 0,
-      providers: rolesRes.count || 0,
-      revenue,
-    });
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
+  const { data: stats = { users: 0, bookings: 0, providers: 0, revenue: 0 } } = useAdminDashboard();
 
   const statItems = [
     { value: stats.users, label: t('users'), icon: Users },

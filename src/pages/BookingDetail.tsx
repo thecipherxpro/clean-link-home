@@ -17,49 +17,11 @@ import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import { statusConfig } from '@/lib/booking-types';
+import type { BookingFull, BookingExtraItem } from '@/lib/booking-types';
 import ReceiptSheet from '@/components/ReceiptSheet';
 import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
 
-interface BookingFull {
-  id: string;
-  status: string;
-  scheduled_date: string;
-  scheduled_time: string;
-  total_price: number;
-  total_time_minutes: number;
-  extra_time_minutes: number;
-  notes: string | null;
-  extras: any;
-  created_at: string;
-  customer_id: string;
-  provider_id: string | null;
-  completion_photo_url: string | null;
-  job_started_at: string | null;
-  schedule_id: string | null;
-  addresses: {
-    label: string;
-    street: string;
-    city: string;
-    postal_code?: string;
-    state_province?: string | null;
-    country?: string | null;
-    property_type?: string;
-    num_bedrooms?: number;
-    has_pets?: boolean;
-    pet_type?: string | null;
-    pet_caged?: boolean | null;
-    instructions?: string | null;
-    contact_name?: string | null;
-    contact_phone?: string | null;
-    is_self?: boolean;
-  } | null;
-  packages: {
-    name_en: string;
-    name_pt: string;
-    base_price: number;
-    base_time_minutes: number;
-  } | null;
-}
+
 
 interface RecurringScheduleData {
   id: string;
@@ -278,7 +240,7 @@ const BookingDetail = () => {
               <div>
                 <p className="text-sm text-muted-foreground mb-1.5">{language === 'pt' ? 'Extras' : 'Extras'}</p>
                 <div className="flex flex-wrap gap-2">
-                  {extras.map((extra: any, i: number) => (
+                  {extras.map((extra: BookingExtraItem, i: number) => (
                     <Badge key={i} variant="outline" className="rounded-full text-xs font-medium px-3 py-1">
                       {typeof extra === 'string' ? extra : extra?.name || `Extra ${i + 1}`}
                     </Badge>

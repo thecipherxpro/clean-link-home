@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { toggleSchedulePause as toggleSchedulePauseService, cancelSchedule } from '@/services/schedule-service';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCustomerBookings, useCustomerSchedules, queryKeys, type ScheduleWithRelations } from '@/hooks/use-queries';
 import PortalHeader from '@/components/PortalHeader';
@@ -167,16 +168,16 @@ const CustomerBookings = () => {
     return { color: 'bg-destructive/15 text-destructive', label: pt ? 'Cancelado' : 'Cancelled' };
   };
 
+  // # Uses service layer for schedule mutations
   const toggleSchedulePause = async (id: string, current: string) => {
-    const newStatus = current === 'active' ? 'paused' : 'active';
-    await supabase.from('recurring_schedules').update({ status: newStatus }).eq('id', id);
+    const newStatus = await toggleSchedulePauseService(id, current);
     queryClient.invalidateQueries({ queryKey: queryKeys.customerSchedules(user?.id ?? '') });
     if (selectedSchedule?.id === id) setSelectedSchedule(prev => prev ? { ...prev, status: newStatus } : null);
     toast.success(pt ? 'Agenda atualizada' : 'Schedule updated');
   };
 
   const handleCancelSchedule = async () => {
-    await supabase.from('recurring_schedules').update({ status: 'cancelled' }).eq('id', cancelSheet.id);
+    await cancelSchedule(cancelSheet.id);
     queryClient.invalidateQueries({ queryKey: queryKeys.customerSchedules(user?.id ?? '') });
     if (selectedSchedule?.id === cancelSheet.id) setSelectedSchedule(prev => prev ? { ...prev, status: 'cancelled' } : null);
     toast.success(pt ? 'Agenda cancelada' : 'Schedule cancelled');

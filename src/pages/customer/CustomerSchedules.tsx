@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCustomerSchedules, queryKeys } from '@/hooks/use-queries';
+import { toggleSchedulePause, cancelSchedule } from '@/services/schedule-service';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
@@ -12,38 +14,23 @@ import { Calendar, Clock, Repeat, Pause, Play, XCircle, MapPin } from 'lucide-re
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
+import { FREQ_LABELS } from '@/lib/constants';
 import { toast } from 'sonner';
 
 const CustomerSchedules = () => {
   const { language } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const pt = language === 'pt';
-  const [schedules, setSchedules] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+
+  const { data: schedules = [], isLoading: loading } = useCustomerSchedules();
   const [cancelSheet, setCancelSheet] = useState<{ open: boolean; id: string }>({ open: false, id: '' });
 
-  useEffect(() => {
-    if (!user) return;
-    const fetch = async () => {
-      const { data } = await supabase
-        .from('recurring_schedules')
-        .select('*, packages(name_en, name_pt), addresses(label, city)')
-        .eq('customer_id', user.id)
-        .order('created_at', { ascending: false });
-      setSchedules(data || []);
-      setLoading(false);
-    };
-    fetch();
-  }, [user]);
-
+  // # Uses shared FREQ_LABELS constant instead of local duplicate
   const freqLabel = (f: string) => {
-    const map: Record<string, { en: string; pt: string }> = {
-      weekly: { en: 'Weekly', pt: 'Semanal' },
-      biweekly: { en: 'Bi-weekly', pt: 'Quinzenal' },
-      monthly: { en: 'Monthly', pt: 'Mensal' },
-    };
-    return map[f]?.[pt ? 'pt' : 'en'] || f;
+    const entry = FREQ_LABELS[f as keyof typeof FREQ_LABELS];
+    return entry ? entry[pt ? 'pt' : 'en'] : f;
   };
 
   const statusBadge = (s: string) => {
@@ -52,22 +39,16 @@ const CustomerSchedules = () => {
     return { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300', label: pt ? 'Cancelado' : 'Cancelled' };
   };
 
-  const togglePause = async (id: string, current: string) => {
-    const newStatus = current === 'active' ? 'paused' : 'active';
-    await supabase.from('recurring_schedules').update({ status: newStatus }).eq('id', id);
-    // Also update all future posted bookings linked to this schedule
-    if (newStatus === 'paused') {
-      await supabase.from('bookings').update({ status: 'cancelled' }).eq('schedule_id', id).eq('status', 'posted');
-    }
-    setSchedules(prev => prev.map(s => s.id === id ? { ...s, status: newStatus } : s));
+  // # Uses service layer — no direct supabase calls in component
+  const handleTogglePause = async (id: string, current: string) => {
+    await toggleSchedulePause(id, current);
+    queryClient.invalidateQueries({ queryKey: queryKeys.customerSchedules(user?.id ?? '') });
     toast.success(pt ? 'Agenda atualizada' : 'Schedule updated');
   };
 
   const handleCancel = async () => {
-    await supabase.from('recurring_schedules').update({ status: 'cancelled' }).eq('id', cancelSheet.id);
-    // Cancel all future posted bookings linked to this schedule
-    await supabase.from('bookings').update({ status: 'cancelled' }).eq('schedule_id', cancelSheet.id).eq('status', 'posted');
-    setSchedules(prev => prev.map(s => s.id === cancelSheet.id ? { ...s, status: 'cancelled' } : s));
+    await cancelSchedule(cancelSheet.id);
+    queryClient.invalidateQueries({ queryKey: queryKeys.customerSchedules(user?.id ?? '') });
     toast.success(pt ? 'Agenda cancelada' : 'Schedule cancelled');
   };
 
@@ -143,7 +124,7 @@ const CustomerSchedules = () => {
                   {s.status !== 'cancelled' && (
                     <div className="flex gap-2 mt-3">
                       <button
-                        onClick={() => togglePause(s.id, s.status)}
+                        onClick={() => handleTogglePause(s.id, s.status)}
                         className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-border py-2.5 text-xs font-bold text-foreground transition-all active:scale-95"
                       >
                         {s.status === 'active' ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}

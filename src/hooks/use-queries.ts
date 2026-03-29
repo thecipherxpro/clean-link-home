@@ -34,6 +34,8 @@ export const queryKeys = {
   adminBookings: (statusFilter: string) => ['admin-bookings', statusFilter] as const,
   adminFinance: ['admin-finance'] as const,
   adminPricing: ['admin-pricing'] as const,
+  adminDashboard: ['admin-dashboard'] as const,
+  adminAnalytics: ['admin-analytics'] as const,
 } as const;
 
 // ─── Customer Hooks ───
@@ -554,8 +556,71 @@ export function useAdminPricing() {
       ]);
       return {
         packages: (pkgRes.data as PackageRow[]) || [],
-        extras: (extRes.data as ExtraRow[]) || [],
+      extras: (extRes.data as ExtraRow[]) || [],
       };
     },
   });
 }
+
+// ─── Admin Dashboard ───
+export function useAdminDashboard() {
+  return useQuery({
+    queryKey: queryKeys.adminDashboard,
+    queryFn: async () => {
+      const [profilesRes, bookingsRes, rolesRes] = await Promise.all([
+        supabase.from('profiles').select('id', { count: 'exact', head: true }),
+        supabase.from('bookings').select('id, total_price'),
+        supabase.from('user_roles').select('id', { count: 'exact', head: true }).eq('role', 'provider'),
+      ]);
+
+      const revenue = (bookingsRes.data || []).reduce((sum, b) => sum + Number(b.total_price), 0);
+
+      return {
+        users: profilesRes.count || 0,
+        bookings: bookingsRes.data?.length || 0,
+        providers: rolesRes.count || 0,
+        revenue,
+      };
+    },
+  });
+}
+
+// ─── Admin Analytics ───
+interface StatusDataPoint {
+  name: string;
+  value: number;
+}
+
+interface RevenueDataPoint {
+  date: string;
+  revenue: number;
+}
+
+export function useAdminAnalytics() {
+  return useQuery({
+    queryKey: queryKeys.adminAnalytics,
+    queryFn: async () => {
+      const { data: bookings } = await supabase.from('bookings').select('status, total_price, scheduled_date');
+
+      const statusCounts: Record<string, number> = {};
+      const revByDate: Record<string, number> = {};
+
+      (bookings || []).forEach(b => {
+        statusCounts[b.status] = (statusCounts[b.status] || 0) + 1;
+        if (b.scheduled_date) {
+          revByDate[b.scheduled_date] = (revByDate[b.scheduled_date] || 0) + Number(b.total_price);
+        }
+      });
+
+      const statusData: StatusDataPoint[] = Object.entries(statusCounts).map(([name, value]) => ({ name, value }));
+      const revenueData: RevenueDataPoint[] = Object.entries(revByDate)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .slice(-30)
+        .map(([date, revenue]) => ({ date, revenue }));
+
+      return { statusData, revenueData };
+    },
+  });
+}
+
+export type { StatusDataPoint, RevenueDataPoint };

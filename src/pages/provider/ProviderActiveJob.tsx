@@ -19,6 +19,9 @@ import {
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
 import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
+import type { BookingFull } from '@/lib/booking-types';
+import type { BookingExtraItem } from '@/lib/booking-types';
+import { fetchMiniProfile } from '@/services/profile-service';
 import {
   MobileSheet,
   MobileSheetContent,
@@ -27,28 +30,6 @@ import {
   MobileSheetBody,
   MobileSheetFooter,
 } from '@/components/ui/mobile-sheet';
-
-interface BookingFull {
-  id: string;
-  status: string;
-  scheduled_date: string;
-  scheduled_time: string;
-  total_price: number;
-  total_time_minutes: number;
-  extra_time_minutes: number;
-  job_started_at: string | null;
-  completion_photo_url: string | null;
-  notes: string | null;
-  extras: any;
-  customer_id: string;
-  addresses: {
-    label: string; street: string; city: string; postal_code?: string;
-    state_province?: string | null; country?: string | null;
-    contact_name?: string | null; contact_phone?: string | null; is_self?: boolean;
-    num_bedrooms?: number; property_type?: string;
-  } | null;
-  packages: { name_en: string; name_pt: string; base_time_minutes: number; base_price?: number } | null;
-}
 
 const ProviderActiveJob = () => {
   const { bookingId } = useParams<{ bookingId: string }>();
@@ -65,7 +46,7 @@ const ProviderActiveJob = () => {
   const [timeUpSheetOpen, setTimeUpSheetOpen] = useState(false);
   const [photoSheetOpen, setPhotoSheetOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [pendingRequest, setPendingRequest] = useState<any>(null);
+  const [pendingRequest, setPendingRequest] = useState<{ id: string; minutes: number; reason: string; status: string } | null>(null);
   const [checkedTasks, setCheckedTasks] = useState<Record<string, boolean>>({});
 
   // Timer state
@@ -79,17 +60,16 @@ const ProviderActiveJob = () => {
       .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self, num_bedrooms, property_type), packages(name_en, name_pt, base_time_minutes, base_price)')
       .eq('id', bookingId)
       .single();
-    if (data) setBooking(data as any);
+    if (data) setBooking(data as BookingFull);
     setLoading(false);
   }, [bookingId]);
 
   useEffect(() => { fetchBooking(); }, [fetchBooking]);
 
-  // Fetch customer profile
+  // # Uses service layer for mini profile fetch
   useEffect(() => {
     if (!booking?.customer_id) return;
-    supabase.from('profiles').select('first_name, last_name, avatar_url, phone').eq('user_id', booking.customer_id).single()
-      .then(({ data }) => setCustomerProfile(data || null));
+    fetchMiniProfile(booking.customer_id).then(p => setCustomerProfile(p));
   }, [booking?.customer_id]);
 
   // Realtime subscription
@@ -252,7 +232,7 @@ const ProviderActiveJob = () => {
     for (let i = 1; i <= numBedrooms; i++) {
       tasks.push({ id: `bedroom-${i}`, label: pt ? `Limpar Quarto ${i}` : `Clean Bedroom ${i}` });
     }
-    extras.forEach((extra: any, idx: number) => {
+    extras.forEach((extra: BookingExtraItem, idx: number) => {
       const name = typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || 'Extra';
       tasks.push({ id: `extra-${idx}`, label: name });
     });
@@ -292,9 +272,9 @@ const ProviderActiveJob = () => {
       const pkgName = language === 'pt' ? booking.packages.name_pt : booking.packages.name_en;
       parts.push({ label: pkgName, mins: booking.packages.base_time_minutes });
     }
-    extras.forEach((extra: any) => {
+    extras.forEach((extra: BookingExtraItem) => {
       const name = typeof extra === 'string' ? extra : extra?.name || 'Extra';
-      const mins = extra?.time_minutes || 20;
+      const mins = typeof extra === 'string' ? 20 : extra?.time_minutes || 20;
       parts.push({ label: name, mins });
     });
     if (booking.extra_time_minutes > 0) {

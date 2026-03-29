@@ -61,7 +61,7 @@ interface JobData {
   total_price: number;
   total_time_minutes: number;
   notes: string | null;
-  extras: any;
+  extras: unknown;
   created_at: string;
   customer_id: string;
   schedule_id?: string | null;
@@ -110,7 +110,7 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
     ? language === 'pt' ? job.packages.name_pt : job.packages.name_en
     : '';
   const addr = job.addresses;
-  const extras = Array.isArray(job.extras) ? job.extras : [];
+  const extras = Array.isArray(job.extras) ? (job.extras as Array<string | Record<string, unknown>>) : [];
   const profile = job.customer_profile;
   const isRecurring = !!job.recurring_schedules?.frequency;
   const frequencyLabel = isRecurring
@@ -349,9 +349,9 @@ const JobDetailSheet = ({ job, open, onOpenChange, applied, isAccepted = false, 
                   <div>
                     <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2 ml-[52px]">Extras</p>
                     <div className="flex flex-wrap gap-2 ml-[52px]">
-                      {extras.map((extra: any, i: number) => (
+                      {extras.map((extra, i: number) => (
                         <Badge key={i} variant="outline" className="rounded-full text-xs font-semibold px-3 py-1.5 border-border">
-                          {typeof extra === 'string' ? extra : extra?.name || `Extra ${i + 1}`}
+                          {typeof extra === 'string' ? extra : (extra as Record<string, unknown>)?.name as string || `Extra ${i + 1}`}
                         </Badge>
                       ))}
                     </div>

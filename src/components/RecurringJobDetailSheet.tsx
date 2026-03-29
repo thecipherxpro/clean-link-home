@@ -64,7 +64,7 @@ export interface RecurringBooking {
   total_price: number;
   total_time_minutes: number;
   notes: string | null;
-  extras: any;
+  extras: unknown;
   created_at: string;
   customer_id: string;
   schedule_id?: string | null;
@@ -113,7 +113,7 @@ const RecurringJobDetailSheet = ({
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const isEdgeSwipe = useRef(false);
 
-  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
+  const handleDragEnd = useCallback((_: unknown, info: PanInfo) => {
     if (info.offset.x > 100 || info.velocity.x > 500) {
       onOpenChange(false);
       if (navigator.vibrate) navigator.vibrate(8);
@@ -181,7 +181,7 @@ const RecurringJobDetailSheet = ({
 
   const visibleDates = showAllDates ? bookings : bookings.slice(0, 4);
   const hasMoreDates = bookings.length > 4;
-  const extras = Array.isArray(first.extras) ? first.extras : [];
+  const extras = Array.isArray(first.extras) ? (first.extras as Array<string | Record<string, unknown>>) : [];
 
   const openDirections = () => {
     if (!addr) return;
@@ -508,9 +508,9 @@ const RecurringJobDetailSheet = ({
                     <div>
                       <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2 ml-[52px]">Extras</p>
                       <div className="flex flex-wrap gap-2 ml-[52px]">
-                        {extras.map((extra: any, i: number) => (
+                        {extras.map((extra, i: number) => (
                           <Badge key={i} variant="outline" className="rounded-full text-xs font-semibold px-3 py-1.5 border-border">
-                            {typeof extra === 'string' ? extra : extra?.name || `Extra ${i + 1}`}
+                            {typeof extra === 'string' ? extra : (extra as Record<string, unknown>)?.name as string || `Extra ${i + 1}`}
                           </Badge>
                         ))}
                       </div>

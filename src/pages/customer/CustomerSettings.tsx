@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { updateProfile } from '@/services/profile-service';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { FloatingInput } from '@/components/ui/FloatingInput';
@@ -25,15 +25,16 @@ const CustomerSettings = () => {
   const [lang, setLang] = useState(profile?.language || 'en');
   const [saving, setSaving] = useState(false);
 
+  // # Uses service layer for profile updates
   const handleSave = async () => {
     if (!profile) return;
     setSaving(true);
-    const { error } = await supabase.from('profiles').update({
+    const { error } = await updateProfile(profile.user_id, {
       first_name: firstName.trim(),
       last_name: lastName.trim(),
       phone: phone.trim() || null,
       language: lang,
-    }).eq('user_id', profile.user_id);
+    });
 
     setSaving(false);
     if (error) {

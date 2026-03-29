@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAdminPricing, queryKeys } from '@/hooks/use-queries';
+import { updatePackagePrice, updateExtraPrice } from '@/services/admin-service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -41,12 +41,14 @@ const AdminPricing = () => {
     setDialogOpen(true);
   };
 
+  // # Uses service layer instead of calling supabase directly
   const handleSave = async () => {
+    if (!editItem) return;
     setSaving(true);
     if (editType === 'package') {
-      await supabase.from('packages').update({ base_price: Number(price), base_time_minutes: Number(time) }).eq('id', editItem.id);
+      await updatePackagePrice(editItem.id, Number(price), Number(time));
     } else {
-      await supabase.from('extras').update({ price: Number(price), time_minutes: Number(time) }).eq('id', editItem.id);
+      await updateExtraPrice(editItem.id, Number(price), Number(time));
     }
     setSaving(false);
     setDialogOpen(false);
