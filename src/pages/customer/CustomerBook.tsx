@@ -30,21 +30,6 @@ const STEPS = ['address', 'package', 'extras', 'schedule', 'review'] as const;
 
 const STEP_ICONS = [MapPin, Package, Star, CalendarDays, ClipboardCheck];
 
-const bedroomToPackageType = (beds: number): string => {
-  if (beds === 0) return 'bachelor';
-  if (beds === 1) return '1bed';
-  if (beds === 2) return '2bed';
-  if (beds === 3) return '3bed';
-  return '4bed';
-};
-
-const FREQ_TO_SCHEDULE: Record<string, string> = {
-  weekly: 'weekly',
-  biweekly: 'biweekly',
-  monthly: 'monthly',
-};
-
-const DAY_MAP: Record<number, number> = { 0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 };
 
 const CustomerBook = () => {
   const { t, language } = useLanguage();
