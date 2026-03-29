@@ -9,30 +9,7 @@ import { Input } from '@/components/ui/input';
 import { CalendarIcon, Clock, Repeat, Tag, Zap, CalendarRange, List } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format, addDays, addWeeks, addMonths, isBefore, isEqual } from 'date-fns';
-
-type Frequency = 'once' | 'weekly' | 'biweekly' | 'monthly';
-
-const DISCOUNT_MAP: Record<Frequency, number> = {
-  once: 0,
-  weekly: 10,
-  biweekly: 5,
-  monthly: 0,
-};
-
-interface FrequencyOption {
-  key: Frequency;
-  label_en: string;
-  label_pt: string;
-  desc_en: string;
-  desc_pt: string;
-}
-
-const FREQUENCY_OPTIONS: FrequencyOption[] = [
-  { key: 'once', label_en: 'One-time', label_pt: 'Única vez', desc_en: 'Single booking', desc_pt: 'Reserva única' },
-  { key: 'weekly', label_en: 'Weekly', label_pt: 'Semanal', desc_en: 'Every week', desc_pt: 'Toda semana' },
-  { key: 'biweekly', label_en: 'Bi-weekly', label_pt: 'Quinzenal', desc_en: 'Every 2 weeks', desc_pt: 'A cada 2 semanas' },
-  { key: 'monthly', label_en: 'Monthly', label_pt: 'Mensal', desc_en: 'Once a month', desc_pt: 'Uma vez por mês' },
-];
+import { DISCOUNT_MAP, FREQUENCY_OPTIONS, type Frequency } from '@/lib/constants';
 
 /** Generate all cleaning dates between start and end based on frequency */
 const generateCleaningDates = (start: Date, end: Date, freq: Frequency): Date[] => {
@@ -311,4 +288,4 @@ const BookingStepSchedule = ({
 
 export default BookingStepSchedule;
 export { DISCOUNT_MAP, generateCleaningDates };
-export type { Frequency };
+export type { Frequency } from '@/lib/constants';

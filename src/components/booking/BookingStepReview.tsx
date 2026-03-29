@@ -4,8 +4,7 @@ import { MapPin, Package, Sparkles, Clock, CalendarIcon, Repeat, Tag, FileText, 
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
-import type { Frequency } from './BookingStepSchedule';
-import { DISCOUNT_MAP } from './BookingStepSchedule';
+import { DISCOUNT_MAP, FREQ_LABELS, type Frequency } from '@/lib/constants';
 
 type Address = Tables<'addresses'>;
 type PackageRow = Tables<'packages'>;
@@ -32,12 +31,6 @@ const formatDuration = (mins: number) => {
   return h > 0 ? `${h}h${m > 0 ? ` ${m}m` : ''}` : `${m}m`;
 };
 
-const FREQ_LABELS: Record<Frequency, { en: string; pt: string }> = {
-  once: { en: 'One-time', pt: 'Única vez' },
-  weekly: { en: 'Weekly', pt: 'Semanal' },
-  biweekly: { en: 'Bi-weekly', pt: 'Quinzenal' },
-  monthly: { en: 'Monthly', pt: 'Mensal' },
-};
 
 const BookingStepReview = ({ address, pkg, extras, selectedExtras, date, time, notes, frequency, totalPrice, totalTime, numCleanings, endDate }: Props) => {
   const { t, language } = useLanguage();

@@ -30,7 +30,7 @@ import { toast } from 'sonner';
 import PaymentConfirmSheet from '@/components/payment/PaymentConfirmSheet';
 import { useAcceptApplication } from '@/hooks/use-accept-application';
 
-const ACTIVE_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress'];
+import { ACTIVE_STATUSES } from '@/lib/constants';
 
 interface Applicant {
   id: string;
@@ -149,7 +149,7 @@ const CustomerBookings = () => {
   today.setHours(0, 0, 0, 0);
 
   // Categorize bookings
-  const activeBookings = bookings.filter(b => ACTIVE_STATUSES.includes(b.status));
+  const activeBookings = bookings.filter(b => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
   const allPostedBookings = bookings.filter(b => ['posted', 'applied'].includes(b.status));
   
   // Split posted into one-off and recurring groups
@@ -1069,7 +1069,7 @@ const ActiveBookingCard = ({
   const pt = language === 'pt';
   const pkgName = booking.packages ? (pt ? booking.packages.name_pt : booking.packages.name_en) : 'Booking';
   const cfg = statusConfig[booking.status] || statusConfig.accepted;
-  const stepIndex = ACTIVE_STATUSES.indexOf(booking.status);
+  const stepIndex = (ACTIVE_STATUSES as readonly string[]).indexOf(booking.status);
 
   return (
     <button onClick={onClick} className="w-full rounded-2xl border border-border bg-card text-left transition-all active:scale-[0.98] overflow-hidden">
