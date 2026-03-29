@@ -3,12 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import {
-  IconTotalBookings, IconActiveNow,
-} from '@/components/icons/DashboardIcons';
-import {
-  PurpleAdminUsers, PurpleAdminBookings, PurpleAdminPricing, PurpleAdminAnalytics, PurpleAdminFinance,
-  IconRevenue, IconProviders,
-} from '@/components/icons/AdminQuickIcons';
+  Users, CalendarDays, ChevronRight, UserCheck, DollarSign,
+  BarChart3, CreditCard, Tag,
+} from 'lucide-react';
 
 const AdminDashboard = () => {
   const { t } = useLanguage();
@@ -34,61 +31,71 @@ const AdminDashboard = () => {
 
   useEffect(() => { load(); }, [load]);
 
-  const statCards = [
-    { icon: IconTotalBookings, value: stats.users, label: t('users'), path: '/admin/users' },
-    { icon: IconActiveNow, value: stats.bookings, label: t('bookings'), path: '/admin/bookings' },
-    { icon: IconProviders, value: stats.providers, label: t('provider'), path: '/admin/users' },
-    { icon: IconRevenue, value: `€${stats.revenue.toFixed(2)}`, label: 'Revenue', path: '/admin/analytics' },
+  const statItems = [
+    { value: stats.users, label: t('users'), icon: Users },
+    { value: stats.bookings, label: t('bookings'), icon: CalendarDays },
+    { value: stats.providers, label: t('provider'), icon: UserCheck },
   ];
 
-  const quickAccess = [
-    { icon: PurpleAdminUsers, label: t('users'), path: '/admin/users' },
-    { icon: PurpleAdminBookings, label: t('bookings'), path: '/admin/bookings' },
-    { icon: PurpleAdminPricing, label: t('pricing'), path: '/admin/pricing' },
-    { icon: PurpleAdminAnalytics, label: t('analytics'), path: '/admin/analytics' },
-    { icon: PurpleAdminFinance, label: t('finance'), path: '/admin/finance' },
+  const menuItems = [
+    { icon: Users, label: t('users'), path: '/admin/users' },
+    { icon: CalendarDays, label: t('bookings'), path: '/admin/bookings' },
+    { icon: Tag, label: t('pricing'), path: '/admin/pricing' },
+    { icon: BarChart3, label: t('analytics'), path: '/admin/analytics' },
+    { icon: CreditCard, label: t('finance'), path: '/admin/finance' },
   ];
 
   return (
     <div className="space-y-5">
-      {/* Stats — 2x2 Grid */}
-      <div className="grid grid-cols-2 gap-3">
-        {statCards.map((card, i) => {
-          const Icon = card.icon;
-          return (
-            <button
-              key={i}
-              onClick={() => navigate(card.path)}
-              className="flex flex-col rounded-2xl bg-muted/50 p-4 text-left transition-all active:scale-[0.97]"
-            >
-              <Icon className="h-10 w-10 mb-2" />
-              <p className="text-2xl font-bold text-foreground">{card.value}</p>
-              <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">{card.label}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Quick Access — 2-Column Grid */}
-      <div>
-        <h3 className="mb-3 text-base font-semibold text-foreground">{t('quick_access')}</h3>
-        <div className="grid grid-cols-2 gap-3">
-          {quickAccess.map((item) => {
-            const Icon = item.icon;
+      {/* ── Stats Row ── */}
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="grid grid-cols-3 divide-x divide-border">
+          {statItems.map((stat, i) => {
+            const Icon = stat.icon;
             return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className="flex items-center gap-3 rounded-2xl bg-card border border-border p-4 transition-all active:scale-[0.97]"
-              >
-                <Icon className="h-12 w-12 shrink-0" />
-                <span className="text-sm font-bold text-foreground font-display tracking-tight leading-tight text-left">
-                  {item.label}
-                </span>
-              </button>
+              <div key={i} className="flex flex-col items-center gap-1 px-2">
+                <Icon className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
+                <span className="text-2xl font-bold text-foreground font-display tracking-tight">{stat.value}</span>
+                <span className="text-[10px] font-medium text-muted-foreground text-center leading-tight">{stat.label}</span>
+              </div>
             );
           })}
         </div>
+      </div>
+
+      {/* ── Revenue Card ── */}
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex items-center gap-3">
+          <DollarSign className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
+          <div className="flex-1">
+            <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Revenue</p>
+            <p className="text-2xl font-bold text-foreground font-display tracking-tight">€{stats.revenue.toFixed(2)}</p>
+          </div>
+          <button onClick={() => navigate('/admin/analytics')} className="text-xs font-medium text-primary flex items-center gap-1">
+            Details
+            <ChevronRight className="h-3 w-3" />
+          </button>
+        </div>
+      </div>
+
+      {/* ── Menu List ── */}
+      <div className="space-y-1">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.path}
+              onClick={() => navigate(item.path)}
+              className="flex w-full items-center gap-4 rounded-2xl bg-card p-4 transition-all active:scale-[0.98] active:bg-muted/50"
+            >
+              <Icon className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+              <span className="flex-1 text-left text-[15px] font-semibold text-foreground font-display tracking-tight">
+                {item.label}
+              </span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+            </button>
+          );
+        })}
       </div>
     </div>
   );
