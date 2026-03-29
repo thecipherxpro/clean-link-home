@@ -232,7 +232,7 @@ const ProviderActiveJob = () => {
     for (let i = 1; i <= numBedrooms; i++) {
       tasks.push({ id: `bedroom-${i}`, label: pt ? `Limpar Quarto ${i}` : `Clean Bedroom ${i}` });
     }
-    extras.forEach((extra: any, idx: number) => {
+    extras.forEach((extra: BookingExtraItem, idx: number) => {
       const name = typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || 'Extra';
       tasks.push({ id: `extra-${idx}`, label: name });
     });
@@ -272,9 +272,9 @@ const ProviderActiveJob = () => {
       const pkgName = language === 'pt' ? booking.packages.name_pt : booking.packages.name_en;
       parts.push({ label: pkgName, mins: booking.packages.base_time_minutes });
     }
-    extras.forEach((extra: any) => {
+    extras.forEach((extra: BookingExtraItem) => {
       const name = typeof extra === 'string' ? extra : extra?.name || 'Extra';
-      const mins = extra?.time_minutes || 20;
+      const mins = typeof extra === 'string' ? 20 : extra?.time_minutes || 20;
       parts.push({ label: name, mins });
     });
     if (booking.extra_time_minutes > 0) {
