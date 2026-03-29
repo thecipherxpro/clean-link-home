@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { rejectApplication } from '@/services/application-service';
 import { toggleSchedulePause as toggleSchedulePauseService, cancelSchedule } from '@/services/schedule-service';
 import { useQueryClient } from '@tanstack/react-query';
