@@ -552,7 +552,7 @@ const ProviderJobs = () => {
 interface JobCardProps {
   job: JobWithDetails;
   language: string;
-  t: (key: any) => string;
+  t: TranslateFn;
   applied: boolean;
   onTap: () => void;
   formatDate: (d: string) => string;

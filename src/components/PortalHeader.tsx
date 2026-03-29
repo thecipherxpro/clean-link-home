@@ -15,7 +15,10 @@ import {
 } from '@/components/ui/mobile-sheet';
 import { Separator } from '@/components/ui/separator';
 
-function getGreeting(t: (key: any) => string): string {
+import type { TranslateFn, ProfileSummary, ProfileMenuItem, LanguageCode } from '@/lib/booking-types';
+import type { NavigateFunction, Location } from 'react-router-dom';
+
+function getGreeting(t: TranslateFn): string {
   const h = new Date().getHours();
   if (h < 12) return t('good_morning');
   if (h < 18) return t('good_afternoon');
@@ -146,15 +149,15 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
 interface ProfileSheetProps {
   sheetOpen: boolean;
   setSheetOpen: (v: boolean) => void;
-  profile: any;
+  profile: ProfileSummary | null;
   role: string | null;
   signOut: () => void;
-  menuItems: { icon: any; label: string; path: string }[];
-  t: (key: any) => string;
+  menuItems: ProfileMenuItem[];
+  t: TranslateFn;
   language: string;
-  setLanguage: (l: any) => void;
-  navigate: any;
-  location: any;
+  setLanguage: (l: LanguageCode) => void;
+  navigate: NavigateFunction;
+  location: Location;
 }
 
 const ProfileSheet = ({ sheetOpen, setSheetOpen, profile, role, signOut, menuItems, t, language, setLanguage, navigate, location }: ProfileSheetProps) => (

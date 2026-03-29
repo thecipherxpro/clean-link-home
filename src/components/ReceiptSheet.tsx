@@ -12,6 +12,7 @@ import { pt as ptLocale } from 'date-fns/locale';
 import { formatTime12h } from '@/lib/utils';
 import { Circle, Square, Clock, MapPin } from 'lucide-react';
 import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
+import type { BookingExtraItem } from '@/lib/booking-types';
 
 interface ReceiptSheetProps {
   open: boolean;
@@ -26,7 +27,7 @@ interface ReceiptSheetProps {
     created_at: string;
     status: string;
     job_started_at: string | null;
-    extras: any;
+    extras: BookingExtraItem[] | null;
     addresses: {
       label: string;
       street: string;
@@ -119,7 +120,7 @@ const ReceiptSheet = ({ open, onOpenChange, booking, personName, isProvider }: R
           {/* Line items */}
           <div className="space-y-4">
             <ReceiptLine label={pkgName} value={`€${Number(booking.packages?.base_price || booking.total_price).toFixed(2)}`} />
-            {extras.length > 0 && extras.map((extra: any, i: number) => {
+            {extras.length > 0 && extras.map((extra: BookingExtraItem, i: number) => {
               const name = typeof extra === 'string' ? extra : (pt ? extra?.name_pt : extra?.name_en) || extra?.name || `Extra ${i + 1}`;
               const price = extra?.price ? `€${Number(extra.price).toFixed(2)}` : '';
               return <ReceiptLine key={i} label={name} value={price} />;

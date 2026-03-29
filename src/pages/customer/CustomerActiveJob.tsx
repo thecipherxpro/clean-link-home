@@ -34,7 +34,7 @@ interface BookingFull {
   job_started_at: string | null;
   completion_photo_url: string | null;
   notes: string | null;
-  extras: any;
+  extras: BookingExtraItem[] | null;
   provider_id: string | null;
   created_at: string;
   updated_at: string;
@@ -563,7 +563,7 @@ const CustomerActiveJob = () => {
                   {pt ? 'Extras' : 'Add-ons'}
                 </p>
                 <div className="space-y-2">
-                  {(booking.extras as any[]).map((extra: any, idx: number) => (
+                  {(booking.extras as BookingExtraItem[]).map((extra, idx: number) => (
                     <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-card border border-border">
                       <span className="text-sm font-semibold text-foreground">
                         {pt ? extra.name_pt : extra.name_en || extra.name}

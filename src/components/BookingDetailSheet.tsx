@@ -65,7 +65,7 @@ interface BookingData {
   total_price: number;
   total_time_minutes: number;
   notes: string | null;
-  extras: any;
+  extras: BookingExtraItem[] | null;
   created_at: string;
   customer_id?: string;
   provider_id?: string | null;
