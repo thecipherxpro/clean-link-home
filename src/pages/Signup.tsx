@@ -60,7 +60,7 @@ const Signup = () => {
   // Step 0: Role selection
   if (step === 0) {
     return (
-      <div className="flex min-h-screen flex-col bg-background">
+      <div className="flex min-h-[100dvh] flex-col bg-background">
         <div className="flex items-center justify-between px-6 pt-12 pb-4">
           <div className="flex items-center gap-2">
             <img src={clinlixLogo} alt="Clinlix" className="h-10 w-10 rounded-xl object-contain" />
@@ -119,7 +119,7 @@ const Signup = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-[100dvh] flex-col bg-background">
       {/* Header with back + progress */}
       <div className="flex items-center gap-3 px-6 pt-12 pb-4">
         <button onClick={() => setStep(step - 1)} className="rounded-lg p-2 hover:bg-accent">

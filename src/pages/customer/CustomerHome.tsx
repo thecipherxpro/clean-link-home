@@ -23,17 +23,7 @@ interface BookingWithPkg extends Booking {
 
 import { ACTIVE_STATUSES } from '@/lib/constants';
 
-const statusColor = (status: string) => {
-  switch (status) {
-    case 'posted': return 'bg-muted text-muted-foreground';
-    case 'applied': return 'bg-chart-4/15 text-chart-4';
-    case 'accepted': return 'bg-chart-2/15 text-chart-2';
-    case 'on_the_way': case 'arrived': case 'job_started': case 'in_progress': return 'bg-primary/15 text-primary';
-    case 'completed': return 'bg-success/15 text-success';
-    case 'cancelled': return 'bg-destructive/15 text-destructive';
-    default: return 'bg-muted text-muted-foreground';
-  }
-};
+import { statusColor } from '@/lib/status-colors';
 
 const CustomerHome = () => {
   const { t, language } = useLanguage();

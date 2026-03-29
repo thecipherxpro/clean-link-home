@@ -81,7 +81,7 @@ const ProviderPublicProfile = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
           <div className="flex items-center gap-3 px-5 py-3">
             <button onClick={handleBack} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
@@ -111,7 +111,7 @@ const ProviderPublicProfile = () => {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
           <div className="flex items-center gap-3 px-5 py-3">
             <button onClick={handleBack} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card transition-colors hover:bg-accent">
@@ -134,7 +134,7 @@ const ProviderPublicProfile = () => {
   ].filter(Boolean) as { icon: React.ElementType; label: string; value: string }[];
 
   return (
-    <div className="min-h-screen bg-background pb-12">
+    <div className="min-h-[100dvh] bg-background pb-12">
       {/* Sticky header */}
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-lg">
         <div className="flex items-center gap-3 px-5 py-3">

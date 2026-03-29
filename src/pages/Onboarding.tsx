@@ -100,7 +100,7 @@ const Onboarding = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background px-6 py-12">
+    <div className="flex min-h-[100dvh] flex-col bg-background px-6 py-12">
       <div className="mx-auto w-full max-w-md">
         {/* Progress */}
         <div className="mb-2 flex items-center justify-between">

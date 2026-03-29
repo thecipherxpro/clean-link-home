@@ -220,7 +220,7 @@ const ProviderJobs = () => {
   };
 
   return (
-    <div className="min-h-screen pb-nav bg-background">
+    <div className="min-h-[100dvh] pb-nav bg-background">
       <PortalHeader title={t('job_market')} showBack />
       <StickyTabBar tabs={tabs} activeTab={tab} onTabChange={setTab} />
 

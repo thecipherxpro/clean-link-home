@@ -190,7 +190,7 @@ const CustomerPostedJobs = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-[100dvh] bg-background pb-nav">
       <PortalHeader title={language === 'pt' ? 'Trabalhos Publicados' : 'Posted Jobs'} />
 
       <div className="px-5 pt-4">

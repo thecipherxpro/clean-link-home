@@ -44,7 +44,7 @@ const ProviderActive = () => {
   const totalActiveEarnings = bookings.reduce((sum, b) => sum + calcProviderEarnings(Number(b.total_price)), 0);
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-[100dvh] bg-background pb-nav">
       <PortalHeader title={language === 'pt' ? 'Ativos' : 'Active'} showBack />
 
       <div className="px-5 pt-3">
