@@ -60,17 +60,16 @@ const ProviderActiveJob = () => {
       .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self, num_bedrooms, property_type), packages(name_en, name_pt, base_time_minutes, base_price)')
       .eq('id', bookingId)
       .single();
-    if (data) setBooking(data as any);
+    if (data) setBooking(data as BookingFull);
     setLoading(false);
   }, [bookingId]);
 
   useEffect(() => { fetchBooking(); }, [fetchBooking]);
 
-  // Fetch customer profile
+  // # Uses service layer for mini profile fetch
   useEffect(() => {
     if (!booking?.customer_id) return;
-    supabase.from('profiles').select('first_name, last_name, avatar_url, phone').eq('user_id', booking.customer_id).single()
-      .then(({ data }) => setCustomerProfile(data || null));
+    fetchMiniProfile(booking.customer_id).then(p => setCustomerProfile(p));
   }, [booking?.customer_id]);
 
   // Realtime subscription
