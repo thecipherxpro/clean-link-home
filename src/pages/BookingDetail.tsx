@@ -17,21 +17,9 @@ import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
 import { cn, formatTime12h } from '@/lib/utils';
 import { statusConfig } from '@/lib/booking-types';
+import type { BookingFull, BookingExtraItem } from '@/lib/booking-types';
 import ReceiptSheet from '@/components/ReceiptSheet';
 import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
-
-interface BookingFull {
-  id: string;
-  status: string;
-  scheduled_date: string;
-  scheduled_time: string;
-  total_price: number;
-  total_time_minutes: number;
-  extra_time_minutes: number;
-  notes: string | null;
-  extras: any;
-  created_at: string;
-  customer_id: string;
   provider_id: string | null;
   completion_photo_url: string | null;
   job_started_at: string | null;
