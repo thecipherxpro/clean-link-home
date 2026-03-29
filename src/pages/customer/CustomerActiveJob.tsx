@@ -623,7 +623,7 @@ const CustomerActiveJob = () => {
       <ReceiptSheet
         open={receiptOpen}
         onOpenChange={setReceiptOpen}
-        booking={booking as any}
+        booking={booking}
         personName={profile?.first_name || 'Customer'}
       />
 
