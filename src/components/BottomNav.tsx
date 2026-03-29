@@ -8,8 +8,10 @@ import {
   Users, CreditCard, BarChart3,
 } from 'lucide-react';
 
+import type { LucideIcon } from 'lucide-react';
+
 interface NavItem {
-  icon: React.FC<{ className?: string; strokeWidth?: number }>;
+  icon: LucideIcon;
   label: string;
   path: string;
 }
