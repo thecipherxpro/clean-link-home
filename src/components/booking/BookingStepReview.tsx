@@ -31,12 +31,6 @@ const formatDuration = (mins: number) => {
   return h > 0 ? `${h}h${m > 0 ? ` ${m}m` : ''}` : `${m}m`;
 };
 
-const FREQ_LABELS: Record<Frequency, { en: string; pt: string }> = {
-  once: { en: 'One-time', pt: 'Única vez' },
-  weekly: { en: 'Weekly', pt: 'Semanal' },
-  biweekly: { en: 'Bi-weekly', pt: 'Quinzenal' },
-  monthly: { en: 'Monthly', pt: 'Mensal' },
-};
 
 const BookingStepReview = ({ address, pkg, extras, selectedExtras, date, time, notes, frequency, totalPrice, totalTime, numCleanings, endDate }: Props) => {
   const { t, language } = useLanguage();
