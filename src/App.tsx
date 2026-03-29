@@ -80,6 +80,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <UpdatePrompt />
+        <OfflineBanner />
         
         <BrowserRouter>
           <AuthProvider>
