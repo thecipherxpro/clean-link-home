@@ -136,7 +136,11 @@ const CustomerBook = () => {
   const numCleanings = frequency === 'once' ? 1 : cleaningDates.length;
 
   const handlePost = async () => {
-    if (!user || !selectedPackage || !selectedDate || !selectedAddress) return;
+    if (!user || !selectedPackage || !selectedDate || !selectedAddress || posting) return;
+    if (totalPrice() <= 0) {
+      toast({ title: t('error'), description: language === 'pt' ? 'Preço inválido' : 'Invalid price', variant: 'destructive' });
+      return;
+    }
     setPosting(true);
 
     const extrasPayload = filteredExtras
