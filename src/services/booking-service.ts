@@ -44,3 +44,47 @@ export async function uploadCompletionPhoto(bookingId: string, file: File): Prom
   const { data: { publicUrl } } = supabase.storage.from('job-photos').getPublicUrl(path);
   return publicUrl;
 }
+
+// ── Create a single booking ──
+export interface CreateBookingPayload {
+  customer_id: string;
+  address_id: string;
+  package_id: string;
+  scheduled_date: string;
+  scheduled_time: string;
+  extras: unknown;
+  total_price: number;
+  total_time_minutes: number;
+  notes: string | null;
+  status: 'posted';
+  schedule_id?: string;
+}
+
+export async function createBooking(payload: CreateBookingPayload) {
+  return supabase.from('bookings').insert(payload);
+}
+
+/** Batch-insert multiple bookings (for recurring schedules) */
+export async function createBookings(payloads: CreateBookingPayload[]) {
+  return supabase.from('bookings').insert(payloads);
+}
+
+// ── Create a recurring schedule ──
+export interface CreateSchedulePayload {
+  customer_id: string;
+  address_id: string;
+  package_id: string;
+  frequency: 'weekly' | 'biweekly' | 'monthly';
+  preferred_day: number;
+  preferred_time: string;
+  start_date: string;
+  end_date: string | null;
+  total_price_per_visit: number;
+  discount_percent: number;
+  extras: unknown;
+  notes: string | null;
+}
+
+export async function createSchedule(payload: CreateSchedulePayload) {
+  return supabase.from('recurring_schedules').insert(payload).select('id').single();
+}
