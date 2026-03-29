@@ -5,6 +5,7 @@
  * This keeps UI code clean and business logic testable.
  */
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import type { BookingFull } from '@/lib/booking-types';
 
 // ── Fetch a single booking with all related data ──
@@ -43,4 +44,48 @@ export async function uploadCompletionPhoto(bookingId: string, file: File): Prom
   if (error) throw error;
   const { data: { publicUrl } } = supabase.storage.from('job-photos').getPublicUrl(path);
   return publicUrl;
+}
+
+// ── Create a single booking ──
+export interface CreateBookingPayload {
+  customer_id: string;
+  address_id: string;
+  package_id: string;
+  scheduled_date: string;
+  scheduled_time: string;
+  extras: Json;
+  total_price: number;
+  total_time_minutes: number;
+  notes: string | null;
+  status: 'posted';
+  schedule_id?: string;
+}
+
+export async function createBooking(payload: CreateBookingPayload) {
+  return supabase.from('bookings').insert(payload);
+}
+
+/** Batch-insert multiple bookings (for recurring schedules) */
+export async function createBookings(payloads: CreateBookingPayload[]) {
+  return supabase.from('bookings').insert(payloads);
+}
+
+// ── Create a recurring schedule ──
+export interface CreateSchedulePayload {
+  customer_id: string;
+  address_id: string;
+  package_id: string;
+  frequency: 'weekly' | 'biweekly' | 'monthly';
+  preferred_day: number;
+  preferred_time: string;
+  start_date: string;
+  end_date: string | null;
+  total_price_per_visit: number;
+  discount_percent: number;
+  extras: Json;
+  notes: string | null;
+}
+
+export async function createSchedule(payload: CreateSchedulePayload) {
+  return supabase.from('recurring_schedules').insert(payload).select('id').single();
 }

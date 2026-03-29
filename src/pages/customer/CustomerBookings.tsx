@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { rejectApplication } from '@/services/application-service';
 import { toggleSchedulePause as toggleSchedulePauseService, cancelSchedule } from '@/services/schedule-service';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCustomerBookings, useCustomerSchedules, queryKeys, type ScheduleWithRelations } from '@/hooks/use-queries';
@@ -260,7 +261,7 @@ const CustomerBookings = () => {
     if (!app) return;
     setActionLoading(app.id);
     try {
-      await supabase.from('job_applications').update({ status: 'rejected' }).eq('id', app.id);
+      await rejectApplication(app.id);
       setApplicants(prev => ({
         ...prev,
         [bookingId]: (prev[bookingId] || []).map(a => a.id === app.id ? { ...a, status: 'rejected' } : a),

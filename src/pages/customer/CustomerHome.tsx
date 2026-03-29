@@ -65,14 +65,16 @@ const CustomerHome = () => {
       <PortalHeader title={t('home')} />
 
       <div className="space-y-5 pt-2">
-        {/* ── Stats Row ── */}
-        <div className="mx-5 rounded-2xl border border-border bg-card p-5">
-          <div className="grid grid-cols-3 divide-x divide-border">
+        {/* ── Stats Row (Embossed) ── */}
+        <div className="mx-5 rounded-2xl bg-background shadow-emboss border border-border/20 p-5">
+          <div className="grid grid-cols-3 gap-3">
             {statItems.map((stat, i) => {
               const Icon = stat.icon;
               return (
-                <div key={i} className="flex flex-col items-center gap-1 px-2">
-                  <Icon className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />
+                <div key={i} className="flex flex-col items-center gap-1.5">
+                  <span className="flex items-center justify-center w-10 h-10 rounded-full bg-background shadow-emboss-circle border border-border/20">
+                    <Icon className="h-4.5 w-4.5 text-muted-foreground" strokeWidth={1.5} />
+                  </span>
                   <span className="text-2xl font-bold text-foreground font-display tracking-tight">{stat.value}</span>
                   <span className="text-[10px] font-medium text-muted-foreground text-center leading-tight">{stat.label}</span>
                 </div>
@@ -81,11 +83,11 @@ const CustomerHome = () => {
           </div>
         </div>
 
-        {/* ── Book Now CTA ── */}
+        {/* ── Book Now CTA (Embossed) ── */}
         <div className="px-5">
           <button
             onClick={() => navigate('/customer/book')}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-foreground py-4 text-background transition-all active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-foreground py-4 text-background shadow-emboss transition-transform active:scale-[0.98]"
           >
             <Plus className="h-5 w-5" strokeWidth={2.5} />
             <span className="text-base font-bold font-display tracking-tight">{t('book_now')}</span>
@@ -126,21 +128,23 @@ const CustomerHome = () => {
           </div>
         )}
 
-        {/* ── Menu List ── */}
-        <div className="px-5 space-y-1">
+        {/* ── Menu List (Embossed) ── */}
+        <div className="px-5 space-y-2.5">
           {menuItems.map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className="flex w-full items-center gap-4 rounded-2xl bg-card p-4 transition-all active:scale-[0.98] active:bg-muted/50"
+                className="flex w-full items-center gap-4 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-4 transition-transform active:scale-[0.98]"
               >
-                <Icon className="h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                <span className="flex items-center justify-center w-9 h-9 rounded-full bg-background shadow-emboss-circle border border-border/20">
+                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                </span>
                 <span className="flex-1 text-left text-[15px] font-semibold text-foreground font-display tracking-tight">
                   {item.label}
                 </span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
               </button>
             );
           })}
@@ -161,7 +165,7 @@ const CustomerHome = () => {
           </div>
 
           {recent.length === 0 ? (
-            <div className="mx-5 rounded-2xl border border-border bg-card p-8 text-center">
+            <div className="mx-5 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-8 text-center">
               <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
               <p className="text-sm text-muted-foreground">{t('no_bookings')}</p>
               <button onClick={() => navigate('/customer/book')} className="mt-2 text-sm font-medium text-primary">
@@ -178,7 +182,7 @@ const CustomerHome = () => {
                 return (
                   <button
                     key={b.id}
-                    className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left transition-all active:scale-[0.98]"
+                    className="flex w-full items-center gap-3 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-4 text-left transition-transform active:scale-[0.98]"
                     onClick={() => navigate(detailPath)}
                   >
                     <div className="min-w-0 flex-1">

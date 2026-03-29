@@ -1,9 +1,11 @@
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useRef, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import gsap from 'gsap';
 import {
-  Home, CalendarPlus, CalendarDays, User,
+  House, CalendarPlus2, CalendarDays, UserRound,
   LayoutDashboard, Briefcase, Wallet,
   Users, CreditCard, BarChart3,
 } from 'lucide-react';
@@ -21,12 +23,14 @@ const BottomNav = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { role } = useAuth();
+  const navRef = useRef<HTMLDivElement>(null);
+  const hasAnimated = useRef(false);
 
   const customerItems: NavItem[] = [
-    { icon: Home, label: t('home'), path: '/customer' },
-    { icon: CalendarPlus, label: t('book'), path: '/customer/book' },
+    { icon: House, label: t('home'), path: '/customer' },
+    { icon: CalendarPlus2, label: t('book'), path: '/customer/book' },
     { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings' },
-    { icon: User, label: t('profile'), path: '/customer/profile' },
+    { icon: UserRound, label: t('profile'), path: '/customer/profile' },
   ];
 
   const providerItems: NavItem[] = [
@@ -46,10 +50,20 @@ const BottomNav = () => {
 
   const items = role === 'admin' ? adminItems : role === 'provider' ? providerItems : customerItems;
 
+  // GSAP entrance animation — slide up from bottom
+  useEffect(() => {
+    if (!navRef.current || hasAnimated.current) return;
+    hasAnimated.current = true;
+    gsap.fromTo(
+      navRef.current,
+      { y: 80, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out', delay: 0.2 }
+    );
+  }, []);
+
   const handleNav = (path: string) => {
     if (navigator.vibrate) navigator.vibrate(8);
     if (location.pathname === path) {
-      // Scroll to top on re-tap
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -57,33 +71,45 @@ const BottomNav = () => {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-lg border-t border-border/30 safe-bottom">
-      <div className="mx-auto flex max-w-md items-center justify-around px-1 pt-1.5 pb-1">
-        {items.map((item) => {
-          const isActive = location.pathname === item.path;
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.path}
-              onClick={() => handleNav(item.path)}
-              className={cn(
-                'flex flex-col items-center justify-center gap-0.5 min-w-[52px] min-h-[44px] py-0.5 text-[10px] font-semibold transition-colors duration-150',
-                isActive ? 'text-foreground' : 'text-muted-foreground/50'
-              )}
-            >
-              <span className={cn(
-                'flex items-center justify-center rounded-2xl px-4 py-[5px] transition-all duration-200',
-                isActive ? 'bg-foreground/10' : 'bg-transparent'
-              )}>
-                <Icon
-                  className={cn('h-[21px] w-[21px] transition-all', isActive && 'scale-105')}
-                  strokeWidth={isActive ? 2.2 : 1.5}
-                />
-              </span>
-              <span className="leading-tight tracking-tight">{item.label}</span>
-            </button>
-          );
-        })}
+    <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-50 safe-bottom" style={{ opacity: 0 }}>
+      <div className="mx-3 mb-2 rounded-[32px] border border-border bg-card px-3 py-[9px] shadow-emboss backdrop-blur-lg">
+        <div className={cn('grid items-start', role === 'admin' ? 'grid-cols-5' : 'grid-cols-4')} role="navigation" aria-label="Bottom navigation">
+          {items.map((item) => {
+            const isActive = location.pathname === item.path;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.path}
+                onClick={() => handleNav(item.path)}
+                aria-current={isActive ? 'page' : undefined}
+                className="flex flex-col items-center justify-start active:scale-[0.97] transition-transform"
+              >
+                <span
+                  className={cn(
+                    'inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border shadow-emboss-sm',
+                    'bg-card',
+                    isActive
+                      ? 'border-primary/30 text-primary'
+                      : 'border-border text-muted-foreground'
+                  )}
+                >
+                  <Icon
+                    className="h-[19px] w-[19px]"
+                    strokeWidth={2.1}
+                  />
+                </span>
+                <span
+                  className={cn(
+                    'mt-[5px] text-[10px] font-medium leading-none tracking-[-0.04em]',
+                    isActive ? 'text-primary' : 'text-muted-foreground'
+                  )}
+                >
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </nav>
   );

@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { uploadAvatar } from '@/services/profile-service';
+import { uploadAvatar, updateProfile } from '@/services/profile-service';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import UserAvatar from '@/components/UserAvatar';
@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Settings, MapPin, Mail, Phone, Globe, Camera, CreditCard } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+
 
 const CustomerProfile = () => {
   const { profile, user, refreshProfile } = useAuth();
@@ -32,7 +32,7 @@ const CustomerProfile = () => {
     try {
       const newUrl = await uploadAvatar(user.id, file);
       setAvatarUrl(newUrl);
-      await supabase.from('profiles').update({ avatar_url: newUrl }).eq('user_id', user.id);
+      await updateProfile(user.id, { first_name: profile?.first_name || '', last_name: profile?.last_name || '', phone: profile?.phone || null, language: profile?.language || 'en', avatar_url: newUrl });
       await refreshProfile();
       toast({ title: t('success') });
     } catch (err: unknown) {

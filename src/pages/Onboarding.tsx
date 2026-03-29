@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { supabase } from '@/integrations/supabase/client';
+import { completeOnboarding } from '@/services/onboarding-service';
 import { Phone, User, MapPin, ArrowLeft } from 'lucide-react';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -60,36 +60,32 @@ const Onboarding = () => {
     setSaving(true);
 
     try {
-      // Save phone + gender to profile
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .update({ first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim(), gender: gender as 'male' | 'female' | 'other' })
-        .eq('user_id', user.id);
-
-      if (profileError) throw profileError;
-
-      // Save address
-      const { error: addressError } = await supabase.from('addresses').insert({
-        user_id: user.id,
-        label: address.label.trim() || (role === 'provider' ? 'My Address' : 'Home'),
-        street: address.street.trim(),
-        city: address.city.trim(),
-        postal_code: address.postal_code.trim(),
-        state_province: address.state_province.trim() || null,
-        country: address.country,
-        property_type: address.property_type,
-        num_bedrooms: address.num_bedrooms,
-        has_pets: address.has_pets,
-        pet_type: address.has_pets ? address.pet_type || null : null,
-        pet_caged: address.has_pets ? address.pet_caged : false,
-        instructions: address.instructions.trim() || null,
-        is_self: true,
-      });
-
-      if (addressError) throw addressError;
-
-      // Mark onboarding complete
-      await supabase.from('profiles').update({ onboarding_completed: true }).eq('user_id', user.id);
+      await completeOnboarding(
+        user.id,
+        {
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          phone: phone.trim(),
+          gender: gender as 'male' | 'female' | 'other',
+        },
+        {
+          label: address.label.trim() || (role === 'provider' ? 'My Address' : 'Home'),
+          street: address.street.trim(),
+          city: address.city.trim(),
+          postal_code: address.postal_code.trim(),
+          state_province: address.state_province.trim() || null,
+          country: address.country,
+          property_type: address.property_type,
+          num_bedrooms: address.num_bedrooms,
+          has_pets: address.has_pets,
+          pet_type: address.has_pets ? address.pet_type || null : null,
+          pet_caged: address.has_pets ? address.pet_caged : false,
+          instructions: address.instructions.trim() || null,
+          is_self: true,
+          contact_name: null,
+          contact_phone: null,
+        }
+      );
       await refreshProfile();
       navigate(role === 'provider' ? '/provider' : '/customer');
     } catch (err: unknown) {

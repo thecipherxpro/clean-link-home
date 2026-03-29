@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBookingData } from '@/hooks/use-queries';
-import { supabase } from '@/integrations/supabase/client';
+import { createBooking, createBookings, createSchedule } from '@/services/booking-service';
 /* useBookingData replaces manual fetch */
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
@@ -124,8 +124,7 @@ const CustomerBook = () => {
     let error: { message: string } | null = null;
 
     if (frequency === 'once') {
-      // Single booking — simple insert
-      const res = await supabase.from('bookings').insert({
+      const res = await createBooking({
         customer_id: user.id,
         address_id: selectedAddress.id,
         package_id: selectedPackage.id,
@@ -139,9 +138,8 @@ const CustomerBook = () => {
       });
       error = res.error;
     } else {
-      // Recurring — create schedule first, then batch insert all dates as bookings
       const scheduleFreq = FREQ_TO_SCHEDULE[frequency] as 'weekly' | 'biweekly' | 'monthly';
-      const { data: scheduleData, error: scheduleError } = await supabase.from('recurring_schedules').insert({
+      const { data: scheduleData, error: scheduleError } = await createSchedule({
         customer_id: user.id,
         address_id: selectedAddress.id,
         package_id: selectedPackage.id,
@@ -154,7 +152,7 @@ const CustomerBook = () => {
         discount_percent: discount,
         extras: extrasPayload,
         notes: notes.trim() || null,
-      }).select('id').single();
+      });
 
       if (scheduleError) {
         error = scheduleError;
@@ -175,7 +173,7 @@ const CustomerBook = () => {
           schedule_id: scheduleData.id,
         }));
 
-        const res = await supabase.from('bookings').insert(bookingsArray);
+        const res = await createBookings(bookingsArray);
         error = res.error;
       }
     }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { createAddress, updateAddress, deleteAddress, type AddressPayload } from '@/services/address-service';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
@@ -135,9 +135,9 @@ const CustomerAddresses = () => {
 
     let error;
     if (editingId) {
-      ({ error } = await supabase.from('addresses').update(payload).eq('id', editingId));
+      ({ error } = await updateAddress(editingId, payload));
     } else {
-      ({ error } = await supabase.from('addresses').insert(payload));
+      ({ error } = await createAddress(payload as AddressPayload));
     }
 
     setSaving(false);
@@ -151,7 +151,7 @@ const CustomerAddresses = () => {
   };
 
   const handleDelete = async (id: string) => {
-    const { error } = await supabase.from('addresses').delete().eq('id', id);
+    const { error } = await deleteAddress(id);
     if (!error) {
       toast({ title: t('address_deleted') });
       fetchAddresses();
