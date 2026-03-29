@@ -564,14 +564,25 @@ const CustomerActiveJob = () => {
                   {pt ? 'Extras' : 'Add-ons'}
                 </p>
                 <div className="space-y-2">
-                  {(booking.extras as BookingExtraItem[]).map((extra, idx: number) => (
-                    <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-card border border-border">
-                      <span className="text-sm font-semibold text-foreground">
-                        {pt ? extra.name_pt : extra.name_en || extra.name}
-                      </span>
-                      <span className="text-xs font-bold text-muted-foreground">{extra.time_minutes}min</span>
-                    </div>
-                  ))}
+                  {(booking.extras as BookingExtraItem[]).map((extra, idx: number) => {
+                    if (typeof extra === 'string') {
+                      return (
+                        <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-card border border-border">
+                          <span className="text-sm font-semibold text-foreground">{extra}</span>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-card border border-border">
+                        <span className="text-sm font-semibold text-foreground">
+                          {pt ? extra.name_pt : extra.name_en || extra.name}
+                        </span>
+                        {extra.price != null && (
+                          <span className="text-xs font-bold text-muted-foreground">€{extra.price}</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </>
