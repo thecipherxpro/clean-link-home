@@ -11,6 +11,7 @@ export interface BookingExtra {
   name_en?: string;
   name_pt?: string;
   price?: number;
+  time_minutes?: number;
 }
 
 /** Resolved extras – can be a string shorthand or a full object */
