@@ -93,7 +93,7 @@ const Onboarding = () => {
       await refreshProfile();
       navigate(role === 'provider' ? '/provider' : '/customer');
     } catch (err: unknown) {
-      toast({ title: t('error'), description: err.message, variant: 'destructive' });
+      toast({ title: t('error'), description: getErrorMessage(err), variant: 'destructive' });
     } finally {
       setSaving(false);
     }

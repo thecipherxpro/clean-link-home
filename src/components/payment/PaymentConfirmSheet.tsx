@@ -109,7 +109,7 @@ const PaymentConfirmSheet = ({ open, onOpenChange, amount, bookingId, onPaymentC
     } catch (err: unknown) {
       toast({
         title: pt ? 'Erro no pagamento' : 'Payment error',
-        description: err.message,
+        description: getErrorMessage(err),
         variant: 'destructive',
       });
     } finally {

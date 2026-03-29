@@ -51,7 +51,7 @@ const Signup = () => {
       });
       navigate('/');
     } catch (err: unknown) {
-      toast({ variant: 'destructive', title: 'Error', description: err.message });
+      toast({ variant: 'destructive', title: 'Error', description: getErrorMessage(err) });
     } finally {
       setLoading(false);
     }

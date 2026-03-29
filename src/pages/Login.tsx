@@ -49,7 +49,7 @@ const Login = () => {
       toast({
         variant: 'destructive',
         title: t('error'),
-        description: err.message || (language === 'pt' ? 'Falha no login' : 'Login failed'),
+        description: getErrorMessage(err) || (language === 'pt' ? 'Falha no login' : 'Login failed'),
       });
     } finally {
       setLoading(false);

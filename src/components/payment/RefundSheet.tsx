@@ -42,7 +42,7 @@ const RefundSheet = ({ open, onOpenChange, bookingId, amount, onRefunded }: Prop
     } catch (err: unknown) {
       toast({
         title: pt ? 'Erro no reembolso' : 'Refund error',
-        description: err.message,
+        description: getErrorMessage(err),
         variant: 'destructive',
       });
     } finally {

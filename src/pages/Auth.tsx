@@ -74,7 +74,7 @@ const Auth = () => {
       toast({
         variant: 'destructive',
         title: t('error'),
-        description: err.message || (language === 'pt' ? 'Falha no login' : 'Login failed'),
+        description: getErrorMessage(err) || (language === 'pt' ? 'Falha no login' : 'Login failed'),
       });
     } finally {
       setLoading(false);
@@ -106,7 +106,7 @@ const Auth = () => {
       setTab('login');
       setSignupStep(0);
     } catch (err: unknown) {
-      toast({ variant: 'destructive', title: t('error'), description: err.message });
+      toast({ variant: 'destructive', title: t('error'), description: getErrorMessage(err) });
     } finally {
       setLoading(false);
     }
