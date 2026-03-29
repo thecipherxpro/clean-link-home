@@ -1,4 +1,3 @@
-import { getErrorMessage } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,8 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, Mail, Lock, Eye, EyeOff, Fingerprint } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import clinlixLogo from '@/assets/clinlix-logo.png';
-import { cn } from '@/lib/utils';
-import { getErrorMessage } from '@/lib/utils';
+import { cn, getErrorMessage } from '@/lib/utils';
 
 const REMEMBER_KEY = 'clinlix_remember_email';
 

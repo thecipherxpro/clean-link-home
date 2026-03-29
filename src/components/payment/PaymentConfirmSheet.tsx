@@ -1,4 +1,3 @@
-import { getErrorMessage } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -13,8 +12,7 @@ import {
   MobileSheetFooter,
 } from '@/components/ui/mobile-sheet';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { getErrorMessage } from '@/lib/utils';
+import { cn, getErrorMessage } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { CreditCard, ShieldCheck, Loader2, Plus, AlertCircle } from 'lucide-react';
 import AddCardSheet from './AddCardSheet';
