@@ -63,7 +63,7 @@ export interface BookingPackage {
 /** Extended package shape used in active job detail pages */
 export interface BookingPackageFull extends BookingPackage {
   base_time_minutes: number;
-  base_price?: number;
+  base_price: number;
 }
 
 export type BookingWithRelations = Booking & {
