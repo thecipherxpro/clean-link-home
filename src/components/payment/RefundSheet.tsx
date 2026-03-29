@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@/lib/utils';
 import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -39,10 +40,10 @@ const RefundSheet = ({ open, onOpenChange, bookingId, amount, onRefunded }: Prop
       toast({ title: pt ? 'Reembolso processado' : 'Refund processed' });
       onOpenChange(false);
       onRefunded();
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: pt ? 'Erro no reembolso' : 'Refund error',
-        description: err.message,
+        description: getErrorMessage(err),
         variant: 'destructive',
       });
     } finally {

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import type { BookingExtraItem } from '@/lib/booking-types';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -34,7 +35,7 @@ interface BookingFull {
   job_started_at: string | null;
   completion_photo_url: string | null;
   notes: string | null;
-  extras: any;
+  extras: BookingExtraItem[] | null;
   provider_id: string | null;
   created_at: string;
   updated_at: string;
@@ -563,14 +564,25 @@ const CustomerActiveJob = () => {
                   {pt ? 'Extras' : 'Add-ons'}
                 </p>
                 <div className="space-y-2">
-                  {(booking.extras as any[]).map((extra: any, idx: number) => (
-                    <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-card border border-border">
-                      <span className="text-sm font-semibold text-foreground">
-                        {pt ? extra.name_pt : extra.name_en || extra.name}
-                      </span>
-                      <span className="text-xs font-bold text-muted-foreground">{extra.time_minutes}min</span>
-                    </div>
-                  ))}
+                  {(booking.extras as BookingExtraItem[]).map((extra, idx: number) => {
+                    if (typeof extra === 'string') {
+                      return (
+                        <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-card border border-border">
+                          <span className="text-sm font-semibold text-foreground">{extra}</span>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-card border border-border">
+                        <span className="text-sm font-semibold text-foreground">
+                          {pt ? extra.name_pt : extra.name_en || extra.name}
+                        </span>
+                        {extra.price != null && (
+                          <span className="text-xs font-bold text-muted-foreground">€{extra.price}</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </>

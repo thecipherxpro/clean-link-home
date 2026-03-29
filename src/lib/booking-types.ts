@@ -1,6 +1,40 @@
 import type { Tables } from '@/integrations/supabase/types';
+import type { TranslationKey } from '@/i18n/translations';
+import type { LucideIcon } from 'lucide-react';
+import type { NavigateFunction, Location } from 'react-router-dom';
 
 export type Booking = Tables<'bookings'>;
+
+/** Shape of an extra item stored in the booking JSON `extras` column */
+export interface BookingExtra {
+  name?: string;
+  name_en?: string;
+  name_pt?: string;
+  price?: number;
+}
+
+/** Resolved extras – can be a string shorthand or a full object */
+export type BookingExtraItem = string | BookingExtra;
+
+/** Props for the translation function */
+export type TranslateFn = (key: TranslationKey) => string;
+
+/** Profile shape used in headers / sheets */
+export interface ProfileSummary {
+  first_name: string;
+  last_name: string;
+  avatar_url: string | null;
+}
+
+/** Menu item for profile sheet navigation */
+export interface ProfileMenuItem {
+  icon: LucideIcon;
+  label: string;
+  path: string;
+}
+
+/** Language code */
+export type LanguageCode = 'en' | 'pt';
 
 export interface BookingAddress {
   label: string;

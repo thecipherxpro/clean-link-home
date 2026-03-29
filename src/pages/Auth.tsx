@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -9,6 +10,7 @@ import { Loader2, Home, Wrench, ArrowLeft, Check, Mail, Lock, Eye, EyeOff, Finge
 import clinlixLogo from '@/assets/clinlix-logo.png';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const REMEMBER_KEY = 'clinlix_remember_email';
@@ -70,11 +72,11 @@ const Auth = () => {
     try {
       await signIn(loginEmail, loginPassword);
       navigate('/redirect');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         variant: 'destructive',
         title: t('error'),
-        description: err.message || (language === 'pt' ? 'Falha no login' : 'Login failed'),
+        description: getErrorMessage(err) || (language === 'pt' ? 'Falha no login' : 'Login failed'),
       });
     } finally {
       setLoading(false);
@@ -105,8 +107,8 @@ const Auth = () => {
       });
       setTab('login');
       setSignupStep(0);
-    } catch (err: any) {
-      toast({ variant: 'destructive', title: t('error'), description: err.message });
+    } catch (err: unknown) {
+      toast({ variant: 'destructive', title: t('error'), description: getErrorMessage(err) });
     } finally {
       setLoading(false);
     }

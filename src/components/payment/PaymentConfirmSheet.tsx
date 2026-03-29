@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -13,6 +14,7 @@ import {
 } from '@/components/ui/mobile-sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { CreditCard, ShieldCheck, Loader2, Plus, AlertCircle } from 'lucide-react';
 import AddCardSheet from './AddCardSheet';
@@ -106,10 +108,10 @@ const PaymentConfirmSheet = ({ open, onOpenChange, amount, bookingId, onPaymentC
       } else {
         throw new Error(pt ? 'Pagamento falhou' : 'Payment failed');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: pt ? 'Erro no pagamento' : 'Payment error',
-        description: err.message,
+        description: getErrorMessage(err),
         variant: 'destructive',
       });
     } finally {

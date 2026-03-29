@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import type { TranslateFn } from '@/lib/booking-types';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -552,7 +553,7 @@ const ProviderJobs = () => {
 interface JobCardProps {
   job: JobWithDetails;
   language: string;
-  t: (key: any) => string;
+  t: TranslateFn;
   applied: boolean;
   onTap: () => void;
   formatDate: (d: string) => string;

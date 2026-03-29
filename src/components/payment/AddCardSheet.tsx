@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -71,8 +72,8 @@ const CardForm = ({ onCardAdded, onClose }: { onCardAdded: () => void; onClose: 
       toast({ title: pt ? 'Cartão adicionado' : 'Card added' });
       onClose();
       onCardAdded();
-    } catch (err: any) {
-      toast({ title: pt ? 'Erro' : 'Error', description: err.message, variant: 'destructive' });
+    } catch (err: unknown) {
+      toast({ title: pt ? 'Erro' : 'Error', description: getErrorMessage(err), variant: 'destructive' });
     } finally {
       setSaving(false);
     }

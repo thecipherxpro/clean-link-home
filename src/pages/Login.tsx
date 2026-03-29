@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,6 +9,7 @@ import { Loader2, Mail, Lock, Eye, EyeOff, Fingerprint } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import clinlixLogo from '@/assets/clinlix-logo.png';
 import { cn } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/utils';
 
 const REMEMBER_KEY = 'clinlix_remember_email';
 
@@ -45,11 +47,11 @@ const Login = () => {
     try {
       await signIn(email, password);
       navigate('/redirect');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         variant: 'destructive',
         title: t('error'),
-        description: err.message || (language === 'pt' ? 'Falha no login' : 'Login failed'),
+        description: getErrorMessage(err) || (language === 'pt' ? 'Falha no login' : 'Login failed'),
       });
     } finally {
       setLoading(false);

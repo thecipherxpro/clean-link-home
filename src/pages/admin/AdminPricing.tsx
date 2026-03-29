@@ -28,7 +28,7 @@ const AdminPricing = () => {
   const [loading, setLoading] = useState(true);
 
   const [editType, setEditType] = useState<'package' | 'extra'>('package');
-  const [editItem, setEditItem] = useState<any>(null);
+  const [editItem, setEditItem] = useState<PackageRow | ExtraRow | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [price, setPrice] = useState('');
   const [time, setTime] = useState('');
@@ -46,11 +46,11 @@ const AdminPricing = () => {
 
   useEffect(() => { load(); }, []);
 
-  const openEdit = (type: 'package' | 'extra', item: any) => {
+  const openEdit = (type: 'package' | 'extra', item: PackageRow | ExtraRow) => {
     setEditType(type);
     setEditItem(item);
-    setPrice(type === 'package' ? String(item.base_price) : String(item.price));
-    setTime(type === 'package' ? String(item.base_time_minutes) : String(item.time_minutes));
+    setPrice(type === 'package' ? String((item as PackageRow).base_price) : String((item as ExtraRow).price));
+    setTime(type === 'package' ? String((item as PackageRow).base_time_minutes) : String((item as ExtraRow).time_minutes));
     setDialogOpen(true);
   };
 

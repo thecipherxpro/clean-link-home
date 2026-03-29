@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@/lib/utils';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { Phone, User, MapPin, ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { PawPrint } from 'lucide-react';
 
@@ -92,8 +94,8 @@ const Onboarding = () => {
       await supabase.from('profiles').update({ onboarding_completed: true }).eq('user_id', user.id);
       await refreshProfile();
       navigate(role === 'provider' ? '/provider' : '/customer');
-    } catch (err: any) {
-      toast({ title: t('error'), description: err.message, variant: 'destructive' });
+    } catch (err: unknown) {
+      toast({ title: t('error'), description: getErrorMessage(err), variant: 'destructive' });
     } finally {
       setSaving(false);
     }

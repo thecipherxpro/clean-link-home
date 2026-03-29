@@ -1,3 +1,4 @@
+import { getErrorMessage } from '@/lib/utils';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { Camera, User, MapPin, ArrowLeft, Briefcase, Car, Bus, Bike, Footprints, PawPrint } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
@@ -140,8 +142,8 @@ const ProviderOnboarding = () => {
 
       await refreshProfile();
       navigate('/provider');
-    } catch (err: any) {
-      toast({ title: t('error'), description: err.message, variant: 'destructive' });
+    } catch (err: unknown) {
+      toast({ title: t('error'), description: getErrorMessage(err), variant: 'destructive' });
     } finally {
       setSaving(false);
     }
