@@ -145,7 +145,7 @@ const CustomerBook = () => {
 
     const finalPrice = discount > 0 ? totalPrice() * (1 - discount / 100) : totalPrice();
 
-    let error: any = null;
+    let error: { message: string } | null = null;
 
     if (frequency === 'once') {
       // Single booking — simple insert

@@ -63,7 +63,7 @@ const Onboarding = () => {
       // Save phone + gender to profile
       const { error: profileError } = await supabase
         .from('profiles')
-        .update({ first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim(), gender: gender as any })
+        .update({ first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim(), gender: gender as 'male' | 'female' | 'other' })
         .eq('user_id', user.id);
 
       if (profileError) throw profileError;

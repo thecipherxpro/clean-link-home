@@ -107,7 +107,7 @@ const ProviderOnboarding = () => {
           first_name: firstName.trim(),
           last_name: lastName.trim(),
           phone: phone.trim(),
-          gender: gender as any,
+          gender: gender as 'male' | 'female' | 'other',
           bio: bio.trim() || null,
           avatar_url: avatarUrl || null,
           transport,
