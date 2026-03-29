@@ -4,6 +4,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchBookingFull } from '@/services/booking-service';
+import { fetchMiniProfile } from '@/services/profile-service';
 import { useToast } from '@/hooks/use-toast';
 import PortalHeader from '@/components/PortalHeader';
 import JobStatusStepper from '@/components/JobStatusStepper';
@@ -24,31 +26,7 @@ import { cn, formatTime12h } from '@/lib/utils';
 import iconChat from '@/assets/icon-chat.svg';
 import iconCall from '@/assets/icon-call.svg';
 
-interface BookingFull {
-  id: string;
-  status: string;
-  scheduled_date: string;
-  scheduled_time: string;
-  total_price: number;
-  total_time_minutes: number;
-  extra_time_minutes: number;
-  job_started_at: string | null;
-  completion_photo_url: string | null;
-  notes: string | null;
-  extras: BookingExtraItem[] | null;
-  provider_id: string | null;
-  created_at: string;
-  updated_at: string;
-  addresses: {
-    label: string; street: string; city: string; postal_code?: string;
-    state_province?: string | null; country?: string | null;
-    contact_name?: string | null; contact_phone?: string | null; is_self?: boolean;
-    num_bedrooms?: number; property_type?: string;
-    has_pets?: boolean; pet_type?: string | null; pet_caged?: boolean | null;
-    instructions?: string | null;
-  } | null;
-  packages: { name_en: string; name_pt: string; base_time_minutes: number; base_price?: number } | null;
-}
+import type { BookingFull } from '@/lib/booking-types';
 
 const CustomerActiveJob = () => {
   const { bookingId } = useParams<{ bookingId: string }>();
@@ -75,22 +53,17 @@ const CustomerActiveJob = () => {
 
   const fetchBooking = useCallback(async () => {
     if (!bookingId) return;
-    const { data } = await supabase
-      .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self, num_bedrooms, property_type, has_pets, pet_type, pet_caged, instructions), packages(name_en, name_pt, base_time_minutes, base_price)')
-      .eq('id', bookingId)
-      .single();
-    if (data) setBooking(data as BookingFull);
+    const data = await fetchBookingFull(bookingId);
+    if (data) setBooking(data);
     setLoading(false);
   }, [bookingId]);
 
   useEffect(() => { fetchBooking(); }, [fetchBooking]);
 
-  // Fetch provider profile
+  // Fetch provider profile via service layer
   useEffect(() => {
     if (!booking?.provider_id) return;
-    supabase.from('profiles').select('first_name, last_name, avatar_url, phone').eq('user_id', booking.provider_id).single()
-      .then(({ data }) => setProviderProfile(data || null));
+    fetchMiniProfile(booking.provider_id).then(p => setProviderProfile(p));
   }, [booking?.provider_id]);
 
   // Build status timestamps from booking data
