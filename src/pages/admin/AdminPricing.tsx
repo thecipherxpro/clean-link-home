@@ -49,8 +49,8 @@ const AdminPricing = () => {
   const openEdit = (type: 'package' | 'extra', item: PackageRow | ExtraRow) => {
     setEditType(type);
     setEditItem(item);
-    setPrice(type === 'package' ? String(item.base_price) : String(item.price));
-    setTime(type === 'package' ? String(item.base_time_minutes) : String(item.time_minutes));
+    setPrice(type === 'package' ? String((item as PackageRow).base_price) : String((item as ExtraRow).price));
+    setTime(type === 'package' ? String((item as PackageRow).base_time_minutes) : String((item as ExtraRow).time_minutes));
     setDialogOpen(true);
   };
 

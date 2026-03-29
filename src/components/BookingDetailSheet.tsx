@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import type { BookingExtraItem } from '@/lib/booking-types';
 import { useNavigate } from 'react-router-dom';
 import {
   MobileSheet,
