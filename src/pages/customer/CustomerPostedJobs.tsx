@@ -80,7 +80,7 @@ const CustomerPostedJobs = () => {
         .select('user_id, first_name, last_name, avatar_url, years_experience, bio')
         .in('user_id', providerIds);
 
-      const profileMap = (profiles || []).reduce<Record<string, any>>((acc, p) => {
+      const profileMap = (profiles || []).reduce<Record<string, { first_name: string; last_name: string; avatar_url: string | null; years_experience: number | null; bio: string | null }>>((acc, p) => {
         acc[p.user_id] = p;
         return acc;
       }, {});
