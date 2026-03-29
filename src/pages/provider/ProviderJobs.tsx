@@ -4,7 +4,8 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
-import { useProviderJobs as useProviderJobsQuery, queryKeys, type JobWithDetails, type MyApplication } from '@/hooks/use-queries';
+import { useProviderJobs as useProviderJobsQuery, queryKeys } from '@/hooks/use-queries';
+import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import StickyTabBar from '@/components/StickyTabBar';
 import { Button } from '@/components/ui/button';
@@ -79,16 +80,18 @@ const ProviderJobs = () => {
   const { toast } = useToast();
   const pt = language === 'pt';
 
+  const queryClient = useQueryClient();
+  const { data: jobsData, isLoading: loading } = useProviderJobsQuery();
+  const jobs = jobsData?.jobs ?? [];
+  const myApps = jobsData?.myApps ?? [];
+  const appliedIds = jobsData?.appliedIds ?? new Set<string>();
+
   const [tab, setTab] = useState('market');
-  const [jobs, setJobs] = useState<JobWithDetails[]>([]);
-  const [myApps, setMyApps] = useState<MyApplication[]>([]);
-  const [loading, setLoading] = useState(true);
   const [selectedJob, setSelectedJob] = useState<JobWithDetails | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [applySheetOpen, setApplySheetOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [applying, setApplying] = useState(false);
-  const [appliedIds, setAppliedIds] = useState<Set<string>>(new Set());
   const [sortKey, setSortKey] = useState<SortKey>('newest');
   const [cityFilter, setCityFilter] = useState('');
   const [showSort, setShowSort] = useState(false);
