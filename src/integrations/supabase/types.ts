@@ -165,6 +165,98 @@ export type Database = {
           },
         ]
       }
+      cta_banners: {
+        Row: {
+          bg_color: string
+          button_bg_color: string
+          button_link: string
+          button_text: string
+          button_text_color: string
+          button_text_pt: string | null
+          created_at: string
+          id: string
+          image_alt: string | null
+          image_url: string
+          is_active: boolean
+          sort_order: number
+          text_color: string
+          title: string
+          title_pt: string | null
+        }
+        Insert: {
+          bg_color?: string
+          button_bg_color?: string
+          button_link?: string
+          button_text: string
+          button_text_color?: string
+          button_text_pt?: string | null
+          created_at?: string
+          id?: string
+          image_alt?: string | null
+          image_url: string
+          is_active?: boolean
+          sort_order?: number
+          text_color?: string
+          title: string
+          title_pt?: string | null
+        }
+        Update: {
+          bg_color?: string
+          button_bg_color?: string
+          button_link?: string
+          button_text?: string
+          button_text_color?: string
+          button_text_pt?: string | null
+          created_at?: string
+          id?: string
+          image_alt?: string | null
+          image_url?: string
+          is_active?: boolean
+          sort_order?: number
+          text_color?: string
+          title?: string
+          title_pt?: string | null
+        }
+        Relationships: []
+      }
+      customer_reviews: {
+        Row: {
+          booking_id: string
+          comment: string | null
+          created_at: string
+          customer_id: string
+          id: string
+          provider_id: string
+          rating: number
+        }
+        Insert: {
+          booking_id: string
+          comment?: string | null
+          created_at?: string
+          customer_id: string
+          id?: string
+          provider_id: string
+          rating: number
+        }
+        Update: {
+          booking_id?: string
+          comment?: string | null
+          created_at?: string
+          customer_id?: string
+          id?: string
+          provider_id?: string
+          rating?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_reviews_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_transactions: {
         Row: {
           amount: number
@@ -366,6 +458,39 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          data: Json | null
+          id: string
+          read: boolean
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          data?: Json | null
+          id?: string
+          read?: boolean
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          data?: Json | null
+          id?: string
+          read?: boolean
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       packages: {
         Row: {
           base_price: number
@@ -454,12 +579,14 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          cleaning_types: string[] | null
           country: Database["public"]["Enums"]["country_code"] | null
           created_at: string
           first_name: string
           gender: Database["public"]["Enums"]["gender_type"] | null
           id: string
           language: string
+          languages_spoken: string[] | null
           last_name: string
           ok_with_pets: boolean | null
           onboarding_completed: boolean
@@ -472,12 +599,14 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          cleaning_types?: string[] | null
           country?: Database["public"]["Enums"]["country_code"] | null
           created_at?: string
           first_name?: string
           gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           language?: string
+          languages_spoken?: string[] | null
           last_name?: string
           ok_with_pets?: boolean | null
           onboarding_completed?: boolean
@@ -490,12 +619,14 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          cleaning_types?: string[] | null
           country?: Database["public"]["Enums"]["country_code"] | null
           created_at?: string
           first_name?: string
           gender?: Database["public"]["Enums"]["gender_type"] | null
           id?: string
           language?: string
+          languages_spoken?: string[] | null
           last_name?: string
           ok_with_pets?: boolean | null
           onboarding_completed?: boolean
@@ -587,6 +718,33 @@ export type Database = {
           postal_code?: string
           street?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
           user_id?: string
         }
         Relationships: []
@@ -805,6 +963,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_customer_rating: {
+        Args: { _customer_id: string }
+        Returns: {
+          avg_rating: number
+          review_count: number
+        }[]
+      }
       get_provider_rating: {
         Args: { _provider_id: string }
         Returns: {
