@@ -11,7 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const REMEMBER_KEY = 'clinlix_remember_email';
+import { STORAGE_KEYS } from '@/lib/constants';
+const REMEMBER_KEY = STORAGE_KEYS.REMEMBER_EMAIL;
 type Role = 'customer' | 'provider';
 type AuthTab = 'login' | 'signup';
 

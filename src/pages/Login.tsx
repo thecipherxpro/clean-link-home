@@ -9,7 +9,8 @@ import { useToast } from '@/hooks/use-toast';
 import clinlixLogo from '@/assets/clinlix-logo.png';
 import { cn, getErrorMessage } from '@/lib/utils';
 
-const REMEMBER_KEY = 'clinlix_remember_email';
+import { STORAGE_KEYS } from '@/lib/constants';
+const REMEMBER_KEY = STORAGE_KEYS.REMEMBER_EMAIL;
 
 const Login = () => {
   const [email, setEmail] = useState('');
