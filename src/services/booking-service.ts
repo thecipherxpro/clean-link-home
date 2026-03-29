@@ -20,7 +20,10 @@ export async function fetchBookingFull(bookingId: string): Promise<BookingFull |
 }
 
 // ── Update booking status ──
-export async function updateBookingStatus(bookingId: string, status: string) {
+export async function updateBookingStatus(
+  bookingId: string,
+  status: 'posted' | 'applied' | 'accepted' | 'on_the_way' | 'arrived' | 'job_started' | 'in_progress' | 'completed' | 'cancelled'
+) {
   return supabase.from('bookings').update({ status }).eq('id', bookingId);
 }
 

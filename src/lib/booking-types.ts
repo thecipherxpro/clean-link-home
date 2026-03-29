@@ -59,10 +59,41 @@ export interface BookingPackage {
   name_pt: string;
 }
 
+/** Extended package shape used in active job detail pages */
+export interface BookingPackageFull extends BookingPackage {
+  base_time_minutes: number;
+  base_price?: number;
+}
+
 export type BookingWithRelations = Booking & {
   addresses: BookingAddress | null;
   packages: BookingPackage | null;
 };
+
+/**
+ * Full booking shape used by BookingDetail, CustomerActiveJob, ProviderActiveJob.
+ * Single source of truth — do NOT re-declare locally.
+ */
+export interface BookingFull {
+  id: string;
+  status: string;
+  scheduled_date: string;
+  scheduled_time: string;
+  total_price: number;
+  total_time_minutes: number;
+  extra_time_minutes: number;
+  job_started_at: string | null;
+  completion_photo_url: string | null;
+  notes: string | null;
+  extras: BookingExtraItem[] | null;
+  customer_id: string;
+  provider_id: string | null;
+  created_at: string;
+  updated_at: string;
+  schedule_id?: string | null;
+  addresses: BookingAddress | null;
+  packages: BookingPackageFull | null;
+}
 
 /** @deprecated Use BOOKING_STATUS_CONFIG from '@/lib/constants' */
 export { BOOKING_STATUS_CONFIG as statusConfig } from './constants';
