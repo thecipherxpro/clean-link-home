@@ -3,7 +3,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import {
-  Home, CalendarPlus, CalendarDays, User,
+  House, CalendarPlus2, CalendarDays, UserRound,
   LayoutDashboard, Briefcase, Wallet,
   Users, CreditCard, BarChart3,
 } from 'lucide-react';
