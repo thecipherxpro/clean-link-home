@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { CalendarIcon, Clock, Repeat, Tag, Zap, CalendarRange, List } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { format, addWeeks, addMonths, isBefore, isEqual } from 'date-fns';
+import { format, addDays, addWeeks, addMonths, isBefore, isEqual } from 'date-fns';
 import { DISCOUNT_MAP, FREQUENCY_OPTIONS, type Frequency } from '@/lib/constants';
 
 /** Generate all cleaning dates between start and end based on frequency */
