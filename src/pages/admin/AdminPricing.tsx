@@ -51,7 +51,7 @@ const AdminPricing = () => {
     setSaving(false);
     setDialogOpen(false);
     toast({ title: t('success') });
-    load();
+    queryClient.invalidateQueries({ queryKey: queryKeys.adminPricing });
   };
 
   const countries = ['PT', 'CA'];
