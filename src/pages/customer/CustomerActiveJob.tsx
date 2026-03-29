@@ -63,7 +63,7 @@ const CustomerActiveJob = () => {
   const [providerProfile, setProviderProfile] = useState<{
     first_name: string; last_name: string; avatar_url: string | null; phone: string | null;
   } | null>(null);
-  const [pendingRequest, setPendingRequest] = useState<{ id: string; minutes: number; reason: string; status: string } | null>(null);
+  const [pendingRequest, setPendingRequest] = useState<{ id: string; booking_id: string; minutes: number; reason: string; status: string; created_at: string } | null>(null);
   const [extraTimeSheetOpen, setExtraTimeSheetOpen] = useState(false);
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
