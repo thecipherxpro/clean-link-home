@@ -5,6 +5,7 @@
  * This keeps UI code clean and business logic testable.
  */
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 import type { BookingFull } from '@/lib/booking-types';
 
 // ── Fetch a single booking with all related data ──
@@ -52,7 +53,7 @@ export interface CreateBookingPayload {
   package_id: string;
   scheduled_date: string;
   scheduled_time: string;
-  extras: unknown;
+  extras: Json;
   total_price: number;
   total_time_minutes: number;
   notes: string | null;
@@ -81,7 +82,7 @@ export interface CreateSchedulePayload {
   end_date: string | null;
   total_price_per_visit: number;
   discount_percent: number;
-  extras: unknown;
+  extras: Json;
   notes: string | null;
 }
 
