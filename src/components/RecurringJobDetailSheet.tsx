@@ -113,7 +113,7 @@ const RecurringJobDetailSheet = ({
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const isEdgeSwipe = useRef(false);
 
-  const handleDragEnd = useCallback((_: any, info: PanInfo) => {
+  const handleDragEnd = useCallback((_: unknown, info: PanInfo) => {
     if (info.offset.x > 100 || info.velocity.x > 500) {
       onOpenChange(false);
       if (navigator.vibrate) navigator.vibrate(8);
