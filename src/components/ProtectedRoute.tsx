@@ -16,7 +16,7 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   // Wait for BOTH auth session AND profile/role to be loaded
   if (loading || !initialized) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-white">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background">
         <img src={clinlixLogo} alt="Clinlix" className="h-16 w-16 rounded-2xl object-contain animate-[fadeInScale_0.8s_ease-out_both]" />
       </div>
     );
@@ -26,9 +26,13 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
     return <Navigate to="/auth" replace />;
   }
 
-  // Role not yet available (edge case — profile exists but role missing)
+  // Role not yet available — show loading instead of redirecting (handles transient network errors)
   if (!role) {
-    return <Navigate to="/auth" replace />;
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-background">
+        <img src={clinlixLogo} alt="Clinlix" className="h-16 w-16 rounded-2xl object-contain animate-[fadeInScale_0.8s_ease-out_both]" />
+      </div>
+    );
   }
 
   if (profile && !profile.onboarding_completed) {
