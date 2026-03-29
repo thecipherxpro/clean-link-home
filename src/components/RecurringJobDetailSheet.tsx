@@ -181,7 +181,7 @@ const RecurringJobDetailSheet = ({
 
   const visibleDates = showAllDates ? bookings : bookings.slice(0, 4);
   const hasMoreDates = bookings.length > 4;
-  const extras = Array.isArray(first.extras) ? first.extras : [];
+  const extras = Array.isArray(first.extras) ? (first.extras as Array<string | Record<string, unknown>>) : [];
 
   const openDirections = () => {
     if (!addr) return;
@@ -508,9 +508,9 @@ const RecurringJobDetailSheet = ({
                     <div>
                       <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2 ml-[52px]">Extras</p>
                       <div className="flex flex-wrap gap-2 ml-[52px]">
-                        {extras.map((extra: any, i: number) => (
+                        {extras.map((extra, i: number) => (
                           <Badge key={i} variant="outline" className="rounded-full text-xs font-semibold px-3 py-1.5 border-border">
-                            {typeof extra === 'string' ? extra : extra?.name || `Extra ${i + 1}`}
+                            {typeof extra === 'string' ? extra : (extra as Record<string, unknown>)?.name as string || `Extra ${i + 1}`}
                           </Badge>
                         ))}
                       </div>
