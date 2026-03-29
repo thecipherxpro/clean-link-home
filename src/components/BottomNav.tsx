@@ -57,7 +57,7 @@ const BottomNav = () => {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 safe-bottom">
-      <div className="mx-3 mb-2 rounded-[32px] border border-border/40 bg-card px-4 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.035),inset_0_1px_0_rgba(255,255,255,0.8)]">
+      <div className="mx-3 mb-2 rounded-[32px] border border-border bg-card px-3 py-[9px] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.035),inset_0_1px_0_rgba(255,255,255,0.8)]">
         <div className="grid grid-cols-4 items-start" role="navigation" aria-label="Bottom navigation">
           {items.map((item) => {
             const isActive = location.pathname === item.path;
@@ -71,22 +71,22 @@ const BottomNav = () => {
               >
                 <span
                   className={cn(
-                    'inline-flex h-11 w-11 items-center justify-center rounded-full border bg-card',
+                    'inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border bg-[hsl(40_30%_95%)]',
                     'shadow-[0_1px_2px_rgba(0,0,0,0.07),0_8px_18px_rgba(0,0,0,0.03),inset_0_1px_0_rgba(255,255,255,0.78)]',
                     isActive
-                      ? 'border-border/50 text-foreground'
-                      : 'border-border/35 text-muted-foreground/55'
+                      ? 'border-[hsl(40_12%_81%)] text-[#1f1f1f]'
+                      : 'border-border text-muted-foreground'
                   )}
                 >
                   <Icon
-                    className="h-[20px] w-[20px]"
+                    className="h-[19px] w-[19px]"
                     strokeWidth={2.1}
                   />
                 </span>
                 <span
                   className={cn(
-                    'mt-1 text-[9.5px] font-medium leading-none tracking-[-0.04em]',
-                    isActive ? 'text-foreground' : 'text-muted-foreground/55'
+                    'mt-[5px] text-[10px] font-medium leading-none tracking-[-0.04em]',
+                    isActive ? 'text-[#1f1f1f]' : 'text-muted-foreground'
                   )}
                 >
                   {item.label}
