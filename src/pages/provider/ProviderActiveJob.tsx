@@ -19,6 +19,9 @@ import {
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
 import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
+import type { BookingFull } from '@/lib/booking-types';
+import type { BookingExtraItem } from '@/lib/booking-types';
+import { fetchMiniProfile } from '@/services/profile-service';
 import {
   MobileSheet,
   MobileSheetContent,
@@ -27,28 +30,6 @@ import {
   MobileSheetBody,
   MobileSheetFooter,
 } from '@/components/ui/mobile-sheet';
-
-interface BookingFull {
-  id: string;
-  status: string;
-  scheduled_date: string;
-  scheduled_time: string;
-  total_price: number;
-  total_time_minutes: number;
-  extra_time_minutes: number;
-  job_started_at: string | null;
-  completion_photo_url: string | null;
-  notes: string | null;
-  extras: any;
-  customer_id: string;
-  addresses: {
-    label: string; street: string; city: string; postal_code?: string;
-    state_province?: string | null; country?: string | null;
-    contact_name?: string | null; contact_phone?: string | null; is_self?: boolean;
-    num_bedrooms?: number; property_type?: string;
-  } | null;
-  packages: { name_en: string; name_pt: string; base_time_minutes: number; base_price?: number } | null;
-}
 
 const ProviderActiveJob = () => {
   const { bookingId } = useParams<{ bookingId: string }>();
@@ -65,7 +46,7 @@ const ProviderActiveJob = () => {
   const [timeUpSheetOpen, setTimeUpSheetOpen] = useState(false);
   const [photoSheetOpen, setPhotoSheetOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [pendingRequest, setPendingRequest] = useState<any>(null);
+  const [pendingRequest, setPendingRequest] = useState<{ id: string; minutes: number; reason: string; status: string } | null>(null);
   const [checkedTasks, setCheckedTasks] = useState<Record<string, boolean>>({});
 
   // Timer state
