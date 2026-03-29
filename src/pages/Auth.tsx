@@ -9,6 +9,7 @@ import { Loader2, Home, Wrench, ArrowLeft, Check, Mail, Lock, Eye, EyeOff, Finge
 import clinlixLogo from '@/assets/clinlix-logo.png';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { getErrorMessage } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const REMEMBER_KEY = 'clinlix_remember_email';
