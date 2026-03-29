@@ -57,8 +57,7 @@ const BottomNav = () => {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 safe-bottom">
-      {/* Embossed nav bar container */}
-      <div className="mx-3 mb-2 rounded-[28px] bg-background border border-border/15 shadow-emboss">
+      <div className="mx-3 mb-2 rounded-full border border-[hsl(var(--border)/0.35)] bg-[hsl(var(--card))] shadow-emboss">
         <div className="flex items-center justify-around px-2 py-2">
           {items.map((item) => {
             const isActive = location.pathname === item.path;
@@ -73,18 +72,18 @@ const BottomNav = () => {
                   className={cn(
                     'flex items-center justify-center w-11 h-11 rounded-full border',
                     isActive
-                      ? 'border-border/40 shadow-emboss-pressed bg-background text-foreground'
-                      : 'border-border/20 shadow-emboss-circle bg-background text-muted-foreground/60'
+                      ? 'border-[hsl(var(--border)/0.5)] shadow-emboss-pressed bg-[hsl(var(--background))] text-foreground'
+                      : 'border-[hsl(var(--border)/0.3)] shadow-emboss-circle bg-[hsl(var(--card))] text-muted-foreground/60'
                   )}
                 >
                   <Icon
                     className="h-[20px] w-[20px]"
-                    strokeWidth={isActive ? 2 : 1.5}
+                    strokeWidth={isActive ? 2.1 : 1.8}
                   />
                 </span>
                 <span
                   className={cn(
-                    'text-[9px] font-semibold leading-tight tracking-tight',
+                    'text-[9px] font-medium leading-tight tracking-[-0.04em]',
                     isActive ? 'text-foreground' : 'text-muted-foreground/50'
                   )}
                 >
