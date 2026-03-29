@@ -1,7 +1,9 @@
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useRef, useEffect } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import gsap from 'gsap';
 import {
   House, CalendarPlus2, CalendarDays, UserRound,
   LayoutDashboard, Briefcase, Wallet,
@@ -21,6 +23,8 @@ const BottomNav = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { role } = useAuth();
+  const navRef = useRef<HTMLDivElement>(null);
+  const hasAnimated = useRef(false);
 
   const customerItems: NavItem[] = [
     { icon: House, label: t('home'), path: '/customer' },
@@ -46,6 +50,17 @@ const BottomNav = () => {
 
   const items = role === 'admin' ? adminItems : role === 'provider' ? providerItems : customerItems;
 
+  // GSAP entrance animation — slide up from bottom
+  useEffect(() => {
+    if (!navRef.current || hasAnimated.current) return;
+    hasAnimated.current = true;
+    gsap.fromTo(
+      navRef.current,
+      { y: 80, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out', delay: 0.2 }
+    );
+  }, []);
+
   const handleNav = (path: string) => {
     if (navigator.vibrate) navigator.vibrate(8);
     if (location.pathname === path) {
@@ -56,9 +71,9 @@ const BottomNav = () => {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 safe-bottom">
-      <div className="mx-3 mb-2 rounded-[32px] border border-border bg-card px-3 py-[9px] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.035),inset_0_1px_0_rgba(255,255,255,0.8)]">
-        <div className="grid grid-cols-4 items-start" role="navigation" aria-label="Bottom navigation">
+    <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-50 safe-bottom" style={{ opacity: 0 }}>
+      <div className="mx-3 mb-2 rounded-[32px] border border-border bg-card px-3 py-[9px] shadow-emboss backdrop-blur-lg">
+        <div className={cn('grid items-start', role === 'admin' ? 'grid-cols-5' : 'grid-cols-4')} role="navigation" aria-label="Bottom navigation">
           {items.map((item) => {
             const isActive = location.pathname === item.path;
             const Icon = item.icon;
@@ -71,10 +86,10 @@ const BottomNav = () => {
               >
                 <span
                   className={cn(
-                    'inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border bg-[hsl(40_30%_95%)]',
-                    'shadow-[0_1px_2px_rgba(0,0,0,0.07),0_8px_18px_rgba(0,0,0,0.03),inset_0_1px_0_rgba(255,255,255,0.78)]',
+                    'inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border shadow-emboss-sm',
+                    'bg-card',
                     isActive
-                      ? 'border-[hsl(40_12%_81%)] text-[#1f1f1f]'
+                      ? 'border-primary/30 text-primary'
                       : 'border-border text-muted-foreground'
                   )}
                 >
@@ -86,7 +101,7 @@ const BottomNav = () => {
                 <span
                   className={cn(
                     'mt-[5px] text-[10px] font-medium leading-none tracking-[-0.04em]',
-                    isActive ? 'text-[#1f1f1f]' : 'text-muted-foreground'
+                    isActive ? 'text-primary' : 'text-muted-foreground'
                   )}
                 >
                   {item.label}
