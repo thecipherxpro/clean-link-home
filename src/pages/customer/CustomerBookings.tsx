@@ -1069,7 +1069,7 @@ const ActiveBookingCard = ({
   const pt = language === 'pt';
   const pkgName = booking.packages ? (pt ? booking.packages.name_pt : booking.packages.name_en) : 'Booking';
   const cfg = statusConfig[booking.status] || statusConfig.accepted;
-  const stepIndex = ACTIVE_STATUSES.indexOf(booking.status);
+  const stepIndex = (ACTIVE_STATUSES as readonly string[]).indexOf(booking.status);
 
   return (
     <button onClick={onClick} className="w-full rounded-2xl border border-border bg-card text-left transition-all active:scale-[0.98] overflow-hidden">
