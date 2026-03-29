@@ -85,11 +85,6 @@
   --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
   --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
   --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
-  --shadow-emboss: 0 1px 2px rgba(0,0,0,0.07), 0 8px 18px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.75);
-  --shadow-emboss-sm: 0 1px 2px rgba(0,0,0,0.05), 0 4px 10px rgba(0,0,0,0.02), inset 0 1px 0 rgba(255,255,255,0.7);
-  --shadow-emboss-inset: inset 0 2px 4px rgba(0,0,0,0.08), inset 0 -1px 0 rgba(255,255,255,0.5);
-  --shadow-emboss-circle: 0 1px 2px rgba(0,0,0,0.07), 0 8px 18px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.75);
-  --shadow-emboss-pressed: inset 0 2px 4px rgba(0,0,0,0.08), inset 0 -1px 0 rgba(255,255,255,0.5);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
@@ -105,32 +100,32 @@
 }
 
 :root {
-  --background: 40 18% 93%;
-  --foreground: 0 0% 12%;
+  --background: 240 4% 95%;
+  --foreground: 240 5% 10%;
 
-  --card: 38 28% 94.5%;
-  --card-foreground: 0 0% 12%;
+  --card: 0 0% 98%;
+  --card-foreground: 240 5% 10%;
 
-  --popover: 40 18% 90%;
-  --popover-foreground: 0 0% 12%;
+  --popover: 240 5% 90%;
+  --popover-foreground: 240 5% 10%;
 
-  --primary: 222 47% 11%;
+  --primary: 222 47.3684% 11.1765%;
   --primary-foreground: 250 100% 97%;
 
-  --secondary: 36 8% 33%;
+  --secondary: 240 5% 33%;
   --secondary-foreground: 0 0% 98%;
 
-  --muted: 39 12% 84%;
-  --muted-foreground: 40 3% 53%;
+  --muted: 240 4% 83%;
+  --muted-foreground: 240 5% 10%;
 
   --accent: 269 100% 98%;
-  --accent-foreground: 200 98% 39%;
+  --accent-foreground: 200 98.01% 39.4118%;
 
   --destructive: 0 72% 50%;
   --destructive-foreground: 0 85% 97%;
 
-  --border: 39 12% 84%;
-  --input: 39 12% 84%;
+  --border: 240 4% 83%;
+  --input: 240 4% 83%;
   --ring: 258 89% 66%;
   --purple-icon: 265 70% 28%;
   --purple-icon-bg: 265 70% 28%;
@@ -306,19 +301,4 @@ strong, b {
 }
 @utility pb-nav {
   padding-bottom: calc(4rem + max(env(safe-area-inset-bottom, 0px), 8px) + 1rem);
-}
-@utility shadow-emboss {
-  box-shadow: 0 1px 2px rgba(0,0,0,0.07), 0 8px 18px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.75);
-}
-@utility shadow-emboss-sm {
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05), 0 4px 10px rgba(0,0,0,0.02), inset 0 1px 0 rgba(255,255,255,0.7);
-}
-@utility shadow-emboss-circle {
-  box-shadow: 0 1px 2px rgba(0,0,0,0.07), 0 8px 18px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.75);
-}
-@utility shadow-emboss-pressed {
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.08), inset 0 -1px 0 rgba(255,255,255,0.5);
-}
-@utility shadow-emboss-inset {
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.08), inset 0 -1px 0 rgba(255,255,255,0.5);
 }
