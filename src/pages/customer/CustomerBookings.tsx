@@ -74,7 +74,17 @@ const CustomerBookings = () => {
   const [acceptSheet, setAcceptSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
   const [rejectSheet, setRejectSheet] = useState<{ open: boolean; app: Applicant | null; bookingId: string }>({ open: false, app: null, bookingId: '' });
 
-  const fetchBookings = useCallback(() => {
+  const swipeHandlers = useSwipeNavigation({
+    onSwipeLeft: () => {
+      const idx = tabOrder.indexOf(tab);
+      if (idx < tabOrder.length - 1) setTab(tabOrder[idx + 1]);
+    },
+    onSwipeRight: () => {
+      const idx = tabOrder.indexOf(tab);
+      if (idx > 0) setTab(tabOrder[idx - 1]);
+    },
+  });
+
     queryClient.invalidateQueries({ queryKey: queryKeys.customerBookings(user?.id ?? '') });
   }, [queryClient, user]);
 
