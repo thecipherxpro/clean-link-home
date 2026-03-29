@@ -50,7 +50,7 @@ const BottomNav = () => {
 
   const items = role === 'admin' ? adminItems : role === 'provider' ? providerItems : customerItems;
 
-  // GSAP entrance animation — slide up from bottom
+  // GSAP entrance — slide up from bottom
   useEffect(() => {
     if (!navRef.current || hasAnimated.current) return;
     hasAnimated.current = true;
@@ -72,43 +72,53 @@ const BottomNav = () => {
 
   return (
     <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-50 safe-bottom" style={{ opacity: 0 }}>
-      <div className="mx-3 mb-2 rounded-[32px] border border-border bg-card px-3 py-[9px] shadow-emboss backdrop-blur-lg">
-        <div className={cn('grid items-start', role === 'admin' ? 'grid-cols-5' : 'grid-cols-4')} role="navigation" aria-label="Bottom navigation">
-          {items.map((item) => {
-            const isActive = location.pathname === item.path;
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.path}
-                onClick={() => handleNav(item.path)}
-                aria-current={isActive ? 'page' : undefined}
-                className="flex flex-col items-center justify-start active:scale-[0.97] transition-transform"
-              >
-                <span
-                  className={cn(
-                    'inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border shadow-emboss-sm',
-                    'bg-card',
-                    isActive
-                      ? 'border-primary/30 text-primary'
-                      : 'border-border text-muted-foreground'
-                  )}
+      {/* Outer neumorphic container — matches reference pill shape */}
+      <div className="mx-3 mb-2 rounded-[28px] bg-card shadow-nav-outer border border-border/50">
+        {/* Inner inset tray */}
+        <div className="mx-1.5 my-1.5 rounded-[22px] shadow-nav-inset bg-background/60 px-2 py-2">
+          <div
+            className={cn('grid items-center', role === 'admin' ? 'grid-cols-5' : 'grid-cols-4')}
+            role="navigation"
+            aria-label="Bottom navigation"
+          >
+            {items.map((item) => {
+              const isActive = location.pathname === item.path;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.path}
+                  onClick={() => handleNav(item.path)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className="flex flex-col items-center justify-center gap-1 active:scale-[0.95] transition-transform"
                 >
-                  <Icon
-                    className="h-[19px] w-[19px]"
-                    strokeWidth={2.1}
-                  />
-                </span>
-                <span
-                  className={cn(
-                    'mt-[5px] text-[10px] font-medium leading-none tracking-[-0.04em]',
-                    isActive ? 'text-primary' : 'text-muted-foreground'
-                  )}
-                >
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
+                  {/* Circle icon button — neumorphic raised or pressed */}
+                  <span
+                    className={cn(
+                      'inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border transition-shadow duration-200',
+                      isActive
+                        ? 'shadow-nav-circle-active bg-card border-border/60 text-foreground'
+                        : 'shadow-nav-circle bg-card border-border/40 text-muted-foreground'
+                    )}
+                  >
+                    <Icon
+                      className="h-[18px] w-[18px]"
+                      strokeWidth={isActive ? 2.3 : 1.8}
+                      fill={isActive ? 'currentColor' : 'none'}
+                      fillOpacity={isActive ? 0.12 : 0}
+                    />
+                  </span>
+                  <span
+                    className={cn(
+                      'text-[9.5px] font-semibold leading-none tracking-[-0.03em]',
+                      isActive ? 'text-foreground' : 'text-muted-foreground'
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </nav>
