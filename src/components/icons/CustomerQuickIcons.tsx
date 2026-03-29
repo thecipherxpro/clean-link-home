@@ -1,13 +1,11 @@
 import React from 'react';
+import { ICON_PALETTE } from '@/lib/constants';
 
 interface IconProps {
   className?: string;
 }
 
-const FILL = 'hsl(var(--purple-icon))';
-const BG = 'hsl(var(--purple-icon-bg) / 0.12)';
-const FILL_HALF = 'hsl(var(--purple-icon) / 0.5)';
-const FG = 'hsl(var(--card))';
+const { FILL, BG, FILL_HALF, FG } = ICON_PALETTE;
 
 /** Book Now — sparkle + document */
 export const PurpleBookNow: React.FC<IconProps> = ({ className }) => (
