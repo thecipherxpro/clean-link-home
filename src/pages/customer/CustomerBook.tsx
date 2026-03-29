@@ -45,6 +45,22 @@ const CustomerBook = () => {
   const packages = bookingData?.packages ?? [];
   const extras = bookingData?.extras ?? [];
 
+  // Selections
+  const [selectedAddressId, setSelectedAddressId] = useState('');
+  const [selectedPackage, setSelectedPackage] = useState<PackageRow | null>(null);
+  const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
+  const [selectedDate, setSelectedDate] = useState<Date>();
+  const [selectedTime, setSelectedTime] = useState('');
+  const [notes, setNotes] = useState('');
+  const [frequency, setFrequency] = useState<Frequency>('once');
+  const [endDate, setEndDate] = useState<Date>();
+  const [posting, setPosting] = useState(false);
+
+  const swipeHandlers = useSwipeNavigation({
+    onSwipeLeft: () => { if (step < STEPS.length - 1 && canNext()) setStep(s => s + 1); },
+    onSwipeRight: () => { if (step > 0) setStep(s => s - 1); },
+  });
+
   const selectedAddress = addresses.find(a => a.id === selectedAddressId);
 
   useEffect(() => {
