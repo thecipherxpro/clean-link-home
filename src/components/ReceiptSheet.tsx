@@ -37,7 +37,7 @@ interface ReceiptSheetProps {
     packages: {
       name_en: string;
       name_pt: string;
-      base_price: number;
+      base_price?: number;
       base_time_minutes: number;
     } | null;
   } | null;
