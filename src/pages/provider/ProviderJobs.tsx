@@ -1,10 +1,10 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import type { TranslateFn } from '@/lib/booking-types';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { useRegisterRefresh } from '@/contexts/RefreshContext';
-import PortalHeader from '@/components/PortalHeader';
+import { useQueryClient } from '@tanstack/react-query';
+import { useProviderJobs as useProviderJobsQuery, queryKeys, type JobWithDetails, type MyApplication } from '@/hooks/use-queries';
 import BottomNav from '@/components/BottomNav';
 import StickyTabBar from '@/components/StickyTabBar';
 import { Button } from '@/components/ui/button';

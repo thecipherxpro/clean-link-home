@@ -1,9 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
-import { useRegisterRefresh } from '@/contexts/RefreshContext';
+import { useProviderDashboard } from '@/hooks/use-queries';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
@@ -14,14 +11,6 @@ import {
 import { cn, formatTime12h } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
-import type { Tables } from '@/integrations/supabase/types';
-
-type Booking = Tables<'bookings'>;
-
-interface BookingWithPkg extends Booking {
-  packages?: { name_en: string; name_pt: string } | null;
-  addresses?: { label: string; city: string } | null;
-}
 
 import { ACTIVE_STATUSES } from '@/lib/constants';
 
@@ -39,34 +28,14 @@ const statusColor = (status: string) => {
 
 const ProviderDashboard = () => {
   const { t, language } = useLanguage();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const pt = language === 'pt';
 
-  const [todayCount, setTodayCount] = useState(0);
-  const [earnings, setEarnings] = useState(0);
-  const [pendingJobs, setPendingJobs] = useState(0);
-  const [upcoming, setUpcoming] = useState<BookingWithPkg[]>([]);
-
-  const load = useCallback(async () => {
-    if (!user) return;
-    const today = format(new Date(), 'yyyy-MM-dd');
-
-    const [todayRes, walletRes, upcomingRes, pendingRes] = await Promise.all([
-      supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('provider_id', user.id).eq('scheduled_date', today).in('status', ['accepted', 'in_progress']),
-      supabase.from('wallets').select('balance').eq('user_id', user.id).single(),
-      supabase.from('bookings').select('*, packages(name_en, name_pt), addresses(label, city)').eq('provider_id', user.id).in('status', ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress']).order('scheduled_date').limit(6),
-      supabase.from('job_applications').select('id', { count: 'exact', head: true }).eq('provider_id', user.id).eq('status', 'pending'),
-    ]);
-
-    setTodayCount(todayRes.count || 0);
-    setEarnings(walletRes.data ? Number(walletRes.data.balance) : 0);
-    setUpcoming(upcomingRes.data as BookingWithPkg[] || []);
-    setPendingJobs(pendingRes.count || 0);
-  }, [user]);
-
-  useEffect(() => { load(); }, [load]);
-  useRegisterRefresh(load);
+  const { data } = useProviderDashboard();
+  const todayCount = data?.todayCount ?? 0;
+  const earnings = data?.earnings ?? 0;
+  const upcoming = data?.upcoming ?? [];
+  const pendingJobs = data?.pendingJobs ?? 0;
 
   const activeBooking = upcoming.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 

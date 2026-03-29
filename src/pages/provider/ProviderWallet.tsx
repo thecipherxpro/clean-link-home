@@ -1,53 +1,19 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useProviderWallet as useProviderWalletQuery, queryKeys } from '@/hooks/use-queries';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
-import { useRegisterRefresh } from '@/contexts/RefreshContext';
+import { useQueryClient } from '@tanstack/react-query';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { format, startOfWeek, endOfWeek, subWeeks } from 'date-fns';
+import { format } from 'date-fns';
 import { calcProviderEarnings, PLATFORM_FEE_PERCENT } from '@/lib/earnings';
 import {
   Wallet, ArrowUpRight, ArrowDownLeft, RotateCcw, Briefcase, TrendingUp,
   FileText, Building2, ChevronRight, CheckCircle2, Clock, Loader2,
 } from 'lucide-react';
 import PayoutSetupSheet from '@/components/payment/PayoutSetupSheet';
-
-interface Transaction {
-  id: string;
-  amount: number;
-  type: 'earning' | 'withdrawal' | 'refund';
-  description: string | null;
-  created_at: string;
-  booking_id: string | null;
-}
-
-interface Invoice {
-  id: string;
-  period_start: string;
-  period_end: string;
-  gross_amount: number;
-  platform_fee: number;
-  net_amount: number;
-  jobs_count: number;
-  status: 'pending' | 'paid' | 'cancelled';
-  paid_at: string | null;
-  created_at: string;
-}
-
-interface PayoutInfo {
-  id: string;
-  iban: string;
-  legal_full_name: string;
-  street: string;
-  city: string;
-  postal_code: string;
-  country: string;
-  date_of_birth: string;
-}
 
 const typeConfig = {
   earning: { icon: ArrowDownLeft, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-100 dark:bg-emerald-900/30', sign: '+' },
@@ -59,51 +25,20 @@ const ProviderWallet = () => {
   const { language } = useLanguage();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [balance, setBalance] = useState<number>(0);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [payoutInfo, setPayoutInfo] = useState<PayoutInfo | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [completedCount, setCompletedCount] = useState(0);
-  const [totalGrossEarned, setTotalGrossEarned] = useState(0);
+  const queryClient = useQueryClient();
   const [showPayoutSetup, setShowPayoutSetup] = useState(false);
   const [activeTab, setActiveTab] = useState<'transactions' | 'invoices'>('transactions');
-
   const pt = language === 'pt';
 
-  const load = useCallback(async () => {
-    if (!user) return;
+  const { data, isLoading: loading } = useProviderWalletQuery();
+  const balance = data?.balance ?? 0;
+  const transactions = data?.transactions ?? [];
+  const invoices = data?.invoices ?? [];
+  const payoutInfo = data?.payoutInfo ?? null;
+  const completedCount = data?.completedCount ?? 0;
+  const totalGrossEarned = data?.totalGrossEarned ?? 0;
 
-    const [walletRes, completedRes, payoutRes, invoiceRes] = await Promise.all([
-      supabase.from('wallets').select('id, balance').eq('user_id', user.id).single(),
-      supabase.from('bookings').select('total_price').eq('provider_id', user.id).eq('status', 'completed'),
-      supabase.from('provider_payout_info').select('*').eq('user_id', user.id).single(),
-      supabase.from('provider_invoices').select('*').eq('provider_id', user.id).order('period_end', { ascending: false }).limit(20),
-    ]);
-
-    if (walletRes.data) {
-      setBalance(Number(walletRes.data.balance));
-      const { data: txns } = await supabase
-        .from('transactions')
-        .select('*')
-        .eq('wallet_id', walletRes.data.id)
-        .order('created_at', { ascending: false })
-        .limit(50);
-      setTransactions((txns as Transaction[]) || []);
-    }
-
-    if (completedRes.data) {
-      setCompletedCount(completedRes.data.length);
-      setTotalGrossEarned(completedRes.data.reduce((s, b) => s + Number(b.total_price), 0));
-    }
-
-    setPayoutInfo(payoutRes.data as PayoutInfo | null);
-    setInvoices((invoiceRes.data as Invoice[]) || []);
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => { load(); }, [load]);
-  useRegisterRefresh(load);
+  const reload = () => queryClient.invalidateQueries({ queryKey: queryKeys.providerWallet(user?.id ?? '') });
 
   const totalNetEarned = calcProviderEarnings(totalGrossEarned);
   const avgPerJob = completedCount > 0 ? totalNetEarned / completedCount : 0;
@@ -340,7 +275,7 @@ const ProviderWallet = () => {
         open={showPayoutSetup}
         onOpenChange={setShowPayoutSetup}
         existingInfo={payoutInfo}
-        onSaved={load}
+        onSaved={reload}
       />
       <BottomNav />
     </div>
