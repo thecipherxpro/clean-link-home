@@ -23,10 +23,10 @@ const BottomNav = () => {
   const { role } = useAuth();
 
   const customerItems: NavItem[] = [
-    { icon: Home, label: t('home'), path: '/customer' },
-    { icon: CalendarPlus, label: t('book'), path: '/customer/book' },
+    { icon: House, label: t('home'), path: '/customer' },
+    { icon: CalendarPlus2, label: t('book'), path: '/customer/book' },
     { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings' },
-    { icon: User, label: t('profile'), path: '/customer/profile' },
+    { icon: UserRound, label: t('profile'), path: '/customer/profile' },
   ];
 
   const providerItems: NavItem[] = [
