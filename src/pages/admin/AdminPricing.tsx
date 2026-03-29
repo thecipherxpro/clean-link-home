@@ -1,16 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAdminPricing, queryKeys } from '@/hooks/use-queries';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  MobileSheet,
-  MobileSheetContent,
-  MobileSheetHeader,
-  MobileSheetTitle,
-  MobileSheetBody,
-  MobileSheetFooter,
+  MobileSheet, MobileSheetContent, MobileSheetHeader, MobileSheetTitle,
+  MobileSheetBody, MobileSheetFooter,
 } from '@/components/ui/mobile-sheet';
 import { useToast } from '@/hooks/use-toast';
 import { Pencil } from 'lucide-react';
@@ -22,10 +20,11 @@ type ExtraRow = Tables<'extras'>;
 const AdminPricing = () => {
   const { t, language } = useLanguage();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const [packages, setPackages] = useState<PackageRow[]>([]);
-  const [extras, setExtras] = useState<ExtraRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading: loading } = useAdminPricing();
+  const packages = data?.packages ?? [];
+  const extras = data?.extras ?? [];
 
   const [editType, setEditType] = useState<'package' | 'extra'>('package');
   const [editItem, setEditItem] = useState<PackageRow | ExtraRow | null>(null);
@@ -33,18 +32,6 @@ const AdminPricing = () => {
   const [price, setPrice] = useState('');
   const [time, setTime] = useState('');
   const [saving, setSaving] = useState(false);
-
-  const load = async () => {
-    const [pkgRes, extRes] = await Promise.all([
-      supabase.from('packages').select('*').order('country').order('package_type'),
-      supabase.from('extras').select('*').order('country').order('name_en'),
-    ]);
-    setPackages(pkgRes.data || []);
-    setExtras(extRes.data || []);
-    setLoading(false);
-  };
-
-  useEffect(() => { load(); }, []);
 
   const openEdit = (type: 'package' | 'extra', item: PackageRow | ExtraRow) => {
     setEditType(type);

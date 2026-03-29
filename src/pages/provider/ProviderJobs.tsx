@@ -98,45 +98,9 @@ const ProviderJobs = () => {
   const [recurringDetailOpen, setRecurringDetailOpen] = useState(false);
   const [selectedRecurringGroup, setSelectedRecurringGroup] = useState<JobWithDetails[]>([]);
 
-  const fetchJobs = useCallback(async () => {
-    if (!user) return;
-
-    const [jobsRes, appsRes] = await Promise.all([
-      supabase
-        .from('bookings')
-        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes), recurring_schedules(frequency, start_date, end_date, preferred_day, preferred_time, discount_percent, status)')
-        .eq('status', 'posted')
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('job_applications')
-        .select('id, booking_id, status, message, created_at')
-        .eq('provider_id', user.id)
-        .order('created_at', { ascending: false }),
-    ]);
-
-    setJobs((jobsRes.data as JobWithDetails[]) || []);
-    const apps = appsRes.data || [];
-    setAppliedIds(new Set(apps.map(a => a.booking_id)));
-
-    // Fetch booking details for my applications
-    if (apps.length > 0) {
-      const bookingIds = apps.map(a => a.booking_id);
-      const { data: bookingData } = await supabase
-        .from('bookings')
-        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_time_minutes), recurring_schedules(frequency, start_date, end_date, preferred_day, preferred_time, discount_percent, status)')
-        .in('id', bookingIds);
-
-      const bookingsMap = new Map((bookingData || []).map(b => [b.id, b]));
-      setMyApps(apps.map(a => ({ ...a, booking: (bookingsMap.get(a.booking_id) as JobWithDetails) || null })));
-    } else {
-      setMyApps([]);
-    }
-
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => { fetchJobs(); }, [fetchJobs]);
-  useRegisterRefresh(fetchJobs);
+  const fetchJobs = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.providerJobs(user?.id ?? '') });
+  }, [queryClient, user]);
 
   // Derived: unique cities for filter
   const cities = useMemo(() => {

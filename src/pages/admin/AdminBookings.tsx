@@ -1,17 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useAdminBookings } from '@/hooks/use-queries';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar, Clock, MapPin } from 'lucide-react';
-import type { Tables } from '@/integrations/supabase/types';
-
-type Booking = Tables<'bookings'>;
-
-interface BookingWithDetails extends Booking {
-  addresses?: { label: string; city: string } | null;
-  packages?: { name_en: string; name_pt: string } | null;
-}
 
 const statusColor: Record<string, string> = {
   posted: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
@@ -24,28 +16,8 @@ const statusColor: Record<string, string> = {
 
 const AdminBookings = () => {
   const { t, language } = useLanguage();
-  const [bookings, setBookings] = useState<BookingWithDetails[]>([]);
-  const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>('all');
-
-  useEffect(() => {
-    const load = async () => {
-      let query = supabase
-        .from('bookings')
-        .select('*, addresses(label, city), packages(name_en, name_pt)')
-        .order('created_at', { ascending: false })
-        .limit(100);
-
-      if (statusFilter !== 'all') {
-        query = query.eq('status', statusFilter as any);
-      }
-
-      const { data } = await query;
-      setBookings((data as BookingWithDetails[]) || []);
-      setLoading(false);
-    };
-    load();
-  }, [statusFilter]);
+  const { data: bookings = [], isLoading: loading } = useAdminBookings(statusFilter);
 
   const statuses = ['all', 'posted', 'applied', 'accepted', 'in_progress', 'completed', 'cancelled'];
 
