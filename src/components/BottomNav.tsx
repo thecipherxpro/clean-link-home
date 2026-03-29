@@ -3,7 +3,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import {
-  Home, CalendarPlus, CalendarDays, User,
+  House, CalendarPlus2, CalendarDays, UserRound,
   LayoutDashboard, Briefcase, Wallet,
   Users, CreditCard, BarChart3,
 } from 'lucide-react';
@@ -23,10 +23,10 @@ const BottomNav = () => {
   const { role } = useAuth();
 
   const customerItems: NavItem[] = [
-    { icon: Home, label: t('home'), path: '/customer' },
-    { icon: CalendarPlus, label: t('book'), path: '/customer/book' },
+    { icon: House, label: t('home'), path: '/customer' },
+    { icon: CalendarPlus2, label: t('book'), path: '/customer/book' },
     { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings' },
-    { icon: User, label: t('profile'), path: '/customer/profile' },
+    { icon: UserRound, label: t('profile'), path: '/customer/profile' },
   ];
 
   const providerItems: NavItem[] = [
@@ -57,8 +57,8 @@ const BottomNav = () => {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 safe-bottom">
-      <div className="mx-3 mb-2 rounded-full border border-[hsl(var(--border)/0.35)] bg-[hsl(var(--card))] shadow-emboss">
-        <div className="flex items-center justify-around px-2 py-2">
+      <div className="mx-3 mb-2 rounded-[32px] border border-border/40 bg-card px-4 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_12px_24px_rgba(0,0,0,0.035),inset_0_1px_0_rgba(255,255,255,0.8)]">
+        <div className="grid grid-cols-4 items-start" role="navigation" aria-label="Bottom navigation">
           {items.map((item) => {
             const isActive = location.pathname === item.path;
             const Icon = item.icon;
@@ -66,25 +66,27 @@ const BottomNav = () => {
               <button
                 key={item.path}
                 onClick={() => handleNav(item.path)}
-                className="flex flex-col items-center justify-center gap-1 min-w-[48px]"
+                aria-current={isActive ? 'page' : undefined}
+                className="flex flex-col items-center justify-start active:scale-[0.97] transition-transform"
               >
                 <span
                   className={cn(
-                    'flex items-center justify-center w-11 h-11 rounded-full border',
+                    'inline-flex h-11 w-11 items-center justify-center rounded-full border bg-card',
+                    'shadow-[0_1px_2px_rgba(0,0,0,0.07),0_8px_18px_rgba(0,0,0,0.03),inset_0_1px_0_rgba(255,255,255,0.78)]',
                     isActive
-                      ? 'border-[hsl(var(--border)/0.5)] shadow-emboss-pressed bg-[hsl(var(--background))] text-foreground'
-                      : 'border-[hsl(var(--border)/0.3)] shadow-emboss-circle bg-[hsl(var(--card))] text-muted-foreground/60'
+                      ? 'border-border/50 text-foreground'
+                      : 'border-border/35 text-muted-foreground/55'
                   )}
                 >
                   <Icon
                     className="h-[20px] w-[20px]"
-                    strokeWidth={isActive ? 2.1 : 1.8}
+                    strokeWidth={2.1}
                   />
                 </span>
                 <span
                   className={cn(
-                    'text-[9px] font-medium leading-tight tracking-[-0.04em]',
-                    isActive ? 'text-foreground' : 'text-muted-foreground/50'
+                    'mt-1 text-[9.5px] font-medium leading-none tracking-[-0.04em]',
+                    isActive ? 'text-foreground' : 'text-muted-foreground/55'
                   )}
                 >
                   {item.label}
