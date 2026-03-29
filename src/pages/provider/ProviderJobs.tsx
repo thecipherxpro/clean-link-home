@@ -2,7 +2,8 @@ import { useState, useMemo, useCallback } from 'react';
 import type { TranslateFn } from '@/lib/booking-types';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { applyToJob } from '@/services/application-service';
+import { fetchMiniProfile } from '@/services/profile-service';
 import { useQueryClient } from '@tanstack/react-query';
 import { useProviderJobs as useProviderJobsQuery, queryKeys } from '@/hooks/use-queries';
 import PortalHeader from '@/components/PortalHeader';
@@ -138,11 +139,7 @@ const ProviderJobs = () => {
   const handleApply = async () => {
     if (!user || !selectedJob) return;
     setApplying(true);
-    const { error } = await supabase.from('job_applications').insert({
-      booking_id: selectedJob.id,
-      provider_id: user.id,
-      message: message.trim() || null,
-    });
+    const { error } = await applyToJob(selectedJob.id, user.id, message.trim() || undefined);
     setApplying(false);
     if (error) {
       toast({ title: t('error'), description: error.message, variant: 'destructive' });
@@ -156,11 +153,7 @@ const ProviderJobs = () => {
   };
 
   const openJobDetail = async (job: JobWithDetails) => {
-    const { data: profileData } = await supabase
-      .from('profiles')
-      .select('first_name, last_name, avatar_url, phone')
-      .eq('user_id', job.customer_id)
-      .single();
+    const profileData = await fetchMiniProfile(job.customer_id);
     setSelectedJob({ ...job, customer_profile: profileData || null });
     setDetailOpen(true);
   };
@@ -174,11 +167,7 @@ const ProviderJobs = () => {
 
   const openRecurringDetail = async (groupBookings: JobWithDetails[]) => {
     const first = groupBookings[0];
-    const { data: profileData } = await supabase
-      .from('profiles')
-      .select('first_name, last_name, avatar_url, phone')
-      .eq('user_id', first.customer_id)
-      .single();
+    const profileData = await fetchMiniProfile(first.customer_id);
     const enriched = groupBookings.map(b => ({ ...b, customer_profile: profileData || null }));
     setSelectedRecurringGroup(enriched);
     setSelectedJob(enriched[0]);
