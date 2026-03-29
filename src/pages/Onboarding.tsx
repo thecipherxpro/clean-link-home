@@ -1,4 +1,3 @@
-import { getErrorMessage } from '@/lib/utils';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,8 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { supabase } from '@/integrations/supabase/client';
 import { Phone, User, MapPin, ArrowLeft } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { getErrorMessage } from '@/lib/utils';
+import { cn, getErrorMessage } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { PawPrint } from 'lucide-react';
 
@@ -65,7 +63,7 @@ const Onboarding = () => {
       // Save phone + gender to profile
       const { error: profileError } = await supabase
         .from('profiles')
-        .update({ first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim(), gender: gender as any })
+        .update({ first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim(), gender: gender as 'male' | 'female' | 'other' })
         .eq('user_id', user.id);
 
       if (profileError) throw profileError;

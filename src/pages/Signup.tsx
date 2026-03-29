@@ -1,4 +1,3 @@
-import { getErrorMessage } from '@/lib/utils';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -9,8 +8,7 @@ import LanguageToggle from '@/components/LanguageToggle';
 import { Loader2, Home, Wrench, ArrowLeft, Check } from 'lucide-react';
 import clinlixLogo from '@/assets/clinlix-logo.png';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
-import { getErrorMessage } from '@/lib/utils';
+import { cn, getErrorMessage } from '@/lib/utils';
 
 type Role = 'customer' | 'provider';
 

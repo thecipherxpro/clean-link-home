@@ -136,7 +136,11 @@ const CustomerBook = () => {
   const numCleanings = frequency === 'once' ? 1 : cleaningDates.length;
 
   const handlePost = async () => {
-    if (!user || !selectedPackage || !selectedDate || !selectedAddress) return;
+    if (!user || !selectedPackage || !selectedDate || !selectedAddress || posting) return;
+    if (totalPrice() <= 0) {
+      toast({ title: t('error'), description: language === 'pt' ? 'Preço inválido' : 'Invalid price', variant: 'destructive' });
+      return;
+    }
     setPosting(true);
 
     const extrasPayload = filteredExtras
@@ -145,7 +149,7 @@ const CustomerBook = () => {
 
     const finalPrice = discount > 0 ? totalPrice() * (1 - discount / 100) : totalPrice();
 
-    let error: any = null;
+    let error: { message: string } | null = null;
 
     if (frequency === 'once') {
       // Single booking — simple insert

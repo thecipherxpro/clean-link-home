@@ -9,6 +9,7 @@ import { RefreshProvider } from "@/contexts/RefreshContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import UpdatePrompt from "@/components/UpdatePrompt";
 import PullToRefresh from "@/components/PullToRefresh";
+import OfflineBanner from "@/components/OfflineBanner";
 
 
 import Home from "./pages/Home";
@@ -57,7 +58,19 @@ import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminFinance from "./pages/admin/AdminFinance";
 import AdminProfile from "./pages/admin/AdminProfile";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      retry: 2,
+      refetchOnWindowFocus: true,
+    },
+    mutations: {
+      retry: 1,
+    },
+  },
+});
 
 
 const App = () => (
@@ -67,6 +80,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <UpdatePrompt />
+        <OfflineBanner />
         
         <BrowserRouter>
           <AuthProvider>
