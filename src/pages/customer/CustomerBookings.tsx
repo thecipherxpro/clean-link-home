@@ -85,6 +85,7 @@ const CustomerBookings = () => {
     },
   });
 
+  const fetchBookings = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: queryKeys.customerBookings(user?.id ?? '') });
   }, [queryClient, user]);
 
