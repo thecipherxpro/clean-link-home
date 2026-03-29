@@ -288,4 +288,4 @@ const BookingStepSchedule = ({
 
 export default BookingStepSchedule;
 export { DISCOUNT_MAP, generateCleaningDates };
-export type { Frequency };
+export type { Frequency } from '@/lib/constants';

@@ -4,8 +4,7 @@ import { MapPin, Package, Sparkles, Clock, CalendarIcon, Repeat, Tag, FileText, 
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
-import type { Frequency } from './BookingStepSchedule';
-import { DISCOUNT_MAP } from './BookingStepSchedule';
+import { DISCOUNT_MAP, FREQ_LABELS, type Frequency } from '@/lib/constants';
 
 type Address = Tables<'addresses'>;
 type PackageRow = Tables<'packages'>;
