@@ -1,8 +1,6 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useProviderActiveBookings } from '@/hooks/use-queries';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
@@ -22,25 +20,8 @@ import { ACTIVE_STATUSES } from '@/lib/constants';
 
 const ProviderActive = () => {
   const { language } = useLanguage();
-  const { user } = useAuth();
   const navigate = useNavigate();
-  const [bookings, setBookings] = useState<BookingWithRelations[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!user) return;
-    const fetchActive = async () => {
-      const { data } = await supabase
-        .from('bookings')
-        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt)')
-        .eq('provider_id', user.id)
-        .in('status', ACTIVE_STATUSES)
-        .order('scheduled_date', { ascending: true });
-      setBookings((data as BookingWithRelations[]) || []);
-      setLoading(false);
-    };
-    fetchActive();
-  }, [user]);
+  const { data: bookings = [], isLoading: loading } = useProviderActiveBookings();
 
   const statusLabel = (status: string) => {
     const map: Record<string, { en: string; pt: string }> = {

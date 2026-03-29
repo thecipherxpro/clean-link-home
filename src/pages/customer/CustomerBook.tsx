@@ -2,7 +2,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBookingData } from '@/hooks/use-queries';
 import { supabase } from '@/integrations/supabase/client';
+/* useBookingData replaces manual fetch */
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
@@ -38,10 +40,10 @@ const CustomerBook = () => {
   const navigate = useNavigate();
 
   const [step, setStep] = useState(0);
-  const [addresses, setAddresses] = useState<Address[]>([]);
-  const [packages, setPackages] = useState<PackageRow[]>([]);
-  const [extras, setExtras] = useState<ExtraRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: bookingData, isLoading: loading } = useBookingData();
+  const addresses = bookingData?.addresses ?? [];
+  const packages = bookingData?.packages ?? [];
+  const extras = bookingData?.extras ?? [];
 
   // Selections
   const [selectedAddressId, setSelectedAddressId] = useState('');
@@ -58,22 +60,6 @@ const CustomerBook = () => {
     onSwipeLeft: () => { if (step < STEPS.length - 1 && canNext()) setStep(s => s + 1); },
     onSwipeRight: () => { if (step > 0) setStep(s => s - 1); },
   });
-
-  useEffect(() => {
-    const load = async () => {
-      if (!user) return;
-      const [addrRes, pkgRes, extRes] = await Promise.all([
-        supabase.from('addresses').select('*').eq('user_id', user.id).order('created_at'),
-        supabase.from('packages').select('*').eq('is_active', true),
-        supabase.from('extras').select('*').eq('is_active', true),
-      ]);
-      setAddresses(addrRes.data || []);
-      setPackages(pkgRes.data || []);
-      setExtras(extRes.data || []);
-      setLoading(false);
-    };
-    load();
-  }, [user]);
 
   const selectedAddress = addresses.find(a => a.id === selectedAddressId);
 

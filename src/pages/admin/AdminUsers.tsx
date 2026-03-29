@@ -1,21 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useAdminUsers } from '@/hooks/use-queries';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import UserAvatar from '@/components/UserAvatar';
 import { Search, Users as UsersIcon } from 'lucide-react';
-
-interface UserWithRole {
-  id: string;
-  user_id: string;
-  first_name: string;
-  last_name: string;
-  phone: string | null;
-  country: string | null;
-  created_at: string;
-  roles: string[];
-}
 
 const roleColor: Record<string, string> = {
   admin: 'bg-destructive/10 text-destructive',
@@ -25,31 +14,8 @@ const roleColor: Record<string, string> = {
 
 const AdminUsers = () => {
   const { t } = useLanguage();
-  const [users, setUsers] = useState<UserWithRole[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: users = [], isLoading: loading } = useAdminUsers();
   const [search, setSearch] = useState('');
-
-  useEffect(() => {
-    const load = async () => {
-      const { data: profiles } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
-      const { data: roles } = await supabase.from('user_roles').select('*');
-
-      const roleMap: Record<string, string[]> = {};
-      (roles || []).forEach(r => {
-        if (!roleMap[r.user_id]) roleMap[r.user_id] = [];
-        roleMap[r.user_id].push(r.role);
-      });
-
-      const merged: UserWithRole[] = (profiles || []).map(p => ({
-        ...p,
-        roles: roleMap[p.user_id] || [],
-      }));
-
-      setUsers(merged);
-      setLoading(false);
-    };
-    load();
-  }, []);
 
   const filtered = users.filter(u => {
     const q = search.toLowerCase();

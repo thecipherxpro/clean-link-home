@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
@@ -23,6 +24,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Plus, MapPin, Home, Building2, PawPrint, Pencil, Trash2, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { Tables } from '@/integrations/supabase/types';
+import { useCustomerAddresses, queryKeys } from '@/hooks/use-queries';
 
 type Address = Tables<'addresses'>;
 
@@ -58,26 +60,15 @@ const CustomerAddresses = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const [addresses, setAddresses] = useState<Address[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const { data: addresses = [], isLoading: loading } = useCustomerAddresses();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState({ ...emptyForm });
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Address | null>(null);
 
-  const fetchAddresses = async () => {
-    if (!user) return;
-    const { data } = await supabase
-      .from('addresses')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: true });
-    setAddresses(data || []);
-    setLoading(false);
-  };
-
-  useEffect(() => { fetchAddresses(); }, [user]);
+  const fetchAddresses = () => queryClient.invalidateQueries({ queryKey: queryKeys.customerAddresses(user?.id ?? '') });
 
   const openNew = () => {
     if (addresses.length >= 5) {

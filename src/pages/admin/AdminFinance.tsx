@@ -1,36 +1,15 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useAdminFinance } from '@/hooks/use-queries';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { calcPlatformFee, calcProviderEarnings, PLATFORM_FEE_PERCENT } from '@/lib/earnings';
+import { PLATFORM_FEE_PERCENT } from '@/lib/earnings';
 import {
   DollarSign, TrendingUp, Users, FileText, CreditCard,
-  CheckCircle2, XCircle, Clock, RotateCcw, Briefcase,
+  CheckCircle2, XCircle, Clock, RotateCcw,
 } from 'lucide-react';
 
-interface CustomerTxn {
-  id: string;
-  customer_id: string;
-  amount: number;
-  status: string;
-  description: string | null;
-  created_at: string;
-}
-
-interface ProviderInvoice {
-  id: string;
-  provider_id: string;
-  period_start: string;
-  period_end: string;
-  gross_amount: number;
-  platform_fee: number;
-  net_amount: number;
-  jobs_count: number;
-  status: string;
-}
-
-const statusConfig: Record<string, { icon: any; color: string; bg: string }> = {
+const statusConfig: Record<string, { icon: React.ElementType; color: string; bg: string }> = {
   succeeded: { icon: CheckCircle2, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-100 dark:bg-emerald-900/30' },
   failed: { icon: XCircle, color: 'text-destructive', bg: 'bg-red-100 dark:bg-red-900/30' },
   pending: { icon: Clock, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-100 dark:bg-amber-900/30' },
@@ -43,43 +22,10 @@ const AdminFinance = () => {
   const pt = language === 'pt';
 
   const [activeTab, setActiveTab] = useState<'overview' | 'transactions' | 'invoices'>('overview');
-  const [customerTxns, setCustomerTxns] = useState<CustomerTxn[]>([]);
-  const [providerInvoices, setProviderInvoices] = useState<ProviderInvoice[]>([]);
-  const [stats, setStats] = useState({
-    totalRevenue: 0, platformFees: 0, providerPayouts: 0,
-    completedBookings: 0, pendingPayouts: 0,
-  });
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    const [txnRes, invRes, bookingsRes] = await Promise.all([
-      supabase.from('customer_transactions').select('*').order('created_at', { ascending: false }).limit(100),
-      supabase.from('provider_invoices').select('*').order('period_end', { ascending: false }).limit(50),
-      supabase.from('bookings').select('total_price, status'),
-    ]);
-
-    setCustomerTxns((txnRes.data as CustomerTxn[]) || []);
-    setProviderInvoices((invRes.data as ProviderInvoice[]) || []);
-
-    const completed = (bookingsRes.data || []).filter(b => b.status === 'completed');
-    const totalRevenue = completed.reduce((s, b) => s + Number(b.total_price), 0);
-    const platformFees = calcPlatformFee(totalRevenue);
-    const providerPayouts = calcProviderEarnings(totalRevenue);
-    const pendingPayouts = (invRes.data || [])
-      .filter((i: any) => i.status === 'pending')
-      .reduce((s: number, i: any) => s + Number(i.net_amount), 0);
-
-    setStats({
-      totalRevenue,
-      platformFees,
-      providerPayouts,
-      completedBookings: completed.length,
-      pendingPayouts,
-    });
-    setLoading(false);
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
+  const { data, isLoading: loading } = useAdminFinance();
+  const customerTxns = data?.customerTxns ?? [];
+  const providerInvoices = data?.providerInvoices ?? [];
+  const stats = data?.stats ?? { totalRevenue: 0, platformFees: 0, providerPayouts: 0, completedBookings: 0, pendingPayouts: 0 };
 
   return (
     <div className="space-y-5">

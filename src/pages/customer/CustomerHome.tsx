@@ -1,9 +1,7 @@
 import { useNavigate } from 'react-router-dom';
-import { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
-import { useRegisterRefresh } from '@/contexts/RefreshContext';
+import { useCustomerHome } from '@/hooks/use-queries';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
@@ -42,27 +40,11 @@ const CustomerHome = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const pt = language === 'pt';
-  const [recent, setRecent] = useState<BookingWithPkg[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [activeCount, setActiveCount] = useState(0);
-  const [postedCount, setPostedCount] = useState(0);
-
-  const load = useCallback(async () => {
-    if (!user) return;
-    const [recentRes, totalRes, activeRes, postedRes] = await Promise.all([
-      supabase.from('bookings').select('*, packages(name_en, name_pt), addresses(label, city)').eq('customer_id', user.id).order('created_at', { ascending: false }).limit(6),
-      supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('customer_id', user.id),
-      supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('customer_id', user.id).in('status', ACTIVE_STATUSES),
-      supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('customer_id', user.id).in('status', ['posted', 'applied']),
-    ]);
-    setRecent(recentRes.data as BookingWithPkg[] || []);
-    setTotalCount(totalRes.count || 0);
-    setActiveCount(activeRes.count || 0);
-    setPostedCount(postedRes.count || 0);
-  }, [user]);
-
-  useEffect(() => { load(); }, [load]);
-  useRegisterRefresh(load);
+  const { data } = useCustomerHome();
+  const recent = data?.recent ?? [];
+  const totalCount = data?.totalCount ?? 0;
+  const activeCount = data?.activeCount ?? 0;
+  const postedCount = data?.postedCount ?? 0;
 
   const activeBooking = recent.find((b) => (ACTIVE_STATUSES as readonly string[]).includes(b.status));
 
