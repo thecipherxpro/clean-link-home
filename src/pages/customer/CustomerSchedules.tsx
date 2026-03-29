@@ -124,7 +124,7 @@ const CustomerSchedules = () => {
                   {s.status !== 'cancelled' && (
                     <div className="flex gap-2 mt-3">
                       <button
-                        onClick={() => togglePause(s.id, s.status)}
+                        onClick={() => handleTogglePause(s.id, s.status)}
                         className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-border py-2.5 text-xs font-bold text-foreground transition-all active:scale-95"
                       >
                         {s.status === 'active' ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
