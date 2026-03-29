@@ -1,9 +1,9 @@
-import { createContext, useContext, useRef, useCallback, useEffect, ReactNode } from 'react';
-
-type RefreshFn = () => Promise<void> | void;
+import { createContext, useContext, useCallback, ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface RefreshContextValue {
-  registerRefresh: (fn: RefreshFn) => void;
+  /** @deprecated Use useRegisterRefresh for backward compat only */
+  registerRefresh: (fn: (() => Promise<void> | void)) => void;
   unregisterRefresh: () => void;
   triggerRefresh: () => Promise<void>;
 }
@@ -11,21 +11,16 @@ interface RefreshContextValue {
 const RefreshContext = createContext<RefreshContextValue | null>(null);
 
 export const RefreshProvider = ({ children }: { children: ReactNode }) => {
-  const refreshRef = useRef<RefreshFn | null>(null);
+  const queryClient = useQueryClient();
 
-  const registerRefresh = useCallback((fn: RefreshFn) => {
-    refreshRef.current = fn;
-  }, []);
-
-  const unregisterRefresh = useCallback(() => {
-    refreshRef.current = null;
-  }, []);
-
+  // Pull-to-refresh now invalidates ALL React Query caches
   const triggerRefresh = useCallback(async () => {
-    if (refreshRef.current) {
-      await refreshRef.current();
-    }
-  }, []);
+    await queryClient.invalidateQueries();
+  }, [queryClient]);
+
+  // Legacy no-ops for backward compat (pages no longer need to register)
+  const registerRefresh = useCallback(() => {}, []);
+  const unregisterRefresh = useCallback(() => {}, []);
 
   return (
     <RefreshContext.Provider value={{ registerRefresh, unregisterRefresh, triggerRefresh }}>
@@ -35,14 +30,11 @@ export const RefreshProvider = ({ children }: { children: ReactNode }) => {
 };
 
 /**
- * Hook for pages to register their data-refresh function.
+ * @deprecated No longer needed — pull-to-refresh auto-invalidates React Query cache.
+ * Kept as a no-op for backward compatibility during migration.
  */
-export function useRegisterRefresh(fn: RefreshFn) {
-  const ctx = useContext(RefreshContext);
-  useEffect(() => {
-    ctx?.registerRefresh(fn);
-    return () => { ctx?.unregisterRefresh(); };
-  }, [fn, ctx]);
+export function useRegisterRefresh(_fn: () => Promise<void> | void) {
+  // No-op: React Query cache invalidation handles refresh
 }
 
 export function useRefreshContext() {
