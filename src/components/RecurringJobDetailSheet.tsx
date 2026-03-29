@@ -64,7 +64,7 @@ export interface RecurringBooking {
   total_price: number;
   total_time_minutes: number;
   notes: string | null;
-  extras: BookingExtraItem[] | null;
+  extras: unknown;
   created_at: string;
   customer_id: string;
   schedule_id?: string | null;
