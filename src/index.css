@@ -85,11 +85,11 @@
   --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
   --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
   --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
-  --shadow-emboss: 6px 6px 12px hsl(0 0% 0% / 0.08), -6px -6px 12px hsl(0 0% 100% / 0.9);
-  --shadow-emboss-sm: 3px 3px 6px hsl(0 0% 0% / 0.07), -3px -3px 6px hsl(0 0% 100% / 0.85);
-  --shadow-emboss-inset: inset 2px 2px 5px hsl(0 0% 0% / 0.07), inset -2px -2px 5px hsl(0 0% 100% / 0.8);
-  --shadow-emboss-circle: 4px 4px 8px hsl(0 0% 0% / 0.08), -4px -4px 8px hsl(0 0% 100% / 0.9);
-  --shadow-emboss-pressed: inset 3px 3px 6px hsl(0 0% 0% / 0.1), inset -3px -3px 6px hsl(0 0% 100% / 0.7);
+  --shadow-emboss: 3px 3px 6px hsl(0 0% 0% / 0.04), -3px -3px 6px hsl(0 0% 100% / 0.7);
+  --shadow-emboss-sm: 2px 2px 4px hsl(0 0% 0% / 0.03), -2px -2px 4px hsl(0 0% 100% / 0.6);
+  --shadow-emboss-inset: inset 1px 1px 3px hsl(0 0% 0% / 0.04), inset -1px -1px 3px hsl(0 0% 100% / 0.6);
+  --shadow-emboss-circle: 2px 2px 5px hsl(0 0% 0% / 0.04), -2px -2px 5px hsl(0 0% 100% / 0.7);
+  --shadow-emboss-pressed: inset 2px 2px 4px hsl(0 0% 0% / 0.06), inset -2px -2px 4px hsl(0 0% 100% / 0.5);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
@@ -308,17 +308,17 @@ strong, b {
   padding-bottom: calc(4rem + max(env(safe-area-inset-bottom, 0px), 8px) + 1rem);
 }
 @utility shadow-emboss {
-  box-shadow: 6px 6px 12px hsl(0 0% 0% / 0.08), -6px -6px 12px hsl(0 0% 100% / 0.9);
+  box-shadow: 3px 3px 6px hsl(0 0% 0% / 0.04), -3px -3px 6px hsl(0 0% 100% / 0.7);
 }
 @utility shadow-emboss-sm {
-  box-shadow: 3px 3px 6px hsl(0 0% 0% / 0.07), -3px -3px 6px hsl(0 0% 100% / 0.85);
+  box-shadow: 2px 2px 4px hsl(0 0% 0% / 0.03), -2px -2px 4px hsl(0 0% 100% / 0.6);
 }
 @utility shadow-emboss-circle {
-  box-shadow: 4px 4px 8px hsl(0 0% 0% / 0.08), -4px -4px 8px hsl(0 0% 100% / 0.9);
+  box-shadow: 2px 2px 5px hsl(0 0% 0% / 0.04), -2px -2px 5px hsl(0 0% 100% / 0.7);
 }
 @utility shadow-emboss-pressed {
-  box-shadow: inset 3px 3px 6px hsl(0 0% 0% / 0.1), inset -3px -3px 6px hsl(0 0% 100% / 0.7);
+  box-shadow: inset 2px 2px 4px hsl(0 0% 0% / 0.06), inset -2px -2px 4px hsl(0 0% 100% / 0.5);
 }
 @utility shadow-emboss-inset {
-  box-shadow: inset 2px 2px 5px hsl(0 0% 0% / 0.07), inset -2px -2px 5px hsl(0 0% 100% / 0.8);
+  box-shadow: inset 1px 1px 3px hsl(0 0% 0% / 0.04), inset -1px -1px 3px hsl(0 0% 100% / 0.6);
 }

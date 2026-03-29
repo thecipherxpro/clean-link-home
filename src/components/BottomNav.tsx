@@ -58,7 +58,7 @@ const BottomNav = () => {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 safe-bottom">
       {/* Embossed nav bar container */}
-      <div className="mx-3 mb-2 rounded-[28px] bg-background shadow-emboss border border-border/20">
+      <div className="mx-3 mb-2 rounded-[28px] bg-background border border-border/15 shadow-emboss">
         <div className="flex items-center justify-around px-2 py-2">
           {items.map((item) => {
             const isActive = location.pathname === item.path;
@@ -71,10 +71,10 @@ const BottomNav = () => {
               >
                 <span
                   className={cn(
-                    'flex items-center justify-center w-11 h-11 rounded-full border border-border/30',
+                    'flex items-center justify-center w-11 h-11 rounded-full border',
                     isActive
-                      ? 'shadow-emboss-pressed bg-muted/60 text-foreground'
-                      : 'shadow-emboss-circle bg-background text-muted-foreground/60'
+                      ? 'border-border/40 shadow-emboss-pressed bg-background text-foreground'
+                      : 'border-border/20 shadow-emboss-circle bg-background text-muted-foreground/60'
                   )}
                 >
                   <Icon
