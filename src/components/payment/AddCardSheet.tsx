@@ -71,7 +71,7 @@ const CardForm = ({ onCardAdded, onClose }: { onCardAdded: () => void; onClose: 
       toast({ title: pt ? 'Cartão adicionado' : 'Card added' });
       onClose();
       onCardAdded();
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({ title: pt ? 'Erro' : 'Error', description: err.message, variant: 'destructive' });
     } finally {
       setSaving(false);

@@ -45,7 +45,7 @@ const Login = () => {
     try {
       await signIn(email, password);
       navigate('/redirect');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         variant: 'destructive',
         title: t('error'),

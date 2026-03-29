@@ -70,7 +70,7 @@ const Auth = () => {
     try {
       await signIn(loginEmail, loginPassword);
       navigate('/redirect');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         variant: 'destructive',
         title: t('error'),
@@ -105,7 +105,7 @@ const Auth = () => {
       });
       setTab('login');
       setSignupStep(0);
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({ variant: 'destructive', title: t('error'), description: err.message });
     } finally {
       setLoading(false);

@@ -468,7 +468,7 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                 <div>
                   <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2 ml-11">Extras</p>
                   <div className="flex flex-wrap gap-2 ml-11">
-                    {extras.map((extra: any, i: number) => (
+                    {extras.map((extra: BookingExtraItem, i: number) => (
                       <Badge key={i} variant="outline" className="rounded-full text-xs font-medium px-3 py-1">
                         {typeof extra === 'string' ? extra : extra?.name || `Extra ${i + 1}`}
                       </Badge>

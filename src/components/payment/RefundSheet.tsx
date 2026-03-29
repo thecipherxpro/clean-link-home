@@ -39,7 +39,7 @@ const RefundSheet = ({ open, onOpenChange, bookingId, amount, onRefunded }: Prop
       toast({ title: pt ? 'Reembolso processado' : 'Refund processed' });
       onOpenChange(false);
       onRefunded();
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: pt ? 'Erro no reembolso' : 'Refund error',
         description: err.message,

@@ -140,7 +140,7 @@ const ProviderOnboarding = () => {
 
       await refreshProfile();
       navigate('/provider');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({ title: t('error'), description: err.message, variant: 'destructive' });
     } finally {
       setSaving(false);

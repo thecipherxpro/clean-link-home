@@ -106,7 +106,7 @@ const PaymentConfirmSheet = ({ open, onOpenChange, amount, bookingId, onPaymentC
       } else {
         throw new Error(pt ? 'Pagamento falhou' : 'Payment failed');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         title: pt ? 'Erro no pagamento' : 'Payment error',
         description: err.message,

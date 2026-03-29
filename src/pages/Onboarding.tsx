@@ -92,7 +92,7 @@ const Onboarding = () => {
       await supabase.from('profiles').update({ onboarding_completed: true }).eq('user_id', user.id);
       await refreshProfile();
       navigate(role === 'provider' ? '/provider' : '/customer');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({ title: t('error'), description: err.message, variant: 'destructive' });
     } finally {
       setSaving(false);

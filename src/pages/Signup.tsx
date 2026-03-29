@@ -50,7 +50,7 @@ const Signup = () => {
         country,
       });
       navigate('/');
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({ variant: 'destructive', title: 'Error', description: err.message });
     } finally {
       setLoading(false);
