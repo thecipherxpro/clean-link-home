@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
+import { updateProfile, uploadAvatar } from '@/services/profile-service';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { FloatingInput } from '@/components/ui/FloatingInput';
@@ -42,20 +42,18 @@ const ProviderSettings = () => {
 
   const initials = `${(firstName[0] || '').toUpperCase()}${(lastName[0] || '').toUpperCase()}` || '?';
 
+  // # Uses service layer for avatar upload
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
     setUploading(true);
-    const ext = file.name.split('.').pop();
-    const path = `${user.id}/avatar.${ext}`;
-    const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
-    if (error) {
-      toast({ title: t('error'), description: error.message, variant: 'destructive' });
-      setUploading(false);
-      return;
+    try {
+      const url = await uploadAvatar(user.id, file);
+      setAvatarUrl(url);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Upload failed';
+      toast({ title: t('error'), description: message, variant: 'destructive' });
     }
-    const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path);
-    setAvatarUrl(`${publicUrl}?t=${Date.now()}`);
     setUploading(false);
   };
 
@@ -66,10 +64,11 @@ const ProviderSettings = () => {
     return value === 'car' ? 'Car' : value === 'bus' ? 'Bus' : value === 'bicycle' ? 'Bicycle' : 'Walk';
   };
 
+  // # Uses service layer for profile save
   const handleSave = async () => {
     if (!profile) return;
     setSaving(true);
-    const { error } = await supabase.from('profiles').update({
+    const { error } = await updateProfile(profile.user_id, {
       first_name: firstName.trim(),
       last_name: lastName.trim(),
       phone: phone.trim() || null,
@@ -79,7 +78,7 @@ const ProviderSettings = () => {
       ok_with_pets: okWithPets,
       years_experience: yearsExperience ? parseInt(yearsExperience) : null,
       avatar_url: avatarUrl || null,
-    }).eq('user_id', profile.user_id);
+    });
 
     setSaving(false);
     if (error) {
