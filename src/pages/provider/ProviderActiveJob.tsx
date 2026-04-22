@@ -22,6 +22,8 @@ import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
 import type { BookingFull } from '@/lib/booking-types';
 import type { BookingExtraItem } from '@/lib/booking-types';
 import { fetchMiniProfile } from '@/services/profile-service';
+import { fetchBookingFull, uploadCompletionPhoto } from '@/services/booking-service';
+import { completeActiveBooking, updateActiveBookingStatus } from '@/services/workflow-service';
 import {
   MobileSheet,
   MobileSheetContent,
@@ -55,12 +57,8 @@ const ProviderActiveJob = () => {
 
   const fetchBooking = useCallback(async () => {
     if (!bookingId) return;
-    const { data } = await supabase
-      .from('bookings')
-      .select('*, addresses(label, street, city, postal_code, state_province, country, contact_name, contact_phone, is_self, num_bedrooms, property_type), packages(name_en, name_pt, base_time_minutes, base_price)')
-      .eq('id', bookingId)
-      .single();
-    if (data) setBooking(data as BookingFull);
+    const data = await fetchBookingFull(bookingId);
+    if (data) setBooking(data);
     setLoading(false);
   }, [bookingId]);
 
@@ -140,10 +138,12 @@ const ProviderActiveJob = () => {
   const updateStatus = async (newStatus: string, extra?: Record<string, any>) => {
     if (!bookingId) return;
     setUpdating(true);
-    const { error } = await supabase
-      .from('bookings')
-      .update({ status: newStatus as any, ...extra })
-      .eq('id', bookingId);
+    let error: Error | null = null;
+    try {
+      await updateActiveBookingStatus(bookingId, newStatus as BookingFull['status'], extra);
+    } catch (err) {
+      error = err as Error;
+    }
     setUpdating(false);
     if (error) {
       toast({ title: language === 'pt' ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
@@ -172,21 +172,15 @@ const ProviderActiveJob = () => {
     if (!file || !user || !bookingId) return;
 
     setUploading(true);
-    const path = `${user.id}/${bookingId}-${Date.now()}.jpg`;
-    const { error: uploadErr } = await supabase.storage.from('job-photos').upload(path, file);
-
-    if (uploadErr) {
+    let publicUrl = '';
+    try {
+      publicUrl = await uploadCompletionPhoto(bookingId, file);
+      await completeActiveBooking(bookingId, publicUrl);
+    } catch (uploadErr) {
       toast({ title: language === 'pt' ? 'Erro' : 'Error', description: uploadErr.message, variant: 'destructive' });
       setUploading(false);
       return;
     }
-
-    const { data: { publicUrl } } = supabase.storage.from('job-photos').getPublicUrl(path);
-
-    await supabase.from('bookings').update({
-      status: 'completed',
-      completion_photo_url: publicUrl,
-    }).eq('id', bookingId);
 
     toast({ title: language === 'pt' ? 'Trabalho concluído! 🎉' : 'Job completed! 🎉' });
     setUploading(false);
