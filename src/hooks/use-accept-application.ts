@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
 
 import { useLanguage } from '@/i18n/LanguageContext';
+import { supabase } from '@/integrations/supabase/client';
 import { acceptApplicationWithPayment } from '@/services/workflow-service';
 
 interface AcceptFlowState {
@@ -58,7 +59,6 @@ export const useAcceptApplication = (onSuccess?: () => void) => {
 
   const rejectApplication = useCallback(async (applicationId: string) => {
     try {
-      const { supabase } = await import('@/integrations/supabase/client');
       const { error } = await supabase.from('job_applications').update({ status: 'rejected' }).eq('id', applicationId);
       if (error) throw error;
       toast.success(pt ? 'Candidatura rejeitada' : 'Application rejected');
