@@ -963,6 +963,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ensure_user_bootstrap: {
+        Args: {
+          _country?: Database["public"]["Enums"]["country_code"]
+          _first_name?: string
+          _last_name?: string
+          _phone?: string
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: undefined
+      }
+      generate_resumed_schedule_bookings: {
+        Args: { _schedule_id: string }
+        Returns: number
+      }
       get_customer_rating: {
         Args: { _customer_id: string }
         Returns: {
