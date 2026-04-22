@@ -108,6 +108,44 @@ serve(async (req) => {
       return json({ success: true });
     }
 
+    if (action === 'reject-application') {
+      if (!body.applicationId) {
+        return json({ error: 'Missing rejection payload' }, 400);
+      }
+
+      const { data: application, error: applicationError } = await adminClient
+        .from('job_applications')
+        .select('id, provider_id, booking_id, status')
+        .eq('id', body.applicationId)
+        .single();
+
+      if (applicationError || !application) return json({ error: 'Application not found' }, 404);
+
+      const { data: booking, error: bookingError } = await adminClient
+        .from('bookings')
+        .select('id, customer_id, status')
+        .eq('id', application.booking_id)
+        .single();
+
+      if (bookingError || !booking) return json({ error: 'Booking not found' }, 404);
+
+      const allowed = application.provider_id === user.id || booking.customer_id === user.id || (await isAdmin());
+      if (!allowed) return json({ error: 'Forbidden' }, 403);
+
+      if (booking.status !== 'posted' && booking.status !== 'applied' && !(await isAdmin())) {
+        return json({ error: 'Application can no longer be rejected' }, 409);
+      }
+
+      const { error } = await adminClient
+        .from('job_applications')
+        .update({ status: 'rejected' })
+        .eq('id', body.applicationId);
+
+      if (error) throw error;
+
+      return json({ success: true });
+    }
+
     if (action === 'update-booking-status') {
       if (!body.bookingId || !body.status) return json({ error: 'Missing booking status payload' }, 400);
 
