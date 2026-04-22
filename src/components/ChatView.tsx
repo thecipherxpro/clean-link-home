@@ -1,4 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { format } from 'date-fns';
+import { ArrowLeft, MessageCircle, Search, Send } from 'lucide-react';
+
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,219 +11,227 @@ import BottomNav from '@/components/BottomNav';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { MessageCircle, Send, ArrowLeft } from 'lucide-react';
-import { format } from 'date-fns';
-
-interface Conversation {
-  bookingId: string;
-  otherUserId: string;
-  otherName: string;
-  otherInitials: string;
-  lastMessage: string;
-  lastAt: string;
-  unread: number;
-}
-
-interface Message {
-  id: string;
-  content: string;
-  sender_id: string;
-  created_at: string;
-  read: boolean;
-}
-
-const CHAT_STATUSES = ['accepted', 'on_the_way', 'arrived', 'job_started', 'in_progress', 'completed'] as const;
+import {
+  fetchConversations,
+  fetchMessages,
+  markMessagesRead,
+  sendMessage,
+  type ChatMessage,
+  type Conversation,
+} from '@/services/chat-service';
 
 const ChatView = () => {
   const { t } = useLanguage();
   const { user, role } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const bookingFromUrl = searchParams.get('booking');
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeBookingId, setActiveBookingId] = useState<string | null>(null);
+  const [activeBookingId, setActiveBookingId] = useState<string | null>(bookingFromUrl);
   const [activeConvo, setActiveConvo] = useState<Conversation | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [newMsg, setNewMsg] = useState('');
   const [sending, setSending] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  // Load conversations
+  useEffect(() => {
+    setActiveBookingId(bookingFromUrl);
+  }, [bookingFromUrl]);
+
   useEffect(() => {
     const load = async () => {
-      if (!user) return;
+      if (!user || !role) return;
 
-      const query = supabase
-        .from('bookings')
-        .select('id, provider_id, customer_id')
-        .not('provider_id', 'is', null)
-        .in('status', [...CHAT_STATUSES]);
-
-      // Filter based on role
-      if (role === 'provider') {
-        query.eq('provider_id', user.id);
-      } else {
-        query.or(`customer_id.eq.${user.id},provider_id.eq.${user.id}`);
-      }
-
-      const { data: bookings } = await query;
-
-      if (!bookings || bookings.length === 0) {
+      setLoading(true);
+      try {
+        const data = await fetchConversations(user.id, role);
+        setConversations(data);
+      } finally {
         setLoading(false);
-        return;
       }
-
-      // Batch fetch all needed profiles and last messages
-      const bookingIds = bookings.map(b => b.id);
-      const otherUserIds = bookings.map(b =>
-        b.customer_id === user.id ? b.provider_id! : b.customer_id
-      );
-      const uniqueOtherIds = [...new Set(otherUserIds)];
-
-      const [profilesRes, unreadRes] = await Promise.all([
-        supabase.from('profiles').select('user_id, first_name, last_name').in('user_id', uniqueOtherIds),
-        supabase.from('messages').select('booking_id, id', { count: 'exact', head: false }).in('booking_id', bookingIds).eq('read', false).neq('sender_id', user.id),
-      ]);
-
-      const profileMap = new Map(
-        (profilesRes.data || []).map(p => [p.user_id, p])
-      );
-
-      // Count unread per booking
-      const unreadMap = new Map<string, number>();
-      (unreadRes.data || []).forEach(m => {
-        unreadMap.set(m.booking_id, (unreadMap.get(m.booking_id) || 0) + 1);
-      });
-
-      // Fetch last message per booking
-      const lastMsgPromises = bookings.map(b =>
-        supabase.from('messages').select('content, created_at').eq('booking_id', b.id).order('created_at', { ascending: false }).limit(1)
-      );
-      const lastMsgResults = await Promise.all(lastMsgPromises);
-
-      const convos: Conversation[] = bookings.map((b, i) => {
-        const otherUserId = b.customer_id === user.id ? b.provider_id! : b.customer_id;
-        const p = profileMap.get(otherUserId);
-        const lastMsg = lastMsgResults[i].data?.[0];
-
-        return {
-          bookingId: b.id,
-          otherUserId,
-          otherName: p ? `${p.first_name} ${p.last_name}` : 'User',
-          otherInitials: p ? `${p.first_name[0] || ''}${p.last_name[0] || ''}`.toUpperCase() : 'U',
-          lastMessage: lastMsg?.content || '',
-          lastAt: lastMsg?.created_at || '',
-          unread: unreadMap.get(b.id) || 0,
-        };
-      });
-
-      // Sort by last message time
-      convos.sort((a, b) => (b.lastAt || '').localeCompare(a.lastAt || ''));
-      setConversations(convos);
-      setLoading(false);
     };
+
     load();
-  }, [user, role]);
+  }, [role, user]);
 
-  // Load messages for active conversation
   useEffect(() => {
-    if (!activeBookingId || !user) return;
+    if (!activeBookingId) {
+      setActiveConvo(null);
+      return;
+    }
 
-    const loadMsgs = async () => {
-      const { data } = await supabase
-        .from('messages')
-        .select('*')
-        .eq('booking_id', activeBookingId)
-        .order('created_at', { ascending: true });
-      setMessages(data || []);
+    const target = conversations.find((conversation) => conversation.bookingId === activeBookingId) ?? null;
+    setActiveConvo(target);
+  }, [activeBookingId, conversations]);
 
-      await supabase
-        .from('messages')
-        .update({ read: true })
-        .eq('booking_id', activeBookingId)
-        .neq('sender_id', user.id)
-        .eq('read', false);
+  useEffect(() => {
+    if (!activeBookingId || !user) {
+      setMessages([]);
+      return;
+    }
+
+    const loadMessages = async () => {
+      const data = await fetchMessages(activeBookingId);
+      setMessages(data);
+      await markMessagesRead(activeBookingId, user.id);
+
+      setConversations((previous) =>
+        previous.map((conversation) =>
+          conversation.bookingId === activeBookingId ? { ...conversation, unread: 0 } : conversation,
+        ),
+      );
     };
-    loadMsgs();
 
-    const channel = supabase
+    loadMessages();
+
+    const channel = (window as unknown as { supabase?: never }, null);
+    void channel;
+  }, [activeBookingId, user]);
+
+  useEffect(() => {
+    if (!activeBookingId) return;
+
+    const realtimeChannel = supabase
       .channel(`chat-${activeBookingId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `booking_id=eq.${activeBookingId}` },
-        (payload) => {
-          const msg = payload.new as Message;
-          setMessages(prev => [...prev, msg]);
-          if (msg.sender_id !== user.id) {
-            supabase.from('messages').update({ read: true }).eq('id', msg.id);
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: `booking_id=eq.${activeBookingId}` },
+        async (payload) => {
+          const incoming = payload.new as ChatMessage;
+          setMessages((previous) => [...previous, incoming]);
+
+          if (incoming.sender_id !== user?.id && user) {
+            await markMessagesRead(activeBookingId, user.id);
           }
-        }
+
+          setConversations((previous) =>
+            previous
+              .map((conversation) =>
+                conversation.bookingId === activeBookingId
+                  ? {
+                      ...conversation,
+                      lastMessage: incoming.content,
+                      lastAt: incoming.created_at,
+                      unread: incoming.sender_id === user?.id ? 0 : conversation.unread + 1,
+                    }
+                  : conversation,
+              )
+              .sort((a, b) => (b.lastAt || '').localeCompare(a.lastAt || '')),
+          );
+        },
       )
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => {
+      supabase.removeChannel(realtimeChannel);
+    };
   }, [activeBookingId, user]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const handleSend = async () => {
-    if (!newMsg.trim() || !user || !activeBookingId) return;
-    setSending(true);
-    await supabase.from('messages').insert({
-      booking_id: activeBookingId,
-      sender_id: user.id,
-      content: newMsg.trim(),
+  const filteredConversations = useMemo(() => {
+    const term = searchQuery.trim().toLowerCase();
+    if (!term) return conversations;
+
+    return conversations.filter((conversation) => {
+      const haystack = `${conversation.otherName} ${conversation.lastMessage}`.toLowerCase();
+      return haystack.includes(term);
     });
-    setNewMsg('');
-    setSending(false);
+  }, [conversations, searchQuery]);
+
+  const openConversation = (conversation: Conversation) => {
+    setActiveBookingId(conversation.bookingId);
+    setActiveConvo(conversation);
+    setSearchParams({ booking: conversation.bookingId });
   };
 
-  const openConvo = (convo: Conversation) => {
-    setActiveConvo(convo);
-    setActiveBookingId(convo.bookingId);
+  const closeConversation = () => {
+    setActiveBookingId(null);
+    setActiveConvo(null);
+    setMessages([]);
+    setSearchParams({});
   };
 
-  // Chat view
+  const handleSend = async () => {
+    const content = newMsg.trim();
+    if (!content || !user || !activeBookingId) return;
+
+    setSending(true);
+    try {
+      await sendMessage(activeBookingId, user.id, content);
+      setNewMsg('');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const placeholder = t('message_placeholder') || 'Type a message';
+
   if (activeBookingId && activeConvo) {
     return (
-      <div className="flex min-h-screen flex-col bg-background">
-        <div className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
-          <button onClick={() => { setActiveBookingId(null); setActiveConvo(null); }} className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-accent">
+      <div className="flex min-h-[100dvh] flex-col bg-background">
+        <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-border bg-card px-4 py-3">
+          <button
+            onClick={closeConversation}
+            className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors hover:bg-accent"
+            aria-label="Back"
+          >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <Avatar className="h-8 w-8">
-            <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">{activeConvo.otherInitials}</AvatarFallback>
+            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+              {activeConvo.otherInitials}
+            </AvatarFallback>
           </Avatar>
-          <p className="font-semibold text-foreground">{activeConvo.otherName}</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold text-foreground">{activeConvo.otherName}</p>
+            <p className="truncate text-[11px] text-muted-foreground">#{activeConvo.bookingId.slice(0, 8)}</p>
+          </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
-          {messages.map(msg => {
-            const isMine = msg.sender_id === user?.id;
-            return (
-              <div key={msg.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[75%] rounded-2xl px-4 py-2 ${isMine ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`}>
-                  <p className="text-sm">{msg.content}</p>
-                  <p className={`text-[10px] mt-0.5 ${isMine ? 'text-primary-foreground/60' : 'text-muted-foreground'}`}>
-                    {format(new Date(msg.created_at), 'h:mm a')}
-                  </p>
+        <div className="flex-1 overflow-y-auto px-4 py-3">
+          <div className="space-y-2">
+            {messages.map((message) => {
+              const isMine = message.sender_id === user?.id;
+              return (
+                <div key={message.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    className={`max-w-[80%] rounded-2xl px-4 py-2 ${
+                      isMine ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'
+                    }`}
+                  >
+                    <p className="text-sm leading-relaxed">{message.content}</p>
+                    <p className={`mt-1 text-[10px] ${isMine ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
+                      {format(new Date(message.created_at), 'h:mm a')}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-          <div ref={bottomRef} />
+              );
+            })}
+            <div ref={bottomRef} />
+          </div>
         </div>
 
         <div className="border-t border-border bg-card p-3 safe-bottom">
           <div className="flex gap-2">
             <Input
               value={newMsg}
-              onChange={e => setNewMsg(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSend()}
-              placeholder={t('message_placeholder')}
+              onChange={(event) => setNewMsg(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault();
+                  void handleSend();
+                }
+              }}
+              placeholder={placeholder}
               className="rounded-xl"
               maxLength={1000}
             />
-            <Button onClick={handleSend} disabled={sending || !newMsg.trim()} size="icon" className="rounded-xl shrink-0">
+            <Button onClick={() => void handleSend()} disabled={sending || !newMsg.trim()} size="icon" className="shrink-0 rounded-xl">
               <Send className="h-4 w-4" />
             </Button>
           </div>
@@ -228,41 +240,64 @@ const ChatView = () => {
     );
   }
 
-  // Conversations list
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="min-h-[100dvh] bg-background pb-nav">
       <PortalHeader title={t('chat')} />
       <div className="px-5 pt-2">
+        <div className="mb-4 rounded-2xl border border-border bg-card p-3">
+          <div className="flex items-center gap-2 rounded-xl bg-muted/60 px-3 py-2">
+            <Search className="h-4 w-4 text-muted-foreground" />
+            <input
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder={t('search') || 'Search'}
+              className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            />
+          </div>
+        </div>
+
         {loading ? (
           <div className="space-y-3">
-            {[1, 2].map(i => <div key={i} className="h-16 rounded-xl bg-muted animate-pulse" />)}
+            {[1, 2, 3].map((item) => (
+              <div key={item} className="h-16 animate-pulse rounded-xl bg-muted" />
+            ))}
           </div>
-        ) : conversations.length === 0 ? (
+        ) : filteredConversations.length === 0 ? (
           <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <MessageCircle className="mx-auto mb-2 h-10 w-10 text-muted-foreground/40" />
-            <p className="text-sm text-muted-foreground">{t('no_conversations')}</p>
+            <p className="text-sm text-muted-foreground">
+              {searchQuery ? 'No matching conversations' : t('no_conversations')}
+            </p>
           </div>
         ) : (
           <div className="space-y-2">
-            {conversations.map(convo => (
+            {filteredConversations.map((conversation) => (
               <button
-                key={convo.bookingId}
-                onClick={() => openConvo(convo)}
-                className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left hover:bg-accent transition-colors"
+                key={conversation.bookingId}
+                onClick={() => openConversation(conversation)}
+                className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:bg-accent"
               >
                 <Avatar className="h-10 w-10">
-                  <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">{convo.otherInitials}</AvatarFallback>
+                  <AvatarFallback className="bg-primary/10 font-semibold text-primary">{conversation.otherInitials}</AvatarFallback>
                 </Avatar>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-foreground">{convo.otherName}</p>
-                  <p className="text-sm text-muted-foreground truncate">{convo.lastMessage || t('no_messages_yet')}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate font-medium text-foreground">{conversation.otherName}</p>
+                    {conversation.lastAt && (
+                      <span className="shrink-0 text-[10px] text-muted-foreground">
+                        {format(new Date(conversation.lastAt), 'h:mm a')}
+                      </span>
+                    )}
+                  </div>
+                  <p className="truncate text-sm text-muted-foreground">
+                    {conversation.lastMessage || t('no_messages_yet') || 'No messages yet'}
+                  </p>
                 </div>
-                <div className="flex flex-col items-end gap-1">
-                  {convo.lastAt && <span className="text-[10px] text-muted-foreground">{format(new Date(convo.lastAt), 'h:mm a')}</span>}
-                  {convo.unread > 0 && (
-                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground px-1">{convo.unread}</span>
-                  )}
-                </div>
+                {conversation.unread > 0 && (
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                    {conversation.unread}
+                  </span>
+                )}
               </button>
             ))}
           </div>

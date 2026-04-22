@@ -20,6 +20,8 @@ import { statusConfig } from '@/lib/booking-types';
 import type { BookingFull, BookingExtraItem } from '@/lib/booking-types';
 import ReceiptSheet from '@/components/ReceiptSheet';
 import { calcPlatformFee, calcProviderEarnings } from '@/lib/earnings';
+import { fetchBookingFull } from '@/services/booking-service';
+import { fetchMiniProfile } from '@/services/profile-service';
 
 
 
@@ -56,22 +58,14 @@ const BookingDetail = () => {
     if (!bookingId || !user) return;
 
     const fetch = async () => {
-      const { data } = await supabase
-        .from('bookings')
-        .select('*, addresses(label, street, city, postal_code, state_province, country, property_type, num_bedrooms, has_pets, pet_type, pet_caged, instructions, contact_name, contact_phone, is_self), packages(name_en, name_pt, base_price, base_time_minutes)')
-        .eq('id', bookingId)
-        .single();
+      const data = await fetchBookingFull(bookingId);
 
       if (data) {
-        setBooking(data as any);
+        setBooking(data);
         // Fetch the other person's profile
         const otherId = role === 'customer' ? data.provider_id : data.customer_id;
         if (otherId) {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('first_name, last_name, avatar_url, phone')
-            .eq('user_id', otherId)
-            .single();
+          const profile = await fetchMiniProfile(otherId);
           setOtherPerson(profile);
         }
         // Fetch recurring schedule if linked
@@ -179,7 +173,7 @@ const BookingDetail = () => {
             <ActionButton
               icon={MessageSquare}
               label={language === 'pt' ? 'Mensagem' : 'Message'}
-              onClick={() => navigate(isCustomer ? '/customer/chat' : '/provider/chat')}
+              onClick={() => navigate(`${isCustomer ? '/customer/chat' : '/provider/chat'}?booking=${booking.id}`)}
             />
             {otherPerson?.phone && (
               <ActionButton

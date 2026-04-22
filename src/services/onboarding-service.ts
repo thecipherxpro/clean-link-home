@@ -20,6 +20,7 @@ export interface ProviderOnboardingPayload extends OnboardingProfilePayload {
   years_experience: number;
   cleaning_types: string[];
   languages_spoken: string[];
+  avatar_url?: string | null;
 }
 
 /** Save profile data + address + mark onboarding complete in one flow */
