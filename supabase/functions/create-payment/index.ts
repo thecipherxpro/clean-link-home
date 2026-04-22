@@ -14,6 +14,7 @@ type WorkflowBody = {
   applicationId?: string;
   bookingId?: string;
   providerId?: string;
+  scheduleId?: string;
   status?: string;
   extra?: Record<string, unknown>;
   completionPhotoUrl?: string;
@@ -23,6 +24,8 @@ type WorkflowBody = {
   paymentIntentId?: string;
   amount?: number;
   paymentCardId?: string;
+  message?: string | null;
+  reason?: string;
 };
 
 const json = (body: unknown, status = 200) =>
@@ -151,11 +154,26 @@ serve(async (req) => {
 
       const { data: booking, error: bookingError } = await adminClient
         .from('bookings')
-        .select('id, provider_id')
+        .select('id, provider_id, status')
         .eq('id', body.bookingId)
         .single();
       if (bookingError || !booking) return json({ error: 'Booking not found' }, 404);
       if (booking.provider_id !== user.id && !(await isAdmin())) return json({ error: 'Forbidden' }, 403);
+
+      const allowedTransitions: Record<string, string[]> = {
+        accepted: ['on_the_way'],
+        on_the_way: ['arrived'],
+        arrived: ['job_started'],
+        job_started: ['in_progress'],
+        in_progress: ['completed'],
+      };
+
+      if (!(await isAdmin())) {
+        const nextAllowed = allowedTransitions[booking.status] ?? [];
+        if (!nextAllowed.includes(body.status)) {
+          return json({ error: 'Invalid status transition' }, 409);
+        }
+      }
 
       const updatePayload = { status: body.status, ...(body.extra ?? {}) };
       const { error } = await adminClient.from('bookings').update(updatePayload).eq('id', body.bookingId);
@@ -181,6 +199,57 @@ serve(async (req) => {
         .from('bookings')
         .update({ status: 'completed', completion_photo_url: body.completionPhotoUrl })
         .eq('id', body.bookingId);
+      if (error) throw error;
+
+      return json({ success: true });
+    }
+
+    if (action === 'request-extra-time') {
+      if (!body.bookingId || !body.providerId || !body.reason || typeof body.minutes !== 'number') {
+        return json({ error: 'Missing extra time request payload' }, 400);
+      }
+
+      if (body.providerId !== user.id && !(await isAdmin())) {
+        return json({ error: 'Forbidden' }, 403);
+      }
+
+      if (body.minutes <= 0 || body.minutes > 120) {
+        return json({ error: 'Invalid extra time duration' }, 400);
+      }
+
+      const reason = body.reason.trim();
+      if (!reason || reason.length > 300) {
+        return json({ error: 'Invalid extra time reason' }, 400);
+      }
+
+      const { data: booking, error: bookingError } = await adminClient
+        .from('bookings')
+        .select('id, provider_id, status')
+        .eq('id', body.bookingId)
+        .single();
+      if (bookingError || !booking) return json({ error: 'Booking not found' }, 404);
+      if (booking.provider_id !== user.id && !(await isAdmin())) return json({ error: 'Forbidden' }, 403);
+      if (!['job_started', 'in_progress'].includes(booking.status)) {
+        return json({ error: 'Extra time can only be requested during an active job' }, 409);
+      }
+
+      const { data: existingPending, error: existingError } = await adminClient
+        .from('extra_time_requests')
+        .select('id')
+        .eq('booking_id', body.bookingId)
+        .eq('status', 'pending')
+        .limit(1);
+      if (existingError) throw existingError;
+      if (existingPending && existingPending.length > 0) {
+        return json({ error: 'A pending extra time request already exists' }, 409);
+      }
+
+      const { error } = await adminClient.from('extra_time_requests').insert({
+        booking_id: body.bookingId,
+        provider_id: user.id,
+        reason,
+        minutes: body.minutes,
+      });
       if (error) throw error;
 
       return json({ success: true });
@@ -212,6 +281,117 @@ serve(async (req) => {
           .from('bookings')
           .update({ extra_time_minutes: Number(booking.extra_time_minutes ?? 0) + body.minutes })
           .eq('id', body.bookingId);
+        if (bookingUpdateError) throw bookingUpdateError;
+      }
+
+      return json({ success: true });
+    }
+
+    if (action === 'toggle-schedule') {
+      if (!body.scheduleId || !body.status) return json({ error: 'Missing schedule payload' }, 400);
+
+      const { data: schedule, error: scheduleError } = await adminClient
+        .from('recurring_schedules')
+        .select('id, customer_id, status')
+        .eq('id', body.scheduleId)
+        .single();
+      if (scheduleError || !schedule) return json({ error: 'Schedule not found' }, 404);
+      if (schedule.customer_id !== user.id && !(await isAdmin())) return json({ error: 'Forbidden' }, 403);
+
+      const nextStatus = body.status === 'active' ? 'paused' : 'active';
+      const { error: updateError } = await adminClient
+        .from('recurring_schedules')
+        .update({ status: nextStatus })
+        .eq('id', body.scheduleId);
+      if (updateError) throw updateError;
+
+      if (nextStatus === 'paused') {
+        const { error: bookingError } = await adminClient
+          .from('bookings')
+          .update({ status: 'cancelled' })
+          .eq('schedule_id', body.scheduleId)
+          .eq('status', 'posted');
+        if (bookingError) throw bookingError;
+      } else {
+        const { error: resumeError } = await adminClient.rpc('generate_resumed_schedule_bookings', {
+          _schedule_id: body.scheduleId,
+        });
+        if (resumeError) throw resumeError;
+      }
+
+      return json({ success: true, status: nextStatus });
+    }
+
+    if (action === 'cancel-schedule') {
+      if (!body.scheduleId) return json({ error: 'Missing schedule payload' }, 400);
+
+      const { data: schedule, error: scheduleError } = await adminClient
+        .from('recurring_schedules')
+        .select('id, customer_id')
+        .eq('id', body.scheduleId)
+        .single();
+      if (scheduleError || !schedule) return json({ error: 'Schedule not found' }, 404);
+      if (schedule.customer_id !== user.id && !(await isAdmin())) return json({ error: 'Forbidden' }, 403);
+
+      const { error: updateError } = await adminClient
+        .from('recurring_schedules')
+        .update({ status: 'cancelled' })
+        .eq('id', body.scheduleId);
+      if (updateError) throw updateError;
+
+      const { error: bookingError } = await adminClient
+        .from('bookings')
+        .update({ status: 'cancelled' })
+        .eq('schedule_id', body.scheduleId)
+        .eq('status', 'posted');
+      if (bookingError) throw bookingError;
+
+      return json({ success: true });
+    }
+
+    if (action === 'apply-to-job') {
+      if (!body.bookingId || !body.providerId) return json({ error: 'Missing application payload' }, 400);
+      if (body.providerId !== user.id && !(await isAdmin())) return json({ error: 'Forbidden' }, 403);
+
+      const role = await fetchRole();
+      if (role !== 'provider' && !(await isAdmin())) return json({ error: 'Only providers can apply' }, 403);
+
+      const message = body.message?.trim() || null;
+      if (message && message.length > 1000) return json({ error: 'Message is too long' }, 400);
+
+      const { data: booking, error: bookingError } = await adminClient
+        .from('bookings')
+        .select('id, status, provider_id')
+        .eq('id', body.bookingId)
+        .single();
+      if (bookingError || !booking) return json({ error: 'Booking not found' }, 404);
+      if (!['posted', 'applied'].includes(booking.status)) return json({ error: 'Booking is not accepting applications' }, 409);
+      if (booking.provider_id) return json({ error: 'Booking already has a provider' }, 409);
+
+      const { data: existing, error: existingError } = await adminClient
+        .from('job_applications')
+        .select('id, status')
+        .eq('booking_id', body.bookingId)
+        .eq('provider_id', user.id)
+        .limit(1);
+      if (existingError) throw existingError;
+      if (existing && existing.length > 0) {
+        return json({ error: existing[0].status === 'pending' ? 'You already applied to this job' : 'Application already exists for this job' }, 409);
+      }
+
+      const { error: insertError } = await adminClient.from('job_applications').insert({
+        booking_id: body.bookingId,
+        provider_id: user.id,
+        message,
+      });
+      if (insertError) throw insertError;
+
+      if (booking.status === 'posted') {
+        const { error: bookingUpdateError } = await adminClient
+          .from('bookings')
+          .update({ status: 'applied' })
+          .eq('id', body.bookingId)
+          .eq('status', 'posted');
         if (bookingUpdateError) throw bookingUpdateError;
       }
 
