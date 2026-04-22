@@ -39,6 +39,25 @@ export async function fetchMiniProfile(userId: string): Promise<MiniProfile | nu
   return data ?? null;
 }
 
+export interface ProviderPayoutPayload {
+  user_id: string;
+  iban: string;
+  legal_full_name: string;
+  street: string;
+  city: string;
+  postal_code: string;
+  country: string;
+  date_of_birth: string;
+}
+
+export async function upsertProviderPayoutInfo(payload: ProviderPayoutPayload, existingId?: string) {
+  if (existingId) {
+    return supabase.from('provider_payout_info').update(payload).eq('id', existingId);
+  }
+
+  return supabase.from('provider_payout_info').insert(payload);
+}
+
 // ── Upload avatar and return public URL ──
 export async function uploadAvatar(userId: string, file: File): Promise<string> {
   const ext = file.name.split('.').pop() ?? 'jpg';
