@@ -41,9 +41,14 @@ export async function rejectApplication(applicationId: string) {
 
 // ── Apply to a job ──
 export async function applyToJob(bookingId: string, providerId: string, message?: string) {
-  return supabase.from('job_applications').insert({
-    booking_id: bookingId,
-    provider_id: providerId,
-    message: message || null,
+  const { data, error } = await supabase.functions.invoke('create-payment', {
+    body: {
+      action: 'apply-to-job',
+      bookingId,
+      providerId,
+      message: message || null,
+    },
   });
+
+  return { data, error };
 }
