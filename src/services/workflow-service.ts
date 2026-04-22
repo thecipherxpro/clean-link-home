@@ -91,3 +91,22 @@ export async function applyExtraTimeApproval(requestId: string, bookingId: strin
 
   if (error) throw error;
 }
+
+export async function requestExtraTime(params: {
+  bookingId: string;
+  providerId: string;
+  reason: string;
+  minutes?: number;
+}) {
+  const { error } = await supabase.functions.invoke('create-payment', {
+    body: {
+      action: 'request-extra-time',
+      bookingId: params.bookingId,
+      providerId: params.providerId,
+      reason: params.reason,
+      minutes: params.minutes ?? 20,
+    },
+  });
+
+  if (error) throw error;
+}
