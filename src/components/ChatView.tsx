@@ -5,6 +5,7 @@ import { ArrowLeft, MessageCircle, Search, Send } from 'lucide-react';
 
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
 import { Input } from '@/components/ui/input';
@@ -93,42 +94,40 @@ const ChatView = () => {
   useEffect(() => {
     if (!activeBookingId) return;
 
-    import('@/integrations/supabase/client').then(({ supabase }) => {
-      const realtimeChannel = supabase
-        .channel(`chat-${activeBookingId}`)
-        .on(
-          'postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'messages', filter: `booking_id=eq.${activeBookingId}` },
-          async (payload) => {
-            const incoming = payload.new as ChatMessage;
-            setMessages((previous) => [...previous, incoming]);
+    const realtimeChannel = supabase
+      .channel(`chat-${activeBookingId}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: `booking_id=eq.${activeBookingId}` },
+        async (payload) => {
+          const incoming = payload.new as ChatMessage;
+          setMessages((previous) => [...previous, incoming]);
 
-            if (incoming.sender_id !== user?.id && user) {
-              await markMessagesRead(activeBookingId, user.id);
-            }
+          if (incoming.sender_id !== user?.id && user) {
+            await markMessagesRead(activeBookingId, user.id);
+          }
 
-            setConversations((previous) =>
-              previous
-                .map((conversation) =>
-                  conversation.bookingId === activeBookingId
-                    ? {
-                        ...conversation,
-                        lastMessage: incoming.content,
-                        lastAt: incoming.created_at,
-                        unread: incoming.sender_id === user?.id ? 0 : conversation.unread + 1,
-                      }
-                    : conversation,
-                )
-                .sort((a, b) => (b.lastAt || '').localeCompare(a.lastAt || '')),
-            );
-          },
-        )
-        .subscribe();
+          setConversations((previous) =>
+            previous
+              .map((conversation) =>
+                conversation.bookingId === activeBookingId
+                  ? {
+                      ...conversation,
+                      lastMessage: incoming.content,
+                      lastAt: incoming.created_at,
+                      unread: incoming.sender_id === user?.id ? 0 : conversation.unread + 1,
+                    }
+                  : conversation,
+              )
+              .sort((a, b) => (b.lastAt || '').localeCompare(a.lastAt || '')),
+          );
+        },
+      )
+      .subscribe();
 
-      return () => {
-        supabase.removeChannel(realtimeChannel);
-      };
-    });
+    return () => {
+      supabase.removeChannel(realtimeChannel);
+    };
   }, [activeBookingId, user]);
 
   useEffect(() => {
