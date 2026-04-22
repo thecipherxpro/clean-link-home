@@ -188,7 +188,7 @@ const CustomerBook = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-background pb-52">
+    <div className="min-h-[100dvh] bg-background pb-nav">
       <PortalHeader
         title={t('cleaning_package')}
         showBack
