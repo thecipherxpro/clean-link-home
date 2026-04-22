@@ -16,7 +16,7 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   // Wait for BOTH auth session AND profile/role to be loaded
   if (loading || !initialized) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background">
+        <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-background">
         <img src={clinlixLogo} alt="Clinlix" className="h-16 w-16 rounded-2xl object-contain animate-[fadeInScale_0.8s_ease-out_both]" />
       </div>
     );
@@ -29,7 +29,7 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   // Role not yet available — show loading instead of redirecting (handles transient network errors)
   if (!role) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background">
+        <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-background">
         <img src={clinlixLogo} alt="Clinlix" className="h-16 w-16 rounded-2xl object-contain animate-[fadeInScale_0.8s_ease-out_both]" />
       </div>
     );

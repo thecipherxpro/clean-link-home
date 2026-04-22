@@ -316,7 +316,7 @@ const CustomerActiveJob = () => {
                   </div>
                   <div className="flex gap-2 shrink-0 ml-3">
                     <button
-                      onClick={() => navigate('/customer/chat')}
+                      onClick={() => navigate(`/customer/chat?booking=${booking.id}`)}
                       className="h-8 w-8 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
                     >
                       <img src={iconChat} alt="Chat" className="h-4 w-4" />
