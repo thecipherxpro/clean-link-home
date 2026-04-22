@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { MobileAlertSheet } from '@/components/ui/mobile-alert-sheet';
 import CardBrandIcon from '@/components/icons/CardBrandIcon';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
+import { cn, getErrorMessage } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 import { CreditCard, Plus, Star, Loader2, Trash2 } from 'lucide-react';
 
 interface PaymentCard {
@@ -38,18 +38,46 @@ const PaymentCardList = ({ cards, loading, onAddCard, onReload }: Props) => {
 
   const handleSetDefault = async (cardId: string) => {
     if (!user) return;
-    await supabase.from('payment_cards').update({ is_default: false }).eq('user_id', user.id);
-    await supabase.from('payment_cards').update({ is_default: true }).eq('id', cardId);
-    await onReload();
-    toast({ title: pt ? 'Cartão padrão atualizado' : 'Default card updated' });
+    try {
+      const { data, error } = await supabase.functions.invoke('setup-payment-method', {
+        body: { action: 'set-default-card', cardId },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      await onReload();
+      toast({ title: pt ? 'Cartão padrão atualizado' : 'Default card updated' });
+    } catch (err: unknown) {
+      toast({
+        title: pt ? 'Erro' : 'Error',
+        description: getErrorMessage(err),
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleDelete = async (cardId: string) => {
     setDeletingId(cardId);
-    await supabase.from('payment_cards').delete().eq('id', cardId);
-    await onReload();
-    setDeletingId(null);
-    toast({ title: pt ? 'Cartão removido' : 'Card removed' });
+    try {
+      const { data, error } = await supabase.functions.invoke('setup-payment-method', {
+        body: { action: 'delete-payment-method', cardId },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      await onReload();
+      toast({ title: pt ? 'Cartão removido' : 'Card removed' });
+    } catch (err: unknown) {
+      toast({
+        title: pt ? 'Erro' : 'Error',
+        description: getErrorMessage(err),
+        variant: 'destructive',
+      });
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (

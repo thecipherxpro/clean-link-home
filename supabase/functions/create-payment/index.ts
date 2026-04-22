@@ -26,6 +26,45 @@ type WorkflowBody = {
   paymentCardId?: string;
   message?: string | null;
   reason?: string;
+  booking?: {
+    customer_id: string;
+    address_id: string;
+    package_id: string;
+    scheduled_date: string;
+    scheduled_time: string;
+    extras: unknown;
+    total_price: number;
+    total_time_minutes: number;
+    notes: string | null;
+    status: 'posted';
+    schedule_id?: string;
+  };
+  schedule?: {
+    customer_id: string;
+    address_id: string;
+    package_id: string;
+    frequency: 'weekly' | 'biweekly' | 'monthly';
+    preferred_day: number;
+    preferred_time: string;
+    start_date: string;
+    end_date: string | null;
+    total_price_per_visit: number;
+    discount_percent: number;
+    extras: unknown;
+    notes: string | null;
+  };
+  bookings?: Array<{
+    customer_id: string;
+    address_id: string;
+    package_id: string;
+    scheduled_date: string;
+    scheduled_time: string;
+    extras: unknown;
+    total_price: number;
+    total_time_minutes: number;
+    notes: string | null;
+    status: 'posted';
+  }>;
 };
 
 const json = (body: unknown, status = 200) =>
@@ -72,6 +111,69 @@ serve(async (req) => {
     };
 
     const isAdmin = async () => (await fetchRole()) === 'admin';
+
+    const ensureCustomerAccess = async (customerId?: string) => {
+      const role = await fetchRole();
+      if (customerId !== user.id && !(await isAdmin())) {
+        return json({ error: 'Forbidden' }, 403);
+      }
+      if (role !== 'customer' && !(await isAdmin())) {
+        return json({ error: 'Only customers can perform this action' }, 403);
+      }
+      return null;
+    };
+
+    if (action === 'create-booking') {
+      if (!body.booking) return json({ error: 'Missing booking payload' }, 400);
+
+      const accessError = await ensureCustomerAccess(body.booking.customer_id);
+      if (accessError) return accessError;
+
+      const { data, error } = await adminClient
+        .from('bookings')
+        .insert({
+          ...body.booking,
+          customer_id: user.id,
+          status: 'posted',
+        })
+        .select('id')
+        .single();
+
+      if (error) throw error;
+      return json({ id: data.id, success: true });
+    }
+
+    if (action === 'create-recurring-bookings') {
+      if (!body.schedule || !body.bookings?.length) {
+        return json({ error: 'Missing recurring booking payload' }, 400);
+      }
+
+      const accessError = await ensureCustomerAccess(body.schedule.customer_id);
+      if (accessError) return accessError;
+
+      const { data: schedule, error: scheduleError } = await adminClient
+        .from('recurring_schedules')
+        .insert({
+          ...body.schedule,
+          customer_id: user.id,
+        })
+        .select('id')
+        .single();
+
+      if (scheduleError || !schedule) throw scheduleError ?? new Error('Failed to create schedule');
+
+      const bookings = body.bookings.map((booking) => ({
+        ...booking,
+        customer_id: user.id,
+        schedule_id: schedule.id,
+        status: 'posted' as const,
+      }));
+
+      const { data, error } = await adminClient.from('bookings').insert(bookings).select('id');
+      if (error) throw error;
+
+      return json({ success: true, scheduleId: schedule.id, bookingIds: data?.map((item) => item.id) ?? [] });
+    }
 
     if (action === 'accept-application') {
       if (!body.applicationId || !body.bookingId || !body.providerId) {

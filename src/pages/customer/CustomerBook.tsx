@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBookingData } from '@/hooks/use-queries';
-import { createBooking, createBookings, createSchedule } from '@/services/booking-service';
+import { createBooking, createRecurringBookingWorkflow } from '@/services/booking-service';
 /* useBookingData replaces manual fetch */
 import PortalHeader from '@/components/PortalHeader';
 import BottomNav from '@/components/BottomNav';
@@ -139,27 +139,23 @@ const CustomerBook = () => {
       error = res.error;
     } else {
       const scheduleFreq = FREQ_TO_SCHEDULE[frequency] as 'weekly' | 'biweekly' | 'monthly';
-      const { data: scheduleData, error: scheduleError } = await createSchedule({
-        customer_id: user.id,
-        address_id: selectedAddress.id,
-        package_id: selectedPackage.id,
-        frequency: scheduleFreq,
-        preferred_day: selectedDate.getDay(),
-        preferred_time: selectedTime,
-        start_date: format(selectedDate, 'yyyy-MM-dd'),
-        end_date: endDate ? format(endDate, 'yyyy-MM-dd') : null,
-        total_price_per_visit: finalPrice,
-        discount_percent: discount,
-        extras: extrasPayload,
-        notes: notes.trim() || null,
-      });
-
-      if (scheduleError) {
-        error = scheduleError;
-      } else if (scheduleData) {
-        // Batch insert all cleaning dates as individual bookings
-        const datesToInsert = cleaningDates.length > 0 ? cleaningDates : [selectedDate];
-        const bookingsArray = datesToInsert.map(d => ({
+      const datesToInsert = cleaningDates.length > 0 ? cleaningDates : [selectedDate];
+      const res = await createRecurringBookingWorkflow({
+        schedule: {
+          customer_id: user.id,
+          address_id: selectedAddress.id,
+          package_id: selectedPackage.id,
+          frequency: scheduleFreq,
+          preferred_day: selectedDate.getDay(),
+          preferred_time: selectedTime,
+          start_date: format(selectedDate, 'yyyy-MM-dd'),
+          end_date: endDate ? format(endDate, 'yyyy-MM-dd') : null,
+          total_price_per_visit: finalPrice,
+          discount_percent: discount,
+          extras: extrasPayload,
+          notes: notes.trim() || null,
+        },
+        bookings: datesToInsert.map(d => ({
           customer_id: user.id,
           address_id: selectedAddress.id,
           package_id: selectedPackage.id,
@@ -170,12 +166,10 @@ const CustomerBook = () => {
           total_time_minutes: totalTime(),
           notes: notes.trim() || null,
           status: 'posted' as const,
-          schedule_id: scheduleData.id,
-        }));
+        })),
+      });
 
-        const res = await createBookings(bookingsArray);
-        error = res.error;
-      }
+      error = res.error;
     }
 
     setPosting(false);

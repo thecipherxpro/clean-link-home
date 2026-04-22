@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
 import { getStripe } from '@/lib/stripe';
+import { useCustomerPayments } from '@/hooks/use-queries';
+import { supabase } from '@/integrations/supabase/client';
 import {
   MobileSheet,
   MobileSheetContent,
@@ -39,33 +40,32 @@ const PaymentConfirmSheet = ({ open, onOpenChange, amount, bookingId, onPaymentC
   const { user } = useAuth();
   const { language } = useLanguage();
   const { toast } = useToast();
+  const { data: paymentsData, isLoading: loadingCards, refetch: refetchPayments } = useCustomerPayments();
   const pt = language === 'pt';
 
-  const [cards, setCards] = useState<PaymentCard[]>([]);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [showAddCard, setShowAddCard] = useState(false);
+  const cards = paymentsData?.cards ?? [];
 
   const loadCards = async () => {
-    if (!user) return;
-    const { data } = await supabase.from('payment_cards')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('is_default', { ascending: false });
-    const list = (data as PaymentCard[]) || [];
-    setCards(list);
+    const { data } = await refetchPayments();
+    const list = (data?.cards as PaymentCard[] | undefined) || [];
     const def = list.find(c => c.is_default);
     setSelectedCardId(def?.id || list[0]?.id || null);
-    setLoading(false);
   };
 
   useEffect(() => {
     if (open) {
-      setLoading(true);
-      loadCards();
+      void loadCards();
     }
-  }, [open, user]);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const def = cards.find(c => c.is_default);
+    setSelectedCardId(current => current && cards.some(card => card.id === current) ? current : def?.id || cards[0]?.id || null);
+  }, [cards, open]);
 
   const handleConfirm = async () => {
     if (!user || !selectedCardId) return;
@@ -117,7 +117,7 @@ const PaymentConfirmSheet = ({ open, onOpenChange, amount, bookingId, onPaymentC
     }
   };
 
-  const noCards = !loading && cards.length === 0;
+  const noCards = !loadingCards && cards.length === 0;
 
   return (
     <>
@@ -138,7 +138,7 @@ const PaymentConfirmSheet = ({ open, onOpenChange, amount, bookingId, onPaymentC
               <p className="text-3xl font-black text-foreground tracking-tight">€{amount.toFixed(2)}</p>
             </div>
 
-            {loading ? (
+            {loadingCards ? (
               <div className="h-20 rounded-2xl bg-muted animate-pulse mb-4" />
             ) : noCards ? (
               <div className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4 mb-4">

@@ -65,6 +65,11 @@ serve(async (req) => {
       );
     }
 
+    const adminClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
     if (action === "save-payment-method") {
       const { paymentMethodId, isDefault } = body;
 
@@ -77,11 +82,6 @@ serve(async (req) => {
       } catch {
         // Already attached
       }
-
-      const adminClient = createClient(
-        Deno.env.get("SUPABASE_URL") ?? "",
-        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-      );
 
       if (isDefault) {
         await adminClient.from("payment_cards").update({ is_default: false }).eq("user_id", user.id);
@@ -120,6 +120,88 @@ serve(async (req) => {
 
       return new Response(
         JSON.stringify({ success: true, cardId: card?.id }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
+      );
+    }
+
+    if (action === "set-default-card") {
+      const { cardId } = body;
+      if (!cardId) throw new Error("Missing cardId");
+
+      const { data: card, error: cardError } = await adminClient
+        .from("payment_cards")
+        .select("id, stripe_payment_method_id")
+        .eq("id", cardId)
+        .eq("user_id", user.id)
+        .single();
+
+      if (cardError || !card) throw new Error("Card not found");
+
+      await adminClient.from("payment_cards").update({ is_default: false }).eq("user_id", user.id);
+      await adminClient.from("payment_cards").update({ is_default: true }).eq("id", cardId).eq("user_id", user.id);
+
+      await stripe.customers.update(customerId, {
+        invoice_settings: { default_payment_method: card.stripe_payment_method_id || null },
+      });
+
+      return new Response(
+        JSON.stringify({ success: true }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
+      );
+    }
+
+    if (action === "delete-payment-method") {
+      const { cardId } = body;
+      if (!cardId) throw new Error("Missing cardId");
+
+      const { data: card, error: cardError } = await adminClient
+        .from("payment_cards")
+        .select("id, is_default, stripe_payment_method_id")
+        .eq("id", cardId)
+        .eq("user_id", user.id)
+        .single();
+
+      if (cardError || !card) throw new Error("Card not found");
+
+      const { data: remainingCards, error: remainingError } = await adminClient
+        .from("payment_cards")
+        .select("id, stripe_payment_method_id")
+        .eq("user_id", user.id)
+        .neq("id", cardId)
+        .order("created_at", { ascending: false });
+
+      if (remainingError) throw new Error(remainingError.message);
+
+      const nextDefault = remainingCards?.[0] ?? null;
+
+      const { error: deleteError } = await adminClient
+        .from("payment_cards")
+        .delete()
+        .eq("id", cardId)
+        .eq("user_id", user.id);
+
+      if (deleteError) throw new Error(deleteError.message);
+
+      if (card.stripe_payment_method_id) {
+        try {
+          await stripe.paymentMethods.detach(card.stripe_payment_method_id);
+        } catch {
+          // Ignore if already detached or unavailable
+        }
+      }
+
+      await adminClient.from("payment_cards").update({ is_default: false }).eq("user_id", user.id);
+
+      if (nextDefault) {
+        await adminClient.from("payment_cards").update({ is_default: true }).eq("id", nextDefault.id).eq("user_id", user.id);
+      }
+
+      await stripe.customers.update(customerId, {
+        invoice_settings: { default_payment_method: nextDefault?.stripe_payment_method_id || null },
+      });
+
+      return new Response(
+        JSON.stringify({ success: true, fallbackCardId: nextDefault?.id || null }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
       );
     }
