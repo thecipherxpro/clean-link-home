@@ -26,6 +26,45 @@ type WorkflowBody = {
   paymentCardId?: string;
   message?: string | null;
   reason?: string;
+  booking?: {
+    customer_id: string;
+    address_id: string;
+    package_id: string;
+    scheduled_date: string;
+    scheduled_time: string;
+    extras: unknown;
+    total_price: number;
+    total_time_minutes: number;
+    notes: string | null;
+    status: 'posted';
+    schedule_id?: string;
+  };
+  schedule?: {
+    customer_id: string;
+    address_id: string;
+    package_id: string;
+    frequency: 'weekly' | 'biweekly' | 'monthly';
+    preferred_day: number;
+    preferred_time: string;
+    start_date: string;
+    end_date: string | null;
+    total_price_per_visit: number;
+    discount_percent: number;
+    extras: unknown;
+    notes: string | null;
+  };
+  bookings?: Array<{
+    customer_id: string;
+    address_id: string;
+    package_id: string;
+    scheduled_date: string;
+    scheduled_time: string;
+    extras: unknown;
+    total_price: number;
+    total_time_minutes: number;
+    notes: string | null;
+    status: 'posted';
+  }>;
 };
 
 const json = (body: unknown, status = 200) =>
