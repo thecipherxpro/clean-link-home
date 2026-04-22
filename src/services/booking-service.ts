@@ -62,7 +62,18 @@ export interface CreateBookingPayload {
 }
 
 export async function createBooking(payload: CreateBookingPayload) {
-  return supabase.from('bookings').insert(payload).select('id').single();
+  const { data, error } = await supabase.functions.invoke('create-payment', {
+    body: {
+      action: 'create-booking',
+      booking: payload,
+    },
+  });
+
+  if (error) {
+    return { data: null, error };
+  }
+
+  return { data, error: data?.error ? new Error(data.error) : null };
 }
 
 /** Batch-insert multiple bookings (for recurring schedules) */
@@ -88,4 +99,23 @@ export interface CreateSchedulePayload {
 
 export async function createSchedule(payload: CreateSchedulePayload) {
   return supabase.from('recurring_schedules').insert(payload).select('id').single();
+}
+
+export async function createRecurringBookingWorkflow(payload: {
+  schedule: CreateSchedulePayload;
+  bookings: Omit<CreateBookingPayload, 'schedule_id'>[];
+}) {
+  const { data, error } = await supabase.functions.invoke('create-payment', {
+    body: {
+      action: 'create-recurring-bookings',
+      schedule: payload.schedule,
+      bookings: payload.bookings,
+    },
+  });
+
+  if (error) {
+    return { data: null, error };
+  }
+
+  return { data, error: data?.error ? new Error(data.error) : null };
 }

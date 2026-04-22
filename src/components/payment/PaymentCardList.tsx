@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { MobileAlertSheet } from '@/components/ui/mobile-alert-sheet';
 import CardBrandIcon from '@/components/icons/CardBrandIcon';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
+import { cn, getErrorMessage } from '@/lib/utils';
+import { supabase } from '@/integrations/supabase/client';
 import { CreditCard, Plus, Star, Loader2, Trash2 } from 'lucide-react';
 
 interface PaymentCard {
@@ -37,29 +38,28 @@ const PaymentCardList = ({ cards, loading, onAddCard, onReload }: Props) => {
 
   const handleSetDefault = async (cardId: string) => {
     if (!user) return;
-
     try {
-      const { data, error } = await user.app_metadata;
-      void data;
-      void error;
-    } catch {}
+      const { data, error } = await supabase.functions.invoke('setup-payment-method', {
+        body: { action: 'set-default-card', cardId },
+      });
 
-    const { supabase } = await import('@/integrations/supabase/client');
-    const { data, error } = await supabase.functions.invoke('setup-payment-method', {
-      body: { action: 'set-default-card', cardId },
-    });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
 
-    if (error) throw error;
-    if (data?.error) throw new Error(data.error);
-
-    await onReload();
-    toast({ title: pt ? 'Cartão padrão atualizado' : 'Default card updated' });
+      await onReload();
+      toast({ title: pt ? 'Cartão padrão atualizado' : 'Default card updated' });
+    } catch (err: unknown) {
+      toast({
+        title: pt ? 'Erro' : 'Error',
+        description: getErrorMessage(err),
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleDelete = async (cardId: string) => {
     setDeletingId(cardId);
     try {
-      const { supabase } = await import('@/integrations/supabase/client');
       const { data, error } = await supabase.functions.invoke('setup-payment-method', {
         body: { action: 'delete-payment-method', cardId },
       });
@@ -69,6 +69,12 @@ const PaymentCardList = ({ cards, loading, onAddCard, onReload }: Props) => {
 
       await onReload();
       toast({ title: pt ? 'Cartão removido' : 'Card removed' });
+    } catch (err: unknown) {
+      toast({
+        title: pt ? 'Erro' : 'Error',
+        description: getErrorMessage(err),
+        variant: 'destructive',
+      });
     } finally {
       setDeletingId(null);
     }
