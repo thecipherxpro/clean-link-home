@@ -307,6 +307,15 @@ strong, b {
 @utility pb-nav {
   padding-bottom: calc(5.5rem + max(env(safe-area-inset-bottom, 0px), 8px) + 0.75rem);
 }
+@utility pb-sticky-action {
+  padding-bottom: calc(5rem + max(env(safe-area-inset-bottom, 0px), 8px) + 1rem);
+}
+@utility pb-sheet {
+  padding-bottom: calc(8rem + max(env(safe-area-inset-bottom, 0px), 12px));
+}
+@utility safe-bottom-pad {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
+}
 @utility shadow-emboss {
   box-shadow: 0 1px 2px rgba(0,0,0,0.07), 0 8px 18px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.75);
 }

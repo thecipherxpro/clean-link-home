@@ -213,7 +213,7 @@ const CustomerActiveJob = () => {
   const addr = booking.addresses;
 
   return (
-    <div className="min-h-[100dvh] bg-background pb-[calc(6rem+env(safe-area-inset-bottom,0px))]">
+    <div className="min-h-[100dvh] bg-background pb-sticky-action">
       <PortalHeader title={pt ? 'Serviço Ativo' : 'Active Booking'} showBack />
 
       {/* Sticky Tab Bar */}

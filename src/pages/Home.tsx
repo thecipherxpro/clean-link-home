@@ -170,7 +170,7 @@ const Home = () => {
       </div>
 
       {/* Bottom section */}
-      <div className="px-6 pb-[env(safe-area-inset-bottom,16px)]">
+      <div className="px-6 safe-bottom-pad">
         {/* Dots */}
         <div ref={dotsRef} className="flex items-center justify-center gap-2 mb-6">
           {slides.map((_, i) => (
