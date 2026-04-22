@@ -62,12 +62,12 @@ export interface CreateBookingPayload {
 }
 
 export async function createBooking(payload: CreateBookingPayload) {
-  return supabase.from('bookings').insert(payload);
+  return supabase.from('bookings').insert(payload).select('id').single();
 }
 
 /** Batch-insert multiple bookings (for recurring schedules) */
 export async function createBookings(payloads: CreateBookingPayload[]) {
-  return supabase.from('bookings').insert(payloads);
+  return supabase.from('bookings').insert(payloads).select('id');
 }
 
 // ── Create a recurring schedule ──
