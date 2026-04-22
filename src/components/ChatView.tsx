@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ArrowLeft, MessageCircle, Search, Send } from 'lucide-react';
 
@@ -23,7 +23,6 @@ import {
 const ChatView = () => {
   const { t } = useLanguage();
   const { user, role } = useAuth();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const bookingFromUrl = searchParams.get('booking');
 
@@ -267,7 +266,7 @@ const ChatView = () => {
           <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <MessageCircle className="mx-auto mb-2 h-10 w-10 text-muted-foreground/40" />
             <p className="text-sm text-muted-foreground">
-              {searchQuery ? t('no_results') || 'No matching conversations' : t('no_conversations')}
+              {searchQuery ? 'No matching conversations' : t('no_conversations')}
             </p>
           </div>
         ) : (
