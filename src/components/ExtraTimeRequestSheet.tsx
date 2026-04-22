@@ -10,9 +10,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Clock, Send } from 'lucide-react';
+import { requestExtraTime } from '@/services/workflow-service';
 
 interface ExtraTimeRequestSheetProps {
   open: boolean;
@@ -38,20 +38,25 @@ const ExtraTimeRequestSheet = ({ open, onOpenChange, bookingId, providerId }: Ex
     }
 
     setSending(true);
-    const { error } = await supabase.from('extra_time_requests').insert({
-      booking_id: bookingId,
-      provider_id: providerId,
-      reason: reason.trim(),
-      minutes: 20,
-    });
+    try {
+      await requestExtraTime({
+        bookingId,
+        providerId,
+        reason: reason.trim(),
+        minutes: 20,
+      });
 
-    setSending(false);
-    if (error) {
-      toast({ title: language === 'pt' ? 'Erro' : 'Error', description: error.message, variant: 'destructive' });
-    } else {
       toast({ title: language === 'pt' ? 'Pedido enviado!' : 'Request sent!' });
       setReason('');
       onOpenChange(false);
+    } catch (error) {
+      toast({
+        title: language === 'pt' ? 'Erro' : 'Error',
+        description: error instanceof Error ? error.message : language === 'pt' ? 'Não foi possível enviar o pedido' : 'Could not send request',
+        variant: 'destructive',
+      });
+    } finally {
+      setSending(false);
     }
   };
 

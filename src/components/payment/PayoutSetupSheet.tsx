@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
 import {
   MobileSheet,
   MobileSheetContent,
@@ -14,6 +13,7 @@ import { FloatingInput } from '@/components/ui/FloatingInput';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Building2, Loader2, Save, ShieldCheck } from 'lucide-react';
+import { upsertProviderPayoutInfo } from '@/services/profile-service';
 
 interface PayoutInfo {
   id: string;
@@ -84,12 +84,7 @@ const PayoutSetupSheet = ({ open, onOpenChange, existingInfo, onSaved }: Props) 
       date_of_birth: dob,
     };
 
-    let error;
-    if (existingInfo) {
-      ({ error } = await supabase.from('provider_payout_info').update(payload).eq('id', existingInfo.id));
-    } else {
-      ({ error } = await supabase.from('provider_payout_info').insert(payload));
-    }
+    const { error } = await upsertProviderPayoutInfo(payload, existingInfo?.id);
 
     setSaving(false);
     if (error) {
