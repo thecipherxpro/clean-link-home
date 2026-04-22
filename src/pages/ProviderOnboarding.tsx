@@ -8,11 +8,12 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { supabase } from '@/integrations/supabase/client';
 import { Camera, User, MapPin, ArrowLeft, Briefcase, Car, Bus, Bike, Footprints, PawPrint } from 'lucide-react';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { completeProviderOnboarding } from '@/services/onboarding-service';
+import { uploadAvatar } from '@/services/profile-service';
 
 const STEPS = [
   { icon: Camera, labelKey: 'profile_photo' },
@@ -74,18 +75,15 @@ const ProviderOnboarding = () => {
     if (!file || !user) return;
 
     setUploading(true);
-    const ext = file.name.split('.').pop();
-    const path = `${user.id}/avatar.${ext}`;
-
-    const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
-    if (error) {
-      toast({ title: t('error'), description: error.message, variant: 'destructive' });
+    try {
+      const publicUrl = await uploadAvatar(user.id, file);
+      setAvatarUrl(publicUrl);
+    } catch (error) {
+      toast({ title: t('error'), description: getErrorMessage(error), variant: 'destructive' });
       setUploading(false);
       return;
     }
 
-    const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path);
-    setAvatarUrl(`${publicUrl}?t=${Date.now()}`);
     setUploading(false);
   };
 
@@ -101,9 +99,9 @@ const ProviderOnboarding = () => {
     setSaving(true);
 
     try {
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .update({
+      await completeProviderOnboarding(
+        user.id,
+        {
           first_name: firstName.trim(),
           last_name: lastName.trim(),
           phone: phone.trim(),
@@ -113,30 +111,27 @@ const ProviderOnboarding = () => {
           transport,
           ok_with_pets: okWithPets,
           years_experience: yearsExperience ? parseInt(yearsExperience) : null,
-          onboarding_completed: true,
-        })
-        .eq('user_id', user.id);
-
-      if (profileError) throw profileError;
-
-      const { error: addressError } = await supabase.from('addresses').insert({
-        user_id: user.id,
-        label: address.label.trim() || 'My Address',
-        street: address.street.trim(),
-        city: address.city.trim(),
-        postal_code: address.postal_code.trim(),
-        state_province: address.state_province.trim() || null,
-        country: address.country,
-        property_type: address.property_type,
-        num_bedrooms: address.num_bedrooms,
-        has_pets: address.has_pets,
-        pet_type: address.has_pets ? address.pet_type || null : null,
-        pet_caged: address.has_pets ? address.pet_caged : false,
-        instructions: address.instructions.trim() || null,
-        is_self: true,
-      });
-
-      if (addressError) throw addressError;
+          cleaning_types: [],
+          languages_spoken: [],
+        },
+        {
+          label: address.label.trim() || 'My Address',
+          street: address.street.trim(),
+          city: address.city.trim(),
+          postal_code: address.postal_code.trim(),
+          state_province: address.state_province.trim() || null,
+          country: address.country,
+          property_type: address.property_type,
+          num_bedrooms: address.num_bedrooms,
+          has_pets: address.has_pets,
+          pet_type: address.has_pets ? address.pet_type || null : null,
+          pet_caged: address.has_pets ? address.pet_caged : false,
+          instructions: address.instructions.trim() || null,
+          is_self: true,
+          contact_name: null,
+          contact_phone: null,
+        },
+      );
 
       await refreshProfile();
       navigate('/provider');
