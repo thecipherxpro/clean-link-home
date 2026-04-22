@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+
 import { useLanguage } from '@/i18n/LanguageContext';
+import { acceptApplicationWithPayment } from '@/services/workflow-service';
 
 interface AcceptFlowState {
   isOpen: boolean;
@@ -41,16 +42,10 @@ export const useAcceptApplication = (onSuccess?: () => void) => {
   const handlePaymentConfirmed = useCallback(async () => {
     const { applicationId, providerId, bookingId } = paymentFlow;
     if (!applicationId) return;
+
     setProcessing(true);
-
     try {
-      // Accept the application
-      await supabase.from('job_applications').update({ status: 'accepted' }).eq('id', applicationId);
-      // Assign provider to booking
-      await supabase.from('bookings').update({ provider_id: providerId, status: 'accepted' }).eq('id', bookingId);
-      // Reject other pending applications
-      await supabase.from('job_applications').update({ status: 'rejected' }).eq('booking_id', bookingId).neq('id', applicationId).eq('status', 'pending');
-
+      await acceptApplicationWithPayment({ applicationId, providerId, bookingId });
       toast.success(pt ? 'Prestador aceite com sucesso!' : 'Provider accepted successfully!');
       setPaymentFlow(initialState);
       onSuccess?.();
@@ -59,11 +54,13 @@ export const useAcceptApplication = (onSuccess?: () => void) => {
     } finally {
       setProcessing(false);
     }
-  }, [paymentFlow, pt, onSuccess]);
+  }, [onSuccess, paymentFlow, pt]);
 
   const rejectApplication = useCallback(async (applicationId: string) => {
     try {
-      await supabase.from('job_applications').update({ status: 'rejected' }).eq('id', applicationId);
+      const { supabase } = await import('@/integrations/supabase/client');
+      const { error } = await supabase.from('job_applications').update({ status: 'rejected' }).eq('id', applicationId);
+      if (error) throw error;
       toast.success(pt ? 'Candidatura rejeitada' : 'Application rejected');
       return true;
     } catch {

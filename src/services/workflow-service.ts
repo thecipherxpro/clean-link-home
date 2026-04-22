@@ -38,7 +38,11 @@ export async function acceptApplicationWithPayment(params: {
   if (error) throw error;
 }
 
-export async function updateActiveBookingStatus(bookingId: string, status: BookingFull['status'], extra?: Record<string, unknown>) {
+export async function updateActiveBookingStatus(
+  bookingId: string,
+  status: BookingFull['status'],
+  extra?: Record<string, unknown>,
+) {
   const { error } = await supabase.functions.invoke('create-payment', {
     body: {
       action: 'update-booking-status',
