@@ -55,30 +55,31 @@ const ProviderDashboard = () => {
     <div className="min-h-[100dvh] pb-nav bg-background">
       <PortalHeader title={t('dashboard')} />
 
-      <div className="space-y-5 pt-2">
-        {/* ── Stats Row (Embossed) ── */}
-        <div className="mx-5 rounded-2xl bg-background shadow-emboss border border-border/20 p-5">
-          <div className="grid grid-cols-3 gap-3">
+      <div className="space-y-4 pt-2">
+        {/* ── Hero Stats Card ── */}
+        <div className="mx-5 rounded-3xl bg-foreground p-5 text-background">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-background/60 mb-3">
+            {pt ? 'Hoje' : 'Today'}
+          </p>
+          <div className="grid grid-cols-3 gap-2">
             {statItems.map((stat, i) => {
               const Icon = stat.icon;
               return (
-                <div key={i} className="flex flex-col items-center gap-1.5">
-                  <span className="flex items-center justify-center w-10 h-10 rounded-full bg-background shadow-emboss-circle border border-border/20">
-                    <Icon className="h-4.5 w-4.5 text-muted-foreground" strokeWidth={1.5} />
-                  </span>
-                  <span className="text-2xl font-bold text-foreground font-display tracking-tight">{stat.value}</span>
-                  <span className="text-[10px] font-medium text-muted-foreground text-center leading-tight">{stat.label}</span>
+                <div key={i} className={cn("flex flex-col gap-1", i > 0 && "border-l border-background/10 pl-3")}>
+                  <Icon className="h-4 w-4 text-background/50" strokeWidth={1.75} />
+                  <span className="text-[26px] font-bold font-display tracking-tight leading-none mt-1">{stat.value}</span>
+                  <span className="text-[10px] font-medium text-background/60 leading-tight">{stat.label}</span>
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* ── Find Jobs CTA (Embossed) ── */}
+        {/* ── Find Jobs CTA ── */}
         <div className="px-5">
           <button
             onClick={() => navigate('/provider/jobs')}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-foreground py-4 text-background shadow-emboss transition-transform active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-primary-foreground transition-all active:scale-[0.98] hover:opacity-95"
           >
             <Search className="h-5 w-5" strokeWidth={2.5} />
             <span className="text-base font-bold font-display tracking-tight">{t('jobs')}</span>
@@ -119,26 +120,31 @@ const ProviderDashboard = () => {
           </div>
         )}
 
-        {/* ── Menu List (Embossed) ── */}
-        <div className="px-5 space-y-2.5">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className="flex w-full items-center gap-4 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-4 transition-transform active:scale-[0.98]"
-              >
-                <span className="flex items-center justify-center w-9 h-9 rounded-full bg-background shadow-emboss-circle border border-border/20">
-                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
-                </span>
-                <span className="flex-1 text-left text-[15px] font-semibold text-foreground font-display tracking-tight">
-                  {item.label}
-                </span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
-              </button>
-            );
-          })}
+        {/* ── Menu Grid ── */}
+        <div className="px-5">
+          <div className="rounded-2xl bg-card border border-border/60 overflow-hidden">
+            {menuItems.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.path}
+                  onClick={() => navigate(item.path)}
+                  className={cn(
+                    "flex w-full items-center gap-4 px-4 py-3.5 transition-colors active:bg-muted/60",
+                    idx !== menuItems.length - 1 && "border-b border-border/50"
+                  )}
+                >
+                  <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-muted/60">
+                    <Icon className="h-4 w-4 text-foreground/70" strokeWidth={1.75} />
+                  </span>
+                  <span className="flex-1 text-left text-[15px] font-semibold text-foreground font-display tracking-tight">
+                    {item.label}
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* ── Upcoming Bookings ── */}
@@ -156,7 +162,7 @@ const ProviderDashboard = () => {
           </div>
 
           {upcoming.length === 0 ? (
-            <div className="mx-5 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-8 text-center">
+            <div className="mx-5 rounded-2xl bg-card border border-border/60 p-8 text-center">
               <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
               <p className="text-sm text-muted-foreground">{t('no_bookings')}</p>
             </div>
@@ -168,7 +174,7 @@ const ProviderDashboard = () => {
                   <button
                     key={b.id}
                     onClick={() => navigate(`/provider/active-job/${b.id}`)}
-                    className="flex w-full items-center gap-3 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-4 text-left transition-transform active:scale-[0.98]"
+                    className="flex w-full items-center gap-3 rounded-2xl bg-card border border-border/60 p-4 text-left transition-colors active:bg-muted/40"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-foreground">{pkgName}</p>
