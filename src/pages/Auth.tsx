@@ -3,18 +3,85 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { FloatingInput } from '@/components/ui/FloatingInput';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2, Home, Wrench, ArrowLeft, Check, Mail, Lock, Eye, EyeOff, Fingerprint } from 'lucide-react';
+import { Loader2, Home, Wrench, ArrowLeft, Check, Eye, EyeOff } from 'lucide-react';
 import clinlixLogo from '@/assets/clinlix-logo.png';
 import { useToast } from '@/hooks/use-toast';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-
 import { STORAGE_KEYS } from '@/lib/constants';
+
 const REMEMBER_KEY = STORAGE_KEYS.REMEMBER_EMAIL;
 type Role = 'customer' | 'provider';
 type AuthTab = 'login' | 'signup';
+
+/* ---------- Shared dark hero ---------- */
+const DarkHero = ({
+  title,
+  subtitle,
+  onBack,
+  progress,
+}: {
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  onBack?: () => void;
+  progress?: { current: number; total: number };
+}) => (
+  <div
+    className="relative px-6 pt-12 pb-8"
+    style={{
+      backgroundColor: '#0b0d17',
+      backgroundImage:
+        'radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.35) 50%, transparent 51%),' +
+        'radial-gradient(1px 1px at 70% 20%, rgba(255,255,255,0.25) 50%, transparent 51%),' +
+        'radial-gradient(1px 1px at 85% 60%, rgba(255,255,255,0.3) 50%, transparent 51%),' +
+        'radial-gradient(1px 1px at 35% 75%, rgba(255,255,255,0.2) 50%, transparent 51%),' +
+        'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),' +
+        'linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)',
+      backgroundSize: 'auto, auto, auto, auto, 40px 40px, 40px 40px',
+    }}
+  >
+    <div className="flex items-center justify-between">
+      {onBack ? (
+        <button
+          onClick={onBack}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur active:scale-95 transition"
+          aria-label="Back"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+      ) : (
+        <div className="flex items-center gap-2">
+          <img src={clinlixLogo} alt="Clinlix" className="h-7 w-7 rounded-md object-contain" />
+          <span className="text-xl font-bold tracking-tight text-white">Clinlix</span>
+        </div>
+      )}
+      {progress && (
+        <span className="text-[12px] font-medium text-white/70">
+          {progress.current} / {progress.total}
+        </span>
+      )}
+    </div>
+
+    {progress && (
+      <div className="mt-5 flex gap-1.5">
+        {Array.from({ length: progress.total }).map((_, i) => (
+          <div
+            key={i}
+            className={cn(
+              'h-1.5 flex-1 rounded-full transition-colors',
+              i < progress.current ? 'bg-[#5b8cff]' : 'bg-white/15'
+            )}
+          />
+        ))}
+      </div>
+    )}
+
+    <h1 className="mt-10 text-[36px] font-bold leading-[1.15] tracking-tight text-white">
+      {title}
+    </h1>
+    {subtitle && <p className="mt-4 text-[15px] text-white/85">{subtitle}</p>}
+  </div>
+);
 
 const Auth = () => {
   const [tab, setTab] = useState<AuthTab>('login');
@@ -25,8 +92,6 @@ const Auth = () => {
   const [loginPassword, setLoginPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [emailFocused, setEmailFocused] = useState(false);
-  const [passwordFocused, setPasswordFocused] = useState(false);
 
   // Signup fields
   const [role, setRole] = useState<Role | null>(null);
@@ -47,9 +112,7 @@ const Auth = () => {
 
   useEffect(() => {
     if (!initialized) return;
-    if (user && userRole) {
-      navigate('/redirect', { replace: true });
-    }
+    if (user && userRole) navigate('/redirect', { replace: true });
   }, [user, userRole, initialized, navigate]);
 
   useEffect(() => {
@@ -63,11 +126,8 @@ const Auth = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    if (rememberMe) {
-      localStorage.setItem(REMEMBER_KEY, loginEmail);
-    } else {
-      localStorage.removeItem(REMEMBER_KEY);
-    }
+    if (rememberMe) localStorage.setItem(REMEMBER_KEY, loginEmail);
+    else localStorage.removeItem(REMEMBER_KEY);
     try {
       await signIn(loginEmail, loginPassword);
       navigate('/redirect');
@@ -114,353 +174,271 @@ const Auth = () => {
   };
 
   const totalSignupSteps = 3;
-  const emailActive = emailFocused || loginEmail !== '';
-  const passwordActive = passwordFocused || loginPassword !== '';
+  const primaryBtn =
+    'flex h-[60px] w-full items-center justify-center rounded-2xl bg-[#3b6dff] text-[17px] font-semibold text-white shadow-[0_10px_28px_-10px_rgba(59,109,255,0.65)] transition-all active:scale-[0.98] disabled:opacity-60';
 
-  // Signup steps (unchanged)
+  /* ---------- Signup steps 1-3 ---------- */
   if (tab === 'signup' && signupStep > 0) {
     return (
-      <div className="flex min-h-[100dvh] flex-col bg-background">
-        <div className="flex items-center gap-3 px-6 pt-12 pb-4">
-          <button onClick={() => setSignupStep(signupStep - 1)} className="rounded-lg p-2 hover:bg-accent active:scale-95 transition-transform">
-            <ArrowLeft className="h-5 w-5 text-foreground" />
-          </button>
-          <div className="flex flex-1 gap-1.5">
-            {Array.from({ length: totalSignupSteps }).map((_, i) => (
-              <div
-                key={i}
-                className={cn(
-                  'h-1.5 flex-1 rounded-full transition-colors',
-                  i < signupStep ? 'bg-primary' : 'bg-border'
-                )}
-              />
-            ))}
-          </div>
-          <span className="text-xs text-muted-foreground">{t('step')} {signupStep} {t('of')} {totalSignupSteps}</span>
-        </div>
+      <div className="flex min-h-[100dvh] flex-col bg-[#0b0d17]">
+        <DarkHero
+          onBack={() => setSignupStep(signupStep - 1)}
+          progress={{ current: signupStep, total: totalSignupSteps }}
+          title={
+            signupStep === 1 ? (language === 'pt' ? <>Suas<br />informações</> : <>Your<br />Information</>)
+            : signupStep === 2 ? (language === 'pt' ? <>Detalhes da<br />conta</> : <>Account<br />Details</>)
+            : (language === 'pt' ? <>Revise e<br />confirme</> : <>Review &<br />Confirm</>)
+          }
+        />
 
-        <div className="flex flex-1 flex-col px-6 pb-12">
-          <div className="mx-auto w-full max-w-sm">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={signupStep}
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -30 }}
-                transition={{ duration: 0.2 }}
-              >
-                {signupStep === 1 && (
-                  <>
-                    <h2 className="mb-6 text-2xl font-bold text-foreground">{t('personal_info')}</h2>
-                    <div className="space-y-4">
-                      <FloatingInput label={t('first_name')} value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
-                      <FloatingInput label={t('last_name')} value={lastName} onChange={(e) => setLastName(e.target.value)} required />
-                      <FloatingInput label={t('phone')} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-                      <div>
-                        <label className="mb-2 block text-sm font-medium text-foreground">{t('country')}</label>
-                        <div className="flex gap-3">
-                          {(['PT', 'CA'] as const).map((c) => (
-                            <button
-                              key={c}
-                              type="button"
-                              onClick={() => setCountry(c)}
-                              className={cn(
-                                'flex flex-1 items-center justify-center gap-2 rounded-xl border-2 py-3 text-sm font-medium transition-all',
-                                country === c ? 'border-primary bg-secondary text-primary' : 'border-border bg-card text-muted-foreground hover:border-primary/50'
-                              )}
-                            >
-                              {country === c && <Check className="h-4 w-4" />}
-                              {c === 'PT' ? t('portugal') : t('canada')}
-                            </button>
-                          ))}
-                        </div>
+        <div className="flex-1 bg-white px-6 pt-8 pb-10">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={signupStep}
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -30 }}
+              transition={{ duration: 0.2 }}
+            >
+              {signupStep === 1 && (
+                <>
+                  <div className="space-y-4">
+                    <FloatingInput label={t('first_name')} value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+                    <FloatingInput label={t('last_name')} value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+                    <FloatingInput label={t('phone')} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                    <div>
+                      <label className="mb-2 block text-[13px] font-medium text-neutral-500">{t('country')}</label>
+                      <div className="flex gap-3">
+                        {(['PT', 'CA'] as const).map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() => setCountry(c)}
+                            className={cn(
+                              'flex flex-1 items-center justify-center gap-2 rounded-xl border-2 py-3 text-[14px] font-medium transition-all',
+                              country === c ? 'border-[#3b6dff] bg-[#3b6dff]/5 text-[#3b6dff]' : 'border-neutral-200 bg-white text-neutral-500'
+                            )}
+                          >
+                            {country === c && <Check className="h-4 w-4" />}
+                            {c === 'PT' ? t('portugal') : t('canada')}
+                          </button>
+                        ))}
                       </div>
                     </div>
-                    <Button
-                      className="mt-8 w-full rounded-2xl py-7 text-base font-bold bg-foreground text-background hover:bg-foreground/90 shadow-none"
-                      onClick={() => setSignupStep(2)}
-                      disabled={!firstName || !lastName}
-                    >
-                      {t('next')}
-                    </Button>
-                  </>
-                )}
+                  </div>
+                  <button className={cn(primaryBtn, 'mt-8')} onClick={() => setSignupStep(2)} disabled={!firstName || !lastName}>
+                    {t('next')}
+                  </button>
+                </>
+              )}
 
-                {signupStep === 2 && (
-                  <>
-                    <h2 className="mb-6 text-2xl font-bold text-foreground">{t('create_account')}</h2>
-                    <div className="space-y-4">
-                      <FloatingInput label={t('email')} type="email" value={signupEmail} onChange={(e) => setSignupEmail(e.target.value)} required autoComplete="email" />
-                      <FloatingInput label={t('password')} type="password" value={signupPassword} onChange={(e) => setSignupPassword(e.target.value)} required autoComplete="new-password" />
-                      <FloatingInput label={t('confirm_password')} type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
-                    </div>
-                    <Button
-                      className="mt-8 w-full rounded-2xl py-7 text-base font-bold bg-foreground text-background hover:bg-foreground/90 shadow-none"
-                      onClick={() => setSignupStep(3)}
-                      disabled={!signupEmail || !signupPassword || !confirmPassword}
-                    >
-                      {t('next')}
-                    </Button>
-                  </>
-                )}
+              {signupStep === 2 && (
+                <>
+                  <div className="space-y-4">
+                    <FloatingInput label={t('email')} type="email" value={signupEmail} onChange={(e) => setSignupEmail(e.target.value)} required autoComplete="email" />
+                    <FloatingInput label={t('password')} type="password" value={signupPassword} onChange={(e) => setSignupPassword(e.target.value)} required autoComplete="new-password" />
+                    <FloatingInput label={t('confirm_password')} type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+                  </div>
+                  <button
+                    className={cn(primaryBtn, 'mt-8')}
+                    onClick={() => setSignupStep(3)}
+                    disabled={!signupEmail || !signupPassword || !confirmPassword}
+                  >
+                    {t('next')}
+                  </button>
+                </>
+              )}
 
-                {signupStep === 3 && (
-                  <>
-                    <h2 className="mb-6 text-2xl font-bold text-foreground">{language === 'pt' ? 'Revise seus dados' : 'Review your details'}</h2>
-                    <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">{t('first_name')}</span>
-                        <span className="text-sm font-medium text-foreground">{firstName}</span>
+              {signupStep === 3 && (
+                <>
+                  <div className="space-y-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-5">
+                    {[
+                      [t('first_name'), firstName],
+                      [t('last_name'), lastName],
+                      [t('email'), signupEmail],
+                      [t('country'), country === 'PT' ? t('portugal') : t('canada')],
+                      [language === 'pt' ? 'Perfil' : 'Role', role === 'customer' ? t('customer') : t('provider')],
+                    ].map(([k, v]) => (
+                      <div key={k} className="flex justify-between">
+                        <span className="text-[14px] text-neutral-500">{k}</span>
+                        <span className="text-[14px] font-medium text-neutral-900">{v}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">{t('last_name')}</span>
-                        <span className="text-sm font-medium text-foreground">{lastName}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">{t('email')}</span>
-                        <span className="text-sm font-medium text-foreground">{signupEmail}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">{t('country')}</span>
-                        <span className="text-sm font-medium text-foreground">{country === 'PT' ? t('portugal') : t('canada')}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-muted-foreground">{language === 'pt' ? 'Perfil' : 'Role'}</span>
-                        <span className="text-sm font-medium text-foreground">{role === 'customer' ? t('customer') : t('provider')}</span>
-                      </div>
-                    </div>
-                    <Button
-                      className="mt-8 w-full rounded-2xl py-7 text-base font-bold bg-foreground text-background hover:bg-foreground/90 shadow-none"
-                      onClick={handleSignup}
-                      disabled={loading}
-                    >
-                      {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : t('signup')}
-                    </Button>
-                  </>
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
+                    ))}
+                  </div>
+                  <button className={cn(primaryBtn, 'mt-8')} onClick={handleSignup} disabled={loading}>
+                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : t('signup')}
+                  </button>
+                </>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     );
   }
 
-  // Main auth screen
+  /* ---------- Main: login or role select ---------- */
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-background">
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-6 pt-14 pb-2">
-        <img src={clinlixLogo} alt="Clinlix" className="h-12 w-12 rounded-2xl object-contain" />
-        <span className="text-2xl font-extrabold tracking-tight text-foreground">Clinlix</span>
-      </div>
-
-      {/* Content */}
-      <div className="flex flex-1 flex-col px-6 pb-10">
-        <div className="mx-auto w-full max-w-sm">
-          <AnimatePresence mode="wait">
-            {tab === 'login' ? (
-              <motion.div
-                key="login"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.2 }}
+    <div className="flex min-h-[100dvh] flex-col bg-[#0b0d17]">
+      <DarkHero
+        title={
+          tab === 'login'
+            ? (language === 'pt' ? <>Entre na sua<br />Conta</> : <>Sign in to your<br />Account</>)
+            : (language === 'pt' ? <>Crie sua<br />Conta</> : <>Create your<br />Account</>)
+        }
+        subtitle={
+          tab === 'login' ? (
+            <>
+              {language === 'pt' ? 'Não tem uma conta?' : "Don't have an account?"}{' '}
+              <button
+                onClick={() => { setTab('signup'); setSignupStep(0); }}
+                className="font-semibold text-[#5b8cff] underline underline-offset-4"
               >
-                <h1 className="mb-1 mt-6 text-3xl font-bold text-foreground">{t('welcome_back')}</h1>
-                <p className="mb-8 text-muted-foreground">
-                  {language === 'pt' ? 'Faça login na sua conta para continuar.' : 'Sign in to your account to continue.'}
-                </p>
-
-                <form onSubmit={handleLogin} className="space-y-4">
-                  {/* Email field */}
-                  <fieldset
-                    className={cn(
-                      'relative flex items-center gap-3 rounded-2xl px-4 transition-all duration-200 min-h-[60px] m-0',
-                      emailActive
-                        ? 'border-[2.5px] border-foreground bg-background'
-                        : 'border-2 border-transparent bg-muted/60'
-                    )}
-                  >
-                    {emailActive && (
-                      <legend className="ml-2 px-1.5 text-[13px] font-semibold text-foreground">
-                        {language === 'pt' ? 'Endereço de email' : 'Email address'}
-                      </legend>
-                    )}
-                    <Mail className="h-5 w-5 shrink-0 text-muted-foreground/60" />
-                    <div className="relative flex-1 flex items-center">
-                      {!emailActive && (
-                        <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-base text-muted-foreground">
-                          {language === 'pt' ? 'Endereço de email' : 'Email address'}
-                        </span>
-                      )}
-                      <input
-                        type="email"
-                        value={loginEmail}
-                        onChange={(e) => setLoginEmail(e.target.value)}
-                        onFocus={() => setEmailFocused(true)}
-                        onBlur={() => setEmailFocused(false)}
-                        required
-                        autoComplete="email"
-                        placeholder={emailActive ? 'you@example.com' : ''}
-                        className="w-full bg-transparent text-base text-foreground outline-none py-2 placeholder:text-muted-foreground/50"
-                      />
-                    </div>
-                  </fieldset>
-
-                  {/* Password field */}
-                  <fieldset
-                    className={cn(
-                      'relative flex items-center gap-3 rounded-2xl px-4 transition-all duration-200 min-h-[60px] m-0',
-                      passwordActive
-                        ? 'border-[2.5px] border-foreground bg-background'
-                        : 'border-2 border-transparent bg-muted/60'
-                    )}
-                  >
-                    {passwordActive && (
-                      <legend className="ml-2 px-1.5 text-[13px] font-semibold text-foreground">
-                        {t('password')}
-                      </legend>
-                    )}
-                    <Lock className="h-5 w-5 shrink-0 text-muted-foreground/60" />
-                    <div className="relative flex-1 flex items-center">
-                      {!passwordActive && (
-                        <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-base text-muted-foreground">
-                          {t('password')}
-                        </span>
-                      )}
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        onFocus={() => setPasswordFocused(true)}
-                        onBlur={() => setPasswordFocused(false)}
-                        required
-                        autoComplete="current-password"
-                        className="w-full bg-transparent text-base text-foreground outline-none py-2"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      tabIndex={-1}
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="shrink-0 p-1 text-muted-foreground/60 hover:text-foreground transition-colors"
-                    >
-                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                    </button>
-                  </fieldset>
-
-                  {/* Remember me + Forgot */}
-                  <div className="flex items-center justify-between pt-1">
-                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                      <Checkbox
-                        checked={rememberMe}
-                        onCheckedChange={(checked) => setRememberMe(checked === true)}
-                        className="rounded border-muted-foreground/40 h-5 w-5"
-                      />
-                      <span className="text-sm text-muted-foreground">
-                        {language === 'pt' ? 'Lembrar-me' : 'Remember me'}
-                      </span>
-                    </label>
-                    <Link to="/forgot-password" className="text-sm font-bold text-foreground">
-                      {language === 'pt' ? 'Esqueceu a senha?' : 'Forgot password?'}
-                    </Link>
-                  </div>
-
-                  {/* Sign In + Biometric */}
-                  <div className="flex items-center gap-3 pt-3">
-                    <Button
-                      type="submit"
-                      disabled={loading}
-                      className="flex-1 rounded-2xl py-7 text-base font-bold bg-foreground text-background hover:bg-foreground/90 shadow-none"
-                    >
-                      {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (language === 'pt' ? 'Entrar' : 'Sign In')}
-                    </Button>
-                    <button
-                      type="button"
-                      className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-2xl border-2 border-border bg-background transition-colors hover:bg-muted"
-                    >
-                      <Fingerprint className="h-7 w-7 text-muted-foreground" />
-                    </button>
-                  </div>
-                </form>
-
-                {/* Divider */}
-                <div className="flex items-center gap-4 py-6">
-                  <div className="h-px flex-1 bg-border" />
-                  <span className="text-sm text-muted-foreground">{language === 'pt' ? 'ou' : 'or'}</span>
-                  <div className="h-px flex-1 bg-border" />
-                </div>
-
-                {/* Create Account */}
-                <p className="text-center text-sm text-muted-foreground">
-                  {language === 'pt' ? 'Não tem uma conta?' : "Don't have an account?"}{' '}
-                  <button onClick={() => { setTab('signup'); setSignupStep(0); }} className="font-bold text-foreground">
-                    {language === 'pt' ? 'Criar Conta' : 'Create Account'}
-                  </button>
-                </p>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="signup-role"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.2 }}
+                {language === 'pt' ? 'Cadastre-se' : 'Sign Up'}
+              </button>
+            </>
+          ) : (
+            <>
+              {language === 'pt' ? 'Já tem uma conta?' : 'Already have an account?'}{' '}
+              <button
+                onClick={() => setTab('login')}
+                className="font-semibold text-[#5b8cff] underline underline-offset-4"
               >
-                <h1 className="mb-2 mt-6 text-3xl font-bold text-foreground">{t('create_account')}</h1>
-                <p className="mb-8 text-muted-foreground">{t('select_role')}</p>
+                {language === 'pt' ? 'Entrar' : 'Sign In'}
+              </button>
+            </>
+          )
+        }
+      />
 
-                <div className="space-y-3">
-                  <button
-                    onClick={() => { setRole('customer'); setSignupStep(1); }}
-                    className={cn(
-                      'flex w-full items-center gap-4 rounded-2xl border-2 p-5 text-left transition-all active:scale-[0.98]',
-                      'border-border bg-card hover:border-primary/50'
-                    )}
-                  >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                      <Home className="h-6 w-6 text-primary" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-foreground">{t('customer')}</p>
-                      <p className="text-sm text-muted-foreground">{t('customer_desc')}</p>
-                    </div>
-                  </button>
+      <div className="flex-1 bg-white px-6 pt-8 pb-10">
+        <AnimatePresence mode="wait">
+          {tab === 'login' ? (
+            <motion.form
+              key="login"
+              onSubmit={handleLogin}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-5"
+            >
+              <div className="space-y-2">
+                <label className="text-[15px] text-neutral-500">{t('email')}</label>
+                <input
+                  type="email"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-[18px] text-[15px] text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors focus:border-[#3b6dff]"
+                />
+              </div>
 
+              <div className="space-y-2">
+                <label className="text-[15px] text-neutral-500">{t('password')}</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                    placeholder="••••••••"
+                    className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-[18px] pr-12 text-[15px] text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors focus:border-[#3b6dff]"
+                  />
                   <button
-                    onClick={() => { setRole('provider'); setSignupStep(1); }}
-                    className={cn(
-                      'flex w-full items-center gap-4 rounded-2xl border-2 p-5 text-left transition-all active:scale-[0.98]',
-                      'border-border bg-card hover:border-primary/50'
-                    )}
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-neutral-400"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-                      <Wrench className="h-6 w-6 text-primary" />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-foreground">{t('provider')}</p>
-                      <p className="text-sm text-muted-foreground">{t('provider_desc')}</p>
-                    </div>
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                   </button>
                 </div>
+              </div>
 
-                {/* Back to login */}
-                <div className="flex items-center gap-4 py-6">
-                  <div className="h-px flex-1 bg-border" />
-                  <span className="text-sm text-muted-foreground">{language === 'pt' ? 'ou' : 'or'}</span>
-                  <div className="h-px flex-1 bg-border" />
-                </div>
-                <p className="text-center text-sm text-muted-foreground">
-                  {language === 'pt' ? 'Já tem uma conta?' : 'Already have an account?'}{' '}
-                  <button onClick={() => setTab('login')} className="font-bold text-foreground">
-                    {language === 'pt' ? 'Entrar' : 'Sign In'}
+              <div className="flex items-center justify-between pt-1">
+                <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={rememberMe}
+                    onClick={() => setRememberMe((v) => !v)}
+                    className={cn(
+                      'h-[22px] w-[22px] rounded border-2 transition-colors flex items-center justify-center',
+                      rememberMe ? 'bg-[#3b6dff] border-[#3b6dff]' : 'bg-white border-neutral-300'
+                    )}
+                  >
+                    {rememberMe && (
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-white" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    )}
                   </button>
-                </p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+                  <span className="text-[15px] text-neutral-600">
+                    {language === 'pt' ? 'Lembrar-me' : 'Remember me'}
+                  </span>
+                </label>
+                <Link to="/forgot-password" className="text-[15px] font-semibold text-[#3b6dff]">
+                  {language === 'pt' ? 'Esqueceu a senha?' : 'Forgot Password ?'}
+                </Link>
+              </div>
+
+              <button type="submit" disabled={loading} className={cn(primaryBtn, 'mt-6')}>
+                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : (language === 'pt' ? 'Entrar' : 'Log In')}
+              </button>
+
+              <p className="mt-10 text-center text-[13px] leading-relaxed text-neutral-500">
+                {language === 'pt' ? (
+                  <>Ao entrar, você concorda com os <span className="font-semibold text-neutral-800">Termos de Serviço</span> e <span className="font-semibold text-neutral-800">Política de Privacidade</span></>
+                ) : (
+                  <>By signing up, you agree to the <span className="font-semibold text-neutral-800">Terms of Service</span> and <span className="font-semibold text-neutral-800">Data Processing Agreement</span></>
+                )}
+              </p>
+            </motion.form>
+          ) : (
+            <motion.div
+              key="signup-role"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.2 }}
+            >
+              <p className="mb-5 text-[15px] text-neutral-500">{t('select_role')}</p>
+
+              <div className="space-y-3">
+                <button
+                  onClick={() => { setRole('customer'); setSignupStep(1); }}
+                  className="flex w-full items-center gap-4 rounded-2xl border-2 border-neutral-200 bg-white p-5 text-left transition-all active:scale-[0.98] hover:border-[#3b6dff]"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#3b6dff]/10">
+                    <Home className="h-6 w-6 text-[#3b6dff]" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-neutral-900">{t('customer')}</p>
+                    <p className="text-[13px] text-neutral-500">{t('customer_desc')}</p>
+                  </div>
+                </button>
+
+                <button
+                  onClick={() => { setRole('provider'); setSignupStep(1); }}
+                  className="flex w-full items-center gap-4 rounded-2xl border-2 border-neutral-200 bg-white p-5 text-left transition-all active:scale-[0.98] hover:border-[#3b6dff]"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#3b6dff]/10">
+                    <Wrench className="h-6 w-6 text-[#3b6dff]" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-neutral-900">{t('provider')}</p>
+                    <p className="text-[13px] text-neutral-500">{t('provider_desc')}</p>
+                  </div>
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
