@@ -129,26 +129,31 @@ const CustomerHome = () => {
           </div>
         )}
 
-        {/* ── Menu List (Embossed) ── */}
-        <div className="px-5 space-y-2.5">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className="flex w-full items-center gap-4 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-4 transition-transform active:scale-[0.98]"
-              >
-                <span className="flex items-center justify-center w-9 h-9 rounded-full bg-background shadow-emboss-circle border border-border/20">
-                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
-                </span>
-                <span className="flex-1 text-left text-[15px] font-semibold text-foreground font-display tracking-tight">
-                  {item.label}
-                </span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
-              </button>
-            );
-          })}
+        {/* ── Menu Grid ── */}
+        <div className="px-5">
+          <div className="rounded-2xl bg-card border border-border/60 overflow-hidden">
+            {menuItems.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.path}
+                  onClick={() => navigate(item.path)}
+                  className={cn(
+                    "flex w-full items-center gap-4 px-4 py-3.5 transition-colors active:bg-muted/60",
+                    idx !== menuItems.length - 1 && "border-b border-border/50"
+                  )}
+                >
+                  <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-muted/60">
+                    <Icon className="h-4 w-4 text-foreground/70" strokeWidth={1.75} />
+                  </span>
+                  <span className="flex-1 text-left text-[15px] font-semibold text-foreground font-display tracking-tight">
+                    {item.label}
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* ── Recent Activity ── */}
