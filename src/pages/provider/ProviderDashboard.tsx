@@ -162,7 +162,7 @@ const ProviderDashboard = () => {
           </div>
 
           {upcoming.length === 0 ? (
-            <div className="mx-5 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-8 text-center">
+            <div className="mx-5 rounded-2xl bg-card border border-border/60 p-8 text-center">
               <Calendar className="mx-auto mb-2 h-10 w-10 text-muted-foreground/30" />
               <p className="text-sm text-muted-foreground">{t('no_bookings')}</p>
             </div>
@@ -174,7 +174,7 @@ const ProviderDashboard = () => {
                   <button
                     key={b.id}
                     onClick={() => navigate(`/provider/active-job/${b.id}`)}
-                    className="flex w-full items-center gap-3 rounded-2xl bg-background shadow-emboss-sm border border-border/20 p-4 text-left transition-transform active:scale-[0.98]"
+                    className="flex w-full items-center gap-3 rounded-2xl bg-card border border-border/60 p-4 text-left transition-colors active:bg-muted/40"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-foreground">{pkgName}</p>
