@@ -109,28 +109,33 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-card border-b border-border/30">
-        <div className="flex items-center justify-between px-5 py-3">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
+      <header className="sticky top-0 z-40 safe-top bg-background/95 backdrop-blur-xl border-b border-border/50">
+        <div className="flex items-center justify-between px-4 h-14">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             {showBack && (
               <button
-                onClick={handleBack}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]"
+                onClick={() => { haptic(); handleBack(); }}
+                className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors active:bg-muted active:scale-95 text-foreground"
+                aria-label="Back"
               >
-                <BackIcon className="w-[20px] h-[20px]" />
+                <BackIcon className="w-[22px] h-[22px]" />
               </button>
             )}
-            <h1 className="truncate text-[17px] font-semibold text-foreground">{title}</h1>
+            <h1 className="truncate text-[17px] font-semibold tracking-[-0.01em] text-foreground">{title}</h1>
           </div>
-          <div className="flex items-center gap-0.5">
-            <button className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]" aria-label={t('notifications')}>
-              <BellIcon className="h-5 w-5" />
+          <div className="flex items-center gap-0.5 -mr-1">
+            <button
+              className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-muted active:scale-95 text-foreground"
+              aria-label={t('notifications')}
+            >
+              <BellIcon className="h-[20px] w-[20px]" />
             </button>
             <button
               onClick={() => { haptic(); setSheetOpen(true); }}
-              className="flex h-9 w-9 items-center justify-center rounded-full transition-colors active:bg-accent/60 active:scale-95 text-[hsl(var(--purple-icon))]"
+              className="flex h-10 w-10 items-center justify-center rounded-full transition-colors active:bg-muted active:scale-95 text-foreground"
+              aria-label={t('settings')}
             >
-              <MenuIcon className="h-5 w-5" />
+              <MenuIcon className="h-[20px] w-[20px]" />
             </button>
           </div>
         </div>
