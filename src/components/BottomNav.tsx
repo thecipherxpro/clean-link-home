@@ -50,14 +50,13 @@ const BottomNav = () => {
 
   const items = role === 'admin' ? adminItems : role === 'provider' ? providerItems : customerItems;
 
-  // GSAP entrance — slide up from bottom
   useEffect(() => {
     if (!navRef.current || hasAnimated.current) return;
     hasAnimated.current = true;
     gsap.fromTo(
       navRef.current,
-      { y: 80, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out', delay: 0.2 }
+      { y: 60, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out', delay: 0.15 }
     );
   }, []);
 
@@ -71,54 +70,57 @@ const BottomNav = () => {
   };
 
   return (
-    <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-50 safe-bottom" style={{ opacity: 0 }}>
-      {/* Outer neumorphic container — matches reference pill shape */}
-      <div className="mx-3 mb-2 rounded-[28px] bg-card shadow-nav-outer border border-border/50">
-        {/* Inner inset tray */}
-        <div className="mx-1.5 my-1.5 rounded-[22px] shadow-nav-inset bg-background/60 px-2 py-2">
-          <div
-            className={cn('grid items-center', role === 'admin' ? 'grid-cols-5' : 'grid-cols-4')}
-            role="navigation"
-            aria-label="Bottom navigation"
-          >
-            {items.map((item) => {
-              const isActive = location.pathname === item.path;
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.path}
-                  onClick={() => handleNav(item.path)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className="flex flex-col items-center justify-center gap-1 active:scale-[0.95] transition-transform"
+    <nav
+      ref={navRef}
+      className="fixed bottom-0 left-0 right-0 z-50 safe-bottom"
+      style={{ opacity: 0 }}
+      role="navigation"
+      aria-label="Bottom navigation"
+    >
+      {/* Flat, modern bar — hairline top border, frosted background */}
+      <div className="border-t border-border/60 bg-card/95 backdrop-blur-xl">
+        <div
+          className={cn(
+            'grid items-stretch px-1 pt-1.5 pb-1',
+            role === 'admin' ? 'grid-cols-5' : 'grid-cols-4'
+          )}
+        >
+          {items.map((item) => {
+            const isActive = location.pathname === item.path;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.path}
+                onClick={() => handleNav(item.path)}
+                aria-current={isActive ? 'page' : undefined}
+                className="group relative flex flex-col items-center justify-center gap-[3px] py-1.5 active:scale-[0.94] transition-transform"
+              >
+                {/* Active indicator pill */}
+                <span
+                  className={cn(
+                    'flex h-7 min-w-[44px] items-center justify-center rounded-full px-3 transition-all duration-200',
+                    isActive ? 'bg-primary/12' : 'bg-transparent'
+                  )}
                 >
-                  {/* Circle icon button — neumorphic raised or pressed */}
-                  <span
+                  <Icon
                     className={cn(
-                      'inline-flex h-[42px] w-[42px] items-center justify-center rounded-full border transition-shadow duration-200',
-                      isActive
-                        ? 'shadow-nav-circle-active bg-card border-border/60 text-foreground'
-                        : 'shadow-nav-circle bg-card border-border/40 text-muted-foreground'
+                      'h-[20px] w-[20px] transition-colors',
+                      isActive ? 'text-primary' : 'text-muted-foreground'
                     )}
-                  >
-                    <Icon
-                      className="h-[18px] w-[18px]"
-                      strokeWidth={isActive ? 2.3 : 1.8}
-                      fill={isActive ? 'currentColor' : 'none'}
-                      fillOpacity={isActive ? 0.12 : 0}
-                    />
-                  </span>
-                  <span
-                    className={cn(
-                      'text-[9.5px] font-semibold leading-none tracking-[-0.03em]',
-                      isActive ? 'text-foreground' : 'text-muted-foreground'
-                    )}
-                  >
-                    {item.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                    strokeWidth={isActive ? 2.2 : 1.8}
+                  />
+                </span>
+                <span
+                  className={cn(
+                    'text-[10px] leading-none tracking-[-0.01em] transition-colors',
+                    isActive ? 'text-primary font-semibold' : 'text-muted-foreground font-medium'
+                  )}
+                >
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </nav>
