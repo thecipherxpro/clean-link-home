@@ -76,51 +76,46 @@ const CustomerHome = () => {
           </h1>
         </div>
 
-        {/* ── Stat Chips Card (gradient) ── */}
-        <div className="px-5">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-primary/80 p-5 text-primary-foreground shadow-[0_10px_30px_-12px_hsl(var(--primary)/0.5)]">
-            {/* decorative blobs */}
-            <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-12 -left-6 h-28 w-28 rounded-full bg-white/5 blur-2xl" />
+        {/* ── Overview header + Book CTA ── */}
+        <div className="px-5 flex items-center justify-between">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {pt ? 'Visão geral' : 'Overview'}
+          </h3>
+          <button
+            onClick={() => navigate('/customer/book')}
+            className="flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground transition active:scale-95"
+          >
+            <Plus className="h-3 w-3" strokeWidth={3} />
+            {t('book_now')}
+          </button>
+        </div>
 
-            <div className="relative flex items-center justify-between mb-4">
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-wider opacity-70">
-                  {pt ? 'Visão geral' : 'Overview'}
+        {/* ── Native-style Stat Cards (3 separate tiles) ── */}
+        <div className="px-5 grid grid-cols-3 gap-2.5">
+          {statItems.map((stat, i) => {
+            const Icon = stat.icon;
+            const tones = [
+              'bg-primary/10 text-primary',
+              'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+              'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+            ];
+            return (
+              <div
+                key={i}
+                className="relative rounded-2xl border border-border/60 bg-card p-3.5 overflow-hidden"
+              >
+                <span className={cn('mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl', tones[i])}>
+                  <Icon className="h-4 w-4" strokeWidth={2.25} />
+                </span>
+                <p className="text-[22px] font-bold font-display tracking-tight leading-none text-foreground">
+                  {stat.value}
                 </p>
-                <p className="mt-0.5 text-[15px] font-semibold opacity-95">
-                  {pt ? 'Sua atividade' : 'Your activity'}
+                <p className="mt-1 text-[10px] font-medium text-muted-foreground leading-tight">
+                  {stat.label}
                 </p>
               </div>
-              <button
-                onClick={() => navigate('/customer/book')}
-                className="flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur px-3 py-1.5 text-[12px] font-semibold transition active:scale-95 hover:bg-white/25"
-              >
-                <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
-                {t('book_now')}
-              </button>
-            </div>
-
-            <div className="relative grid grid-cols-3 gap-3">
-              {statItems.map((stat, i) => {
-                const Icon = stat.icon;
-                return (
-                  <div
-                    key={i}
-                    className="rounded-2xl bg-white/12 backdrop-blur-sm border border-white/15 p-3"
-                  >
-                    <Icon className="h-4 w-4 opacity-80 mb-2" strokeWidth={2} />
-                    <span className="block text-[22px] font-bold font-display tracking-tight leading-none">
-                      {stat.value}
-                    </span>
-                    <span className="mt-1 block text-[10px] font-medium opacity-75 leading-tight">
-                      {stat.label}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+            );
+          })}
         </div>
 
         {/* ── Active Job Banner ── */}
