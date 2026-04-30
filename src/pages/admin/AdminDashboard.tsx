@@ -28,41 +28,57 @@ const AdminDashboard = () => {
 
   return (
     <div className="space-y-4">
-      {/* ── Hero Stats Card ── */}
-      <div className="rounded-3xl bg-foreground p-5 text-background">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-background/60 mb-3">
+      {/* ── Overview header ── */}
+      <div className="flex items-center justify-between">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Overview
-        </p>
-        <div className="grid grid-cols-3 gap-2">
-          {statItems.map((stat, i) => {
-            const Icon = stat.icon;
-            return (
-              <div key={i} className={`flex flex-col gap-1 ${i > 0 ? 'border-l border-background/10 pl-3' : ''}`}>
-                <Icon className="h-4 w-4 text-background/50" strokeWidth={1.75} />
-                <span className="text-[26px] font-bold font-display tracking-tight leading-none mt-1">{stat.value}</span>
-                <span className="text-[10px] font-medium text-background/60 leading-tight">{stat.label}</span>
-              </div>
-            );
-          })}
-        </div>
+        </h3>
       </div>
 
-      {/* ── Revenue Card ── */}
-      <div className="rounded-2xl bg-card border border-border/60 p-5">
-        <div className="flex items-center gap-3">
-          <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-muted/60">
-            <DollarSign className="h-5 w-5 text-foreground/70" strokeWidth={1.75} />
-          </span>
-          <div className="flex-1">
-            <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Revenue</p>
-            <p className="text-2xl font-bold text-foreground font-display tracking-tight">€{stats.revenue.toFixed(2)}</p>
-          </div>
-          <button onClick={() => navigate('/admin/analytics')} className="text-xs font-medium text-primary flex items-center gap-1">
-            Details
-            <ChevronRight className="h-3 w-3" />
-          </button>
-        </div>
+      {/* ── Native-style Stat Cards ── */}
+      <div className="grid grid-cols-3 gap-2.5">
+        {statItems.map((stat, i) => {
+          const Icon = stat.icon;
+          const tones = [
+            'bg-primary/10 text-primary',
+            'bg-blue-500/10 text-blue-600 dark:text-blue-400',
+            'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+          ];
+          return (
+            <div
+              key={i}
+              className="relative rounded-2xl border border-border/60 bg-card p-3.5 overflow-hidden"
+            >
+              <span className={`mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl ${tones[i]}`}>
+                <Icon className="h-4 w-4" strokeWidth={2.25} />
+              </span>
+              <p className="text-[22px] font-bold font-display tracking-tight leading-none text-foreground">
+                {stat.value}
+              </p>
+              <p className="mt-1 text-[10px] font-medium text-muted-foreground leading-tight">
+                {stat.label}
+              </p>
+            </div>
+          );
+        })}
       </div>
+
+      {/* ── Revenue Card (highlighted) ── */}
+      <button
+        onClick={() => navigate('/admin/analytics')}
+        className="w-full rounded-2xl border border-border/60 bg-card p-4 text-left transition-all active:scale-[0.99]"
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex items-center justify-center w-11 h-11 rounded-2xl bg-emerald-500/10">
+            <DollarSign className="h-5 w-5 text-emerald-600 dark:text-emerald-400" strokeWidth={2} />
+          </span>
+          <div className="flex-1 min-w-0">
+            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Total Revenue</p>
+            <p className="text-2xl font-bold text-foreground font-display tracking-tight leading-none mt-0.5">€{stats.revenue.toFixed(2)}</p>
+          </div>
+          <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+        </div>
+      </button>
 
       {/* ── Menu List ── */}
       <div className="rounded-2xl bg-card border border-border/60 overflow-hidden">
