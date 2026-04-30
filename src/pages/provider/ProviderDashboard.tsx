@@ -56,23 +56,39 @@ const ProviderDashboard = () => {
       <PortalHeader title={t('dashboard')} />
 
       <div className="space-y-4 pt-2">
-        {/* ── Hero Stats Card ── */}
-        <div className="mx-5 rounded-3xl bg-foreground p-5 text-background">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-background/60 mb-3">
-            {pt ? 'Hoje' : 'Today'}
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {statItems.map((stat, i) => {
-              const Icon = stat.icon;
-              return (
-                <div key={i} className={cn("flex flex-col gap-1", i > 0 && "border-l border-background/10 pl-3")}>
-                  <Icon className="h-4 w-4 text-background/50" strokeWidth={1.75} />
-                  <span className="text-[26px] font-bold font-display tracking-tight leading-none mt-1">{stat.value}</span>
-                  <span className="text-[10px] font-medium text-background/60 leading-tight">{stat.label}</span>
-                </div>
-              );
-            })}
-          </div>
+        {/* ── Overview header ── */}
+        <div className="px-5 flex items-center justify-between">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {pt ? 'Hoje' : "Today's overview"}
+          </h3>
+        </div>
+
+        {/* ── Native-style Stat Cards ── */}
+        <div className="px-5 grid grid-cols-3 gap-2.5">
+          {statItems.map((stat, i) => {
+            const Icon = stat.icon;
+            const tones = [
+              'bg-primary/10 text-primary',
+              'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+              'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+            ];
+            return (
+              <div
+                key={i}
+                className="relative rounded-2xl border border-border/60 bg-card p-3.5 overflow-hidden"
+              >
+                <span className={cn('mb-2.5 flex h-8 w-8 items-center justify-center rounded-xl', tones[i])}>
+                  <Icon className="h-4 w-4" strokeWidth={2.25} />
+                </span>
+                <p className="text-[22px] font-bold font-display tracking-tight leading-none text-foreground">
+                  {stat.value}
+                </p>
+                <p className="mt-1 text-[10px] font-medium text-muted-foreground leading-tight">
+                  {stat.label}
+                </p>
+              </div>
+            );
+          })}
         </div>
 
         {/* ── Find Jobs CTA ── */}
