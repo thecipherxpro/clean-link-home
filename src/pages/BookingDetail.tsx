@@ -152,7 +152,7 @@ const BookingDetail = () => {
                 <span className={cn('h-1.5 w-1.5 rounded-full mr-1.5', cfg.dot)} />
                 {statusLabel}
               </Badge>
-              <h2 className="text-[22px] font-bold text-foreground leading-tight tracking-tight">
+              <h2 className="text-[19px] font-bold text-foreground leading-tight tracking-tight">
                 {pkgName}
               </h2>
               {personName ? (
