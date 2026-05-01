@@ -113,26 +113,26 @@ const BookingDetail = () => {
   const extrasTotal = totalPrice - basePrice;
 
   return (
-    <div className="min-h-[100dvh] bg-muted/30 pb-8">
+    <div className="min-h-[100dvh] bg-background pb-8">
       {/* Translucent header */}
-      <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/60">
-        <div className="flex items-center justify-between px-4 h-14 safe-top">
+      <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/40">
+        <div className="flex items-center justify-between px-4 h-12 safe-top">
           <button
             onClick={() => navigate(-1)}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-muted/60 active:scale-95 transition"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-card shadow-emboss-sm active:scale-95 transition"
             aria-label="Back"
           >
-            <ArrowLeft className="h-5 w-5 text-foreground" />
+            <ArrowLeft className="h-[18px] w-[18px] text-foreground" strokeWidth={2.25} />
           </button>
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">
+          <h1 className="text-[14px] font-semibold text-foreground tracking-tight">
             {pt ? 'Detalhes' : 'Booking'}
           </h1>
           <button
             onClick={() => setReceiptOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-muted/60 active:scale-95 transition"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-card shadow-emboss-sm active:scale-95 transition"
             aria-label="Receipt"
           >
-            <Receipt className="h-5 w-5 text-foreground" />
+            <Receipt className="h-[18px] w-[18px] text-foreground" strokeWidth={2.25} />
           </button>
         </div>
       </div>
@@ -140,9 +140,9 @@ const BookingDetail = () => {
       {/* Map */}
       {addr && <MapSection street={addr.street} city={addr.city} postalCode={addr.postal_code} />}
 
-      <div className="px-4 -mt-12 relative z-10 space-y-4">
+      <div className="px-4 -mt-12 relative z-10 space-y-3.5">
         {/* HERO CARD */}
-        <div className="rounded-3xl bg-card border border-border/60 shadow-sm p-5">
+        <div className="rounded-3xl bg-card shadow-emboss p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <Badge
