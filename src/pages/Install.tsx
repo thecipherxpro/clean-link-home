@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, CheckCircle, Share, MoreVertical, Smartphone, ArrowLeft } from 'lucide-react';
+import { Download, CheckCircle, Share, MoreVertical, Smartphone, ArrowLeft, Zap, WifiOff, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import clinlixLogo from '@/assets/clinlix-logo.png';
@@ -170,12 +170,14 @@ const InstallPage = () => {
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 text-center">Why install?</p>
           <div className="grid grid-cols-3 gap-3">
             {[
-              { icon: '⚡', label: 'Instant Launch' },
-              { icon: '📴', label: 'Works Offline' },
-              { icon: '🔔', label: 'Notifications' },
+              { Icon: Zap, label: 'Instant Launch' },
+              { Icon: WifiOff, label: 'Works Offline' },
+              { Icon: Bell, label: 'Notifications' },
             ].map((f) => (
               <div key={f.label} className="flex flex-col items-center gap-1.5 rounded-2xl bg-card border border-border p-3">
-                <span className="text-2xl">{f.icon}</span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <f.Icon className="h-4 w-4" strokeWidth={2.25} />
+                </span>
                 <span className="text-[11px] font-semibold text-foreground text-center leading-tight">{f.label}</span>
               </div>
             ))}

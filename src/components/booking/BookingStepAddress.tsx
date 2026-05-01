@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { MapPin, Check, Home, Building2 } from 'lucide-react';
+import { MapPin, Check, Home, Building2, PawPrint } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -82,7 +82,9 @@ const BookingStepAddress = ({ addresses, selectedAddressId, onSelect }: Props) =
                     {addr.num_bedrooms === 0 ? 'Studio' : `${addr.num_bedrooms} bed`}
                   </span>
                   {addr.has_pets && (
-                    <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">🐾 Pets</span>
+                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                      <PawPrint className="h-3 w-3" strokeWidth={2.25} /> Pets
+                    </span>
                   )}
                 </div>
               </div>

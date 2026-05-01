@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   ArrowLeft, Calendar, Clock, MapPin, Receipt, Phone, MessageSquare, Repeat,
   Home, BedDouble, PawPrint, FileText, Sparkles, Hash, Timer, ChevronRight,
-  CheckCircle2, Share2,
+  CheckCircle2, Share2, User,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';
@@ -169,7 +169,11 @@ const BookingDetail = () => {
             <Avatar className="h-14 w-14 shrink-0 ring-2 ring-background shadow-sm">
               <AvatarImage src={otherPerson?.avatar_url || ''} />
               <AvatarFallback className="bg-muted text-muted-foreground text-base font-bold">
-                {otherPerson ? `${otherPerson.first_name[0]}${otherPerson.last_name[0]}`.toUpperCase() : (isCustomer ? '🧹' : '?')}
+                {otherPerson ? (
+                  `${otherPerson.first_name[0]}${otherPerson.last_name[0]}`.toUpperCase()
+                ) : (
+                  <User className="h-5 w-5" strokeWidth={2.25} />
+                )}
               </AvatarFallback>
             </Avatar>
           </div>

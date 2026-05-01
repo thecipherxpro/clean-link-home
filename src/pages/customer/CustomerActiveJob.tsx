@@ -20,7 +20,7 @@ import {
   Phone, Clock, MapPin, Timer, AlertCircle,
   Home, LayoutGrid, Calendar, Play, CheckCircle, MessageCircle,
   PawPrint, StickyNote, BedDouble, Building2, FileText,
-  Sparkles, SprayCan, Shirt, CookingPot, Trash2, Wind, Droplets,
+  Sparkles, SprayCan, Shirt, CookingPot, Trash2, Wind, Droplets, Star,
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
 import iconChat from '@/assets/icon-chat.svg';
@@ -309,8 +309,8 @@ const CustomerActiveJob = () => {
                     <span className="text-[9px] font-bold uppercase tracking-wider text-primary-foreground bg-primary px-1.5 py-[2px] rounded">
                         {pt ? 'Prestador' : 'Provider'}
                       </span>
-                      <span className="text-[13px] text-muted-foreground flex items-center gap-0.5">
-                        <span className="text-amber-400">★</span> 4.5 <span className="text-[11px] text-muted-foreground/70">(10 {pt ? 'avaliações' : 'reviews'})</span>
+                      <span className="text-[13px] text-muted-foreground inline-flex items-center gap-1">
+                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" strokeWidth={2} /> 4.5 <span className="text-[11px] text-muted-foreground/70">(10 {pt ? 'avaliações' : 'reviews'})</span>
                       </span>
                     </div>
                   </div>

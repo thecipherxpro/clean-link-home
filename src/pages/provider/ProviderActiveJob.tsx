@@ -83,10 +83,10 @@ const ProviderActiveJob = () => {
         (payload) => {
           const status = (payload.new as any).status;
           if (status === 'approved') {
-            toast({ title: language === 'pt' ? 'Tempo extra aprovado! ✅' : 'Extra time approved! ✅' });
+            toast({ title: language === 'pt' ? 'Tempo extra aprovado' : 'Extra time approved' });
             setPendingRequest(null);
           } else if (status === 'rejected') {
-            toast({ title: language === 'pt' ? 'Tempo extra rejeitado ❌' : 'Extra time rejected ❌', variant: 'destructive' });
+            toast({ title: language === 'pt' ? 'Tempo extra rejeitado' : 'Extra time rejected', variant: 'destructive' });
             setPendingRequest(null);
           }
         })
@@ -182,7 +182,7 @@ const ProviderActiveJob = () => {
       return;
     }
 
-    toast({ title: language === 'pt' ? 'Trabalho concluído! 🎉' : 'Job completed! 🎉' });
+    toast({ title: language === 'pt' ? 'Trabalho concluído' : 'Job completed' });
     setUploading(false);
     setPhotoSheetOpen(false);
     navigate('/provider/bookings');
