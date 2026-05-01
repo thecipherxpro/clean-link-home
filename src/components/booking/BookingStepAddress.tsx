@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { MapPin, Check, Home, Building2 } from 'lucide-react';
+import { MapPin, Check, Home, Building2, PawPrint } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Tables } from '@/integrations/supabase/types';
 

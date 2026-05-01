@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   ArrowLeft, Calendar, Clock, MapPin, Receipt, Phone, MessageSquare, Repeat,
   Home, BedDouble, PawPrint, FileText, Sparkles, Hash, Timer, ChevronRight,
-  CheckCircle2, Share2,
+  CheckCircle2, Share2, User,
 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { pt as ptLocale } from 'date-fns/locale';

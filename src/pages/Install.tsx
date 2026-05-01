@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, CheckCircle, Share, MoreVertical, Smartphone, ArrowLeft } from 'lucide-react';
+import { Download, CheckCircle, Share, MoreVertical, Smartphone, ArrowLeft, Zap, WifiOff, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import clinlixLogo from '@/assets/clinlix-logo.png';
