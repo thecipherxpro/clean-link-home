@@ -201,8 +201,8 @@ const BookingDetail = () => {
           </div>
 
           {/* Total price pill */}
-          <div className="mt-4 flex items-center justify-between rounded-2xl bg-muted/60 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="mt-4 flex items-center justify-between rounded-2xl bg-background/60 shadow-emboss-inset px-4 py-3">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               {pt ? 'Total' : 'Total'}
             </p>
             <p className="text-xl font-bold text-foreground tracking-tight">
