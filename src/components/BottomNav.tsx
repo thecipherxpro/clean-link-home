@@ -38,6 +38,7 @@ const BottomNav = () => {
     { icon: LayoutDashboard, label: t('dashboard'), path: '/provider' },
     { icon: Briefcase, label: t('jobs'), path: '/provider/jobs' },
     { icon: CalendarDays, label: t('bookings'), path: '/provider/bookings' },
+    { icon: MessageCircle, label: t('chat'), path: '/provider/chat' },
     { icon: Wallet, label: t('wallet'), path: '/provider/wallet' },
   ];
 
@@ -73,7 +74,7 @@ const BottomNav = () => {
   return (
     <nav
       ref={navRef}
-      className="fixed bottom-0 left-0 right-0 z-50 md:hidden px-3"
+      className="fixed bottom-0 left-0 right-0 z-50 md:hidden"
       style={{ opacity: 0 }}
       role="navigation"
       aria-label="Bottom navigation"
@@ -100,6 +101,7 @@ const BottomNav = () => {
                 <Icon
                   size={24}
                   strokeWidth={isActive ? 2.5 : 2}
+                  fill={isActive ? 'currentColor' : 'none'}
                   className="transition-all duration-200"
                 />
                 <span
