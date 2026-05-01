@@ -477,12 +477,12 @@ const MapSection = ({ street, city, postalCode }: { street: string; city: string
 const MiniStat = ({
   icon: Icon, label, value, tone,
 }: { icon: React.ElementType; label: string; value: string; tone: string }) => (
-  <div className="rounded-2xl bg-muted/40 border border-border/40 p-3">
+  <div className="rounded-2xl bg-background/60 shadow-emboss-inset p-3">
     <div className={cn('flex h-7 w-7 items-center justify-center rounded-lg mb-1.5', tone)}>
       <Icon className="h-3.5 w-3.5" strokeWidth={2.5} />
     </div>
     <p className="text-[15px] font-bold text-foreground leading-none tracking-tight">{value}</p>
-    <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mt-1">{label}</p>
+    <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mt-1">{label}</p>
   </div>
 );
 
@@ -493,8 +493,8 @@ const QuickAction = ({
     onClick={onClick}
     disabled={disabled}
     className={cn(
-      'flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/60 bg-card py-3.5 transition-all',
-      disabled ? 'opacity-40' : 'active:scale-[0.96] hover:bg-muted/40'
+      'flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-card shadow-emboss py-3.5 transition-all',
+      disabled ? 'opacity-40' : 'active:scale-[0.96] active:shadow-emboss-pressed'
     )}
   >
     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
@@ -507,10 +507,10 @@ const QuickAction = ({
 const Section = ({
   title, icon: Icon, children,
 }: { title: string; icon: React.ElementType; children: React.ReactNode }) => (
-  <div className="rounded-3xl bg-card border border-border/60 p-5">
+  <div className="rounded-3xl bg-card shadow-emboss p-5">
     <div className="flex items-center gap-2 mb-4">
-      <Icon className="h-4 w-4 text-muted-foreground" strokeWidth={2.5} />
-      <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{title}</h3>
+      <Icon className="h-[15px] w-[15px] text-foreground/70" strokeWidth={2.5} />
+      <h3 className="text-[12px] font-bold uppercase tracking-wider text-foreground/80">{title}</h3>
     </div>
     {children}
   </div>
