@@ -90,7 +90,13 @@ const BookingDetail = () => {
   const extras = Array.isArray(booking.extras) ? booking.extras : [];
   const personName = otherPerson
     ? `${otherPerson.first_name} ${otherPerson.last_name}`
-    : (pt ? 'Não atribuído' : 'Unassigned');
+    : null;
+  // Contextual fallback when no counterparty yet (customer view, status = posted/applied)
+  const pendingLabel = isCustomer
+    ? (booking.status === 'posted'
+        ? (pt ? 'À procura de profissional' : 'Finding a cleaner')
+        : (pt ? 'A analisar candidaturas' : 'Reviewing applications'))
+    : (pt ? 'Cliente' : 'Customer');
 
   const formatDuration = (mins: number) => {
     const h = Math.floor(mins / 60);
