@@ -30,7 +30,7 @@ const BottomNav = () => {
     { icon: Home, label: t('home'), path: '/customer' },
     { icon: Grid2X2, label: t('book'), path: '/customer/book' },
     { icon: Bookmark, label: t('bookings'), path: '/customer/bookings' },
-    { icon: MessageCircle, label: t('chat') as any, path: '/customer/chat' },
+    { icon: MessageCircle, label: t('chat'), path: '/customer/chat' },
     { icon: User, label: t('profile'), path: '/customer/profile' },
   ];
 
