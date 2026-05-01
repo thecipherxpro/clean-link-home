@@ -121,7 +121,7 @@ const PortalHeader = ({ title, showBack = false, onBack }: PortalHeaderProps) =>
                 <BackIcon className="w-[22px] h-[22px]" />
               </button>
             )}
-            <h1 className="truncate text-[17px] font-semibold tracking-[-0.01em] text-foreground">{title}</h1>
+            <h1 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">{title}</h1>
           </div>
           <div className="flex items-center gap-0.5 -mr-1">
             <button
