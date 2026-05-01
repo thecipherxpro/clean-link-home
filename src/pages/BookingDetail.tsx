@@ -433,7 +433,7 @@ const BookingDetail = () => {
         )}
 
         {/* META */}
-        <div className="rounded-2xl bg-card border border-border/60 p-4 space-y-2">
+        <div className="rounded-2xl bg-card shadow-emboss-sm p-4 space-y-2">
           <MetaRow icon={Hash} label={pt ? 'Referência' : 'Booking ID'} value={booking.id.slice(0, 8).toUpperCase()} />
           <MetaRow
             icon={Calendar}
