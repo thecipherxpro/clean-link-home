@@ -5,8 +5,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import gsap from 'gsap';
 import {
-  House, CalendarPlus2, CalendarDays, UserRound,
-  LayoutDashboard, Briefcase, Wallet,
+  Home, Grid2X2, Bookmark, MessageCircle, User,
+  LayoutDashboard, Briefcase, Wallet, CalendarDays,
   Users, CreditCard, BarChart3,
 } from 'lucide-react';
 
@@ -27,10 +27,11 @@ const BottomNav = () => {
   const hasAnimated = useRef(false);
 
   const customerItems: NavItem[] = [
-    { icon: House, label: t('home'), path: '/customer' },
-    { icon: CalendarPlus2, label: t('book'), path: '/customer/book' },
-    { icon: CalendarDays, label: t('bookings'), path: '/customer/bookings' },
-    { icon: UserRound, label: t('profile'), path: '/customer/profile' },
+    { icon: Home, label: t('home'), path: '/customer' },
+    { icon: Grid2X2, label: t('book'), path: '/customer/book' },
+    { icon: Bookmark, label: t('bookings'), path: '/customer/bookings' },
+    { icon: MessageCircle, label: t('chat') as any, path: '/customer/chat' },
+    { icon: User, label: t('profile'), path: '/customer/profile' },
   ];
 
   const providerItems: NavItem[] = [
@@ -72,19 +73,16 @@ const BottomNav = () => {
   return (
     <nav
       ref={navRef}
-      className="fixed bottom-0 left-0 right-0 z-50 safe-bottom"
+      className="fixed bottom-0 left-0 right-0 z-50 md:hidden px-3"
       style={{ opacity: 0 }}
       role="navigation"
       aria-label="Bottom navigation"
     >
-      {/* Flat, modern bar — hairline top border, frosted background */}
-      <div className="border-t border-border/60 bg-card/95 backdrop-blur-xl">
-        <div
-          className={cn(
-            'grid items-stretch px-1 pt-1.5 pb-1',
-            role === 'admin' ? 'grid-cols-5' : 'grid-cols-4'
-          )}
-        >
+      <div
+        className="mx-auto max-w-md rounded-t-[28px] border border-border/60 bg-card px-3 pt-3 shadow-[0_-8px_30px_rgba(15,23,42,0.12)]"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 10px)' }}
+      >
+        <div className="flex items-center justify-between">
           {items.map((item) => {
             const isActive = location.pathname === item.path;
             const Icon = item.icon;
@@ -93,27 +91,21 @@ const BottomNav = () => {
                 key={item.path}
                 onClick={() => handleNav(item.path)}
                 aria-current={isActive ? 'page' : undefined}
-                className="group relative flex flex-col items-center justify-center gap-[3px] py-1.5 active:scale-[0.94] transition-transform"
+                className={cn(
+                  'flex min-w-0 flex-1 flex-col items-center justify-center gap-1',
+                  'rounded-2xl px-2 py-1.5 transition-all duration-200 active:scale-[0.94]',
+                  isActive ? 'text-primary' : 'text-foreground hover:text-primary/80'
+                )}
               >
-                {/* Active indicator pill */}
+                <Icon
+                  size={24}
+                  strokeWidth={isActive ? 2.5 : 2}
+                  className="transition-all duration-200"
+                />
                 <span
                   className={cn(
-                    'flex h-7 min-w-[44px] items-center justify-center rounded-full px-3 transition-all duration-200',
-                    isActive ? 'bg-primary/12' : 'bg-transparent'
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      'h-[20px] w-[20px] transition-colors',
-                      isActive ? 'text-primary' : 'text-muted-foreground'
-                    )}
-                    strokeWidth={isActive ? 2.2 : 1.8}
-                  />
-                </span>
-                <span
-                  className={cn(
-                    'text-[10px] leading-none tracking-[-0.01em] transition-colors',
-                    isActive ? 'text-primary font-semibold' : 'text-muted-foreground font-medium'
+                    'text-xs leading-none tracking-tight',
+                    isActive ? 'font-semibold' : 'font-medium'
                   )}
                 >
                   {item.label}
