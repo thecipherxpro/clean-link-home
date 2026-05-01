@@ -72,7 +72,7 @@ const CustomerHome = () => {
         <div className="px-5">
           <p className="text-[13px] text-muted-foreground">{greeting}{firstName ? ',' : ''}</p>
           <h1 className="text-[22px] font-bold font-display tracking-tight text-foreground leading-tight">
-            {firstName || (pt ? 'Bem-vindo' : 'Welcome')} 👋
+            {firstName || (pt ? 'Bem-vindo' : 'Welcome')}
           </h1>
         </div>
 

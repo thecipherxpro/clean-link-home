@@ -169,7 +169,11 @@ const BookingDetail = () => {
             <Avatar className="h-14 w-14 shrink-0 ring-2 ring-background shadow-sm">
               <AvatarImage src={otherPerson?.avatar_url || ''} />
               <AvatarFallback className="bg-muted text-muted-foreground text-base font-bold">
-                {otherPerson ? `${otherPerson.first_name[0]}${otherPerson.last_name[0]}`.toUpperCase() : (isCustomer ? '🧹' : '?')}
+                {otherPerson ? (
+                  `${otherPerson.first_name[0]}${otherPerson.last_name[0]}`.toUpperCase()
+                ) : (
+                  <User className="h-5 w-5" strokeWidth={2.25} />
+                )}
               </AvatarFallback>
             </Avatar>
           </div>

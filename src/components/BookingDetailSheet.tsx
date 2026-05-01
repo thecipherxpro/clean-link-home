@@ -556,7 +556,9 @@ const BookingDetailSheet = ({ booking, open, onOpenChange, onBookingUpdated }: B
                             <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                               {p?.years_experience != null && <span>{p.years_experience}+ {language === 'pt' ? 'anos' : 'yrs'}</span>}
                               {p?.transport && <span>· {p.transport}</span>}
-                              {p?.ok_with_pets && <span>· 🐾</span>}
+                              {p?.ok_with_pets && (
+                                <span className="inline-flex items-center gap-0.5">· <PawPrint className="h-3 w-3" strokeWidth={2.25} /></span>
+                              )}
                             </div>
                           </div>
                         </div>
