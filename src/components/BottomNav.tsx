@@ -62,6 +62,15 @@ const BottomNav = () => {
     );
   }, []);
 
+  // Auto-reserve bottom space on every page that mounts BottomNav,
+  // so content never hides behind the floating bar.
+  useEffect(() => {
+    document.body.setAttribute('data-has-bottom-nav', 'true');
+    return () => {
+      document.body.removeAttribute('data-has-bottom-nav');
+    };
+  }, []);
+
   const handleNav = (path: string) => {
     if (navigator.vibrate) navigator.vibrate(8);
     if (location.pathname === path) {
