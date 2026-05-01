@@ -305,7 +305,16 @@ strong, b {
   }
 }
 @utility pb-nav {
-  padding-bottom: calc(5.5rem + max(env(safe-area-inset-bottom, 0px), 8px) + 0.75rem);
+  padding-bottom: calc(6rem + max(env(safe-area-inset-bottom, 0px), 8px) + 0.75rem);
+}
+
+/* Global safety net: when a floating BottomNav is mounted, ensure the page's
+   main scroll container always reserves space so content never hides beneath it.
+   Activated by the <body data-has-bottom-nav> attribute set by BottomNav. */
+@media (max-width: 767px) {
+  body[data-has-bottom-nav="true"] {
+    padding-bottom: calc(6rem + max(env(safe-area-inset-bottom, 0px), 8px) + 0.75rem);
+  }
 }
 @utility pb-sticky-action {
   padding-bottom: calc(5rem + max(env(safe-area-inset-bottom, 0px), 8px) + 1rem);
