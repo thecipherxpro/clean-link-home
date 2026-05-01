@@ -20,7 +20,7 @@ import {
   Phone, Clock, MapPin, Timer, AlertCircle,
   Home, LayoutGrid, Calendar, Play, CheckCircle, MessageCircle,
   PawPrint, StickyNote, BedDouble, Building2, FileText,
-  Sparkles, SprayCan, Shirt, CookingPot, Trash2, Wind, Droplets,
+  Sparkles, SprayCan, Shirt, CookingPot, Trash2, Wind, Droplets, Star,
 } from 'lucide-react';
 import { cn, formatTime12h } from '@/lib/utils';
 import iconChat from '@/assets/icon-chat.svg';
