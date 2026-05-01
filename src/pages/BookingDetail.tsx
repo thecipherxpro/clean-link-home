@@ -113,7 +113,7 @@ const BookingDetail = () => {
   const extrasTotal = totalPrice - basePrice;
 
   return (
-    <div className="min-h-[100dvh] bg-muted/30 pb-8 bg-white">
+    <div className="min-h-[100dvh] bg-muted/30 pb-8">
       {/* Translucent header */}
       <div className="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border/60">
         <div className="flex items-center justify-between px-4 h-14 safe-top">
@@ -140,7 +140,7 @@ const BookingDetail = () => {
       {/* Map */}
       {addr && <MapSection street={addr.street} city={addr.city} postalCode={addr.postal_code} />}
 
-      <div className="px-4 -mt-12 relative z-10 space-y-4 bg-white">
+      <div className="px-4 -mt-12 relative z-10 space-y-4">
         {/* HERO CARD */}
         <div className="rounded-3xl bg-card border border-border/60 shadow-sm p-5">
           <div className="flex items-start justify-between gap-3">
@@ -570,7 +570,7 @@ const LoadingSkeleton = ({ onBack }: { onBack: () => void }) => (
       <Skeleton className="h-5 w-32" />
     </div>
     <Skeleton className="w-full h-[220px] rounded-none" />
-    <div className="px-4 -mt-12 relative z-10 space-y-4 bg-white">
+    <div className="px-4 -mt-12 relative z-10 space-y-4">
       <div className="rounded-3xl bg-card border border-border/60 p-5 space-y-4">
         <Skeleton className="h-5 w-20 rounded-full" />
         <Skeleton className="h-7 w-3/4" />
