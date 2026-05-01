@@ -155,14 +155,21 @@ const BookingDetail = () => {
               <h2 className="text-[22px] font-bold text-foreground leading-tight tracking-tight">
                 {pkgName}
               </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                {pt ? 'com' : 'with'} <span className="font-semibold text-foreground">{personName}</span>
-              </p>
+              {personName ? (
+                <p className="text-sm text-muted-foreground mt-1">
+                  {pt ? 'com' : 'with'} <span className="font-semibold text-foreground">{personName}</span>
+                </p>
+              ) : (
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  {pendingLabel}
+                </span>
+              )}
             </div>
             <Avatar className="h-14 w-14 shrink-0 ring-2 ring-background shadow-sm">
               <AvatarImage src={otherPerson?.avatar_url || ''} />
-              <AvatarFallback className="bg-primary/10 text-primary text-base font-bold">
-                {otherPerson ? `${otherPerson.first_name[0]}${otherPerson.last_name[0]}`.toUpperCase() : '?'}
+              <AvatarFallback className="bg-muted text-muted-foreground text-base font-bold">
+                {otherPerson ? `${otherPerson.first_name[0]}${otherPerson.last_name[0]}`.toUpperCase() : (isCustomer ? '🧹' : '?')}
               </AvatarFallback>
             </Avatar>
           </div>
